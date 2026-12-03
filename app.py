@@ -81,6 +81,7 @@ html_code = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#060913">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fde047'/%3E%3Cstop offset='55%25' stop-color='%23eab308'/%3E%3Cstop offset='100%25' stop-color='%23ca8a04'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='8' width='56' height='48' rx='12' fill='url(%23g)' stroke='%23fef08a' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='JetBrains Mono, monospace' font-size='34' font-weight='800' font-style='normal' fill='%231e1b04'%3Ex%3C/text%3E%3C/svg%3E">
 <title>EquilibraX — Balanza Algebraica</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap');
@@ -655,7 +656,7 @@ html_code = """<!DOCTYPE html>
     color: #1e1b04;
     border: 1.5px solid #fef08a;
     font-family: 'JetBrains Mono', monospace;
-    font-style: italic;
+    font-style: normal;
     font-size: 1.48rem;
     box-shadow: 0 4px 12px rgba(0,0,0,0.45);
   }
@@ -677,7 +678,7 @@ html_code = """<!DOCTYPE html>
     color: #1e1b04;
     border: 2px dashed #fef08a;
     font-family: 'JetBrains Mono', monospace;
-    font-style: italic;
+    font-style: normal;
     font-size: 0.86rem;
     font-weight: 900;
     box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
@@ -769,7 +770,7 @@ html_code = """<!DOCTYPE html>
     color: #ffffff;
     border: 1.5px solid #ffedd5;
     font-family: 'JetBrains Mono', monospace;
-    font-style: italic;
+    font-style: normal;
     font-size: 1.42rem;
     box-shadow: 0 -4px 16px rgba(249, 115, 22, 0.5), inset -3px -4px 8px rgba(0,0,0,0.28);
     animation: balloonFloat 2.2s ease-in-out infinite;
@@ -805,7 +806,7 @@ html_code = """<!DOCTYPE html>
     color: #ffffff;
     border: 2px dashed #ffedd5;
     font-family: 'JetBrains Mono', monospace;
-    font-style: italic;
+    font-style: normal;
     font-size: 0.78rem;
     font-weight: 900;
     box-shadow: 0 -4px 14px rgba(234, 88, 12, 0.45);
@@ -2047,15 +2048,20 @@ html_code = """<!DOCTYPE html>
     trash.classList.toggle('drag-over', isInside(cx, cy, trash));
   }
 
+  function canDirectMergeItems(a, b) {
+    if (a.kind !== b.kind) return false;
+    // 1) Pares exactamente opuestos (ej. +1/2 y -1/2, o x/2 y -x/2) -> se anulan (= 0)
+    if (a.den === b.den && a.num === -b.num) return true;
+    // 2) Dos fracciones idénticas que completan 1 entero (ej. x/2 + x/2 -> x, +1/2 + +1/2 -> +1)
+    if (a.den === 2 && b.den === 2 && a.num === b.num && Math.abs(a.num) === 1) return true;
+    return false;
+  }
+
   function findHoveredMergeBox(cx, cy, draggedId, effItem) {
     for (const side of ['left', 'right']) {
       for (const it of state[side]) {
         if (it.id === draggedId) continue;
-        if (it.kind !== effItem.kind) continue;
-        // Permitir combinar si al menos una de las dos es fraccionaria, o si son opuestas
-        const isOpposite = (it.den === effItem.den && it.num === -effItem.num);
-        const involvesFrac = (it.den > 1 || effItem.den > 1);
-        if (!isOpposite && !involvesFrac) continue;
+        if (!canDirectMergeItems(it, effItem)) continue;
         const el = document.querySelector('.box[data-id="' + it.id + '"]');
         if (!el) continue;
         const r = el.getBoundingClientRect();
@@ -2199,22 +2205,6 @@ html_code = """<!DOCTYPE html>
       }
     }
 
-    // 2. Combinar fichas de 'x' cuando hay una ficha entera (x o -x) y una fraccionaria de 'x' (ej. x y -x/2 -> x/2)
-    const xItems = arr.filter(it => it.kind === 'x');
-    const xWhole = xItems.find(it => it.den === 1 && Math.abs(it.num) === 1);
-    const xFrac = xItems.find(it => it.den > 1);
-    if (xWhole && xFrac) {
-      const sumF = addFrac(makeFrac(xWhole.num, xWhole.den), makeFrac(xFrac.num, xFrac.den));
-      state[side] = state[side].filter(it => it.id !== xWhole.id && it.id !== xFrac.id);
-      pushFracBoxes(state[side], sumF, 'x');
-      sfx.flip();
-      const resLabel = sumF.num === 0 ? '0' : formatXTerm(sumF, true);
-      showToast("🧩 Agrupadas X en el mismo lado → " + resLabel, false, 2200);
-      renderAll();
-      recordStep(desc + " (agrupado " + resLabel + ")");
-      return true;
-    }
-
     // 3. Fusionar fracciones del mismo signo y denominador cuando suman un entero (ej. dos +1/2 -> +1, tres +1/3 -> +1)
     for (const kind of ['x', 'u']) {
       for (const sign of [1, -1]) {
@@ -2276,45 +2266,117 @@ html_code = """<!DOCTYPE html>
     }
   }
 
-  /* Dividir ambos lados (ahora soporta tanto división exacta como resultado fraccionario p/q!) */
+  /* Transformación visual ficha por ficha al multiplicar TODAS las fichas por factor N */
+  function multiplySideItemsVisually(side, factorInt) {
+    const original = [...state[side]];
+    const expanded = [];
+    original.forEach(it => {
+      // Cada ficha existente se multiplica por factorInt:
+      // Si es fracción 1/d y factorInt es múltiplo de d, se convierte directamente en (factorInt/d) fichas enteras
+      // Si es entera, se clona factorInt veces (ej. +2 -> +1, +1, +1, +1)
+      const prod = mulFrac(makeFrac(it.num, it.den), makeFrac(factorInt, 1));
+      pushFracBoxes(expanded, prod, it.kind);
+    });
+    state[side] = expanded;
+  }
+
+  /* Transformación visual ficha por ficha al dividir TODAS las fichas entre divisor D */
+  function divideSideItemsVisually(side, divisorInt) {
+    const sign = divisorInt < 0 ? -1 : 1;
+    const absD = Math.abs(divisorInt);
+    const stats = getSideStats(side);
+    const newX = divFrac(stats.xTotal, makeFrac(divisorInt, 1));
+    const newU = divFrac(stats.uTotal, makeFrac(divisorInt, 1));
+    state[side] = [];
+    pushFracBoxes(state[side], newX, 'x');
+    pushFracBoxes(state[side], newU, 'u');
+  }
+
+  function animateScalePulse(color) {
+    const sr = document.getElementById('stage').getBoundingClientRect();
+    ['pan-left', 'pan-right'].forEach(pid => {
+      const pEl = document.getElementById(pid);
+      const r = pEl.getBoundingClientRect();
+      spawnParticles(r.left - sr.left + r.width / 2, r.top - sr.top + r.height / 2, [color, '#ffffff', '#fde047'], 26, 6);
+      pEl.style.transition = 'transform 0.22s ease, box-shadow 0.22s ease';
+      pEl.style.boxShadow = '0 0 28px ' + color;
+      setTimeout(() => { pEl.style.boxShadow = ''; }, 420);
+    });
+  }
+
+  /* Dividir o multiplicar ambos lados para despejar X mostrando cómo se transforman TODAS las fichas */
   function divideBothSides() {
     const L = getSideStats('left'), R = getSideStats('right');
 
-    // Caso izquierda tiene k*x = u (con k != 0 y k != 1)
+    // Caso izquierda tiene k*x = u
     if (L.xTotal.num !== 0 && !eqFrac(L.xTotal, makeFrac(1, 1)) && L.uTotal.num === 0 && R.xTotal.num === 0) {
       saveUndoSnapshot(); movesMade++;
       const k = L.xTotal;
-      const newU = divFrac(R.uTotal, k);
-      state.left = [{ id: nextId++, kind: 'x', num: 1, den: 1 }];
-      state.right = [];
-      pushFracBoxes(state.right, newU, 'u');
-      sfx.flip(); renderAll();
 
-      const opText = k.den > 1 ? "Multiplicamos por " + k.den + "/" + k.num : "Dividimos entre " + formatFrac(k);
-      const msg = "➗ " + opText + " en ambos lados → x = " + formatFrac(newU);
+      // Si k es fracción (ej. x/2 = 3 o -x/2 = 3), multiplicar TODAS las fichas de ambos lados por su denominador
+      if (k.den > 1) {
+        const multFactor = k.den * (k.num < 0 ? -1 : 1);
+        multiplySideItemsVisually('left', multFactor);
+        multiplySideItemsVisually('right', multFactor);
+        sfx.flip();
+        animateScalePulse('#c084fc');
+        renderAll();
+        const opText = "Multiplicamos TODAS las fichas ×" + multFactor;
+        showToast("✖️ " + opText + " (cada ficha se multiplica ×" + multFactor + ")", true, 4000);
+        recordStep(opText);
+        return;
+      }
+
+      // Si k es entero (ej. 2x = 6 o 2x = 3 o -x = 4), dividir TODAS las fichas entre k
+      const divisor = k.num;
+      divideSideItemsVisually('left', divisor);
+      divideSideItemsVisually('right', divisor);
+      const newU = getSideStats('right').uTotal;
+      sfx.flip();
+      animateScalePulse('#34d399');
+      renderAll();
+
+      const opText = divisor === -1 ? "Cambiamos signo a TODAS las fichas (÷-1)" : "Dividimos TODAS las fichas entre " + divisor;
+      const msg = "➗ " + opText + " → x = " + formatFrac(newU);
       showToast(msg, true, 4200);
       recordStep(opText + ": x = " + formatFrac(newU));
       return;
     }
 
-    // Caso derecha tiene u = k*x (con k != 0 y k != 1)
+    // Caso derecha tiene u = k*x
     if (R.xTotal.num !== 0 && !eqFrac(R.xTotal, makeFrac(1, 1)) && R.uTotal.num === 0 && L.xTotal.num === 0) {
       saveUndoSnapshot(); movesMade++;
       const k = R.xTotal;
-      const newU = divFrac(L.uTotal, k);
-      state.right = [{ id: nextId++, kind: 'x', num: 1, den: 1 }];
-      state.left = [];
-      pushFracBoxes(state.left, newU, 'u');
-      sfx.flip(); renderAll();
 
-      const opText = k.den > 1 ? "Multiplicamos por " + k.den + "/" + k.num : "Dividimos entre " + formatFrac(k);
-      const msg = "➗ " + opText + " en ambos lados → " + formatFrac(newU) + " = x";
+      if (k.den > 1) {
+        const multFactor = k.den * (k.num < 0 ? -1 : 1);
+        multiplySideItemsVisually('left', multFactor);
+        multiplySideItemsVisually('right', multFactor);
+        sfx.flip();
+        animateScalePulse('#c084fc');
+        renderAll();
+        const opText = "Multiplicamos TODAS las fichas ×" + multFactor;
+        showToast("✖️ " + opText + " (cada ficha se multiplica ×" + multFactor + ")", true, 4000);
+        recordStep(opText);
+        return;
+      }
+
+      const divisor = k.num;
+      divideSideItemsVisually('left', divisor);
+      divideSideItemsVisually('right', divisor);
+      const newU = getSideStats('left').uTotal;
+      sfx.flip();
+      animateScalePulse('#34d399');
+      renderAll();
+
+      const opText = divisor === -1 ? "Cambiamos signo a TODAS las fichas (÷-1)" : "Dividimos TODAS las fichas entre " + divisor;
+      const msg = "➗ " + opText + " → " + formatFrac(newU) + " = x";
       showToast(msg, true, 4200);
       recordStep(opText + ": " + formatFrac(newU) + " = x");
     }
   }
 
-  /* Multiplicar toda la ecuación por el MCM de los denominadores para convertir fracciones en enteros */
+  /* Multiplicar toda la ecuación por el MCM de los denominadores: TODAS las fichas se multiplican ×MCM */
   function clearDenominators() {
     const allItems = [...state.left, ...state.right];
     let commonDen = 1;
@@ -2322,25 +2384,14 @@ html_code = """<!DOCTYPE html>
     if (commonDen <= 1) return;
 
     saveUndoSnapshot(); movesMade++;
-    const L = getSideStats('left'), R = getSideStats('right');
-    const multF = makeFrac(commonDen, 1);
-
-    const newLx = mulFrac(L.xTotal, multF);
-    const newLu = mulFrac(L.uTotal, multF);
-    const newRx = mulFrac(R.xTotal, multF);
-    const newRu = mulFrac(R.uTotal, multF);
-
-    state.left = [];
-    state.right = [];
-    pushFracBoxes(state.left, newLx, 'x');
-    pushFracBoxes(state.left, newLu, 'u');
-    pushFracBoxes(state.right, newRx, 'x');
-    pushFracBoxes(state.right, newRu, 'u');
+    multiplySideItemsVisually('left', commonDen);
+    multiplySideItemsVisually('right', commonDen);
 
     sfx.flip();
+    animateScalePulse('#c084fc');
     renderAll();
-    showToast("✖️ Multiplicamos ambos lados ×" + commonDen + " para eliminar denominadores", true, 3600);
-    recordStep("Multiplicamos ambos lados ×" + commonDen);
+    showToast("✖️ Multiplicamos TODAS las fichas de ambos platillos ×" + commonDen, true, 3800);
+    recordStep("Multiplicamos TODAS las fichas ×" + commonDen);
   }
 
   function showSmartHint() {
@@ -2553,9 +2604,9 @@ html_code = """<!DOCTYPE html>
 
     const divLabelSpan = btnDiv.querySelector('.btn-text-hide');
     if (canDivL) {
-      divLabelSpan.textContent = L.xTotal.den > 1 ? "×" + L.xTotal.den + "/" + L.xTotal.num : "Dividir ÷" + formatFrac(L.xTotal);
+      divLabelSpan.textContent = L.xTotal.den > 1 ? "Multiplicar ×" + L.xTotal.den : "Dividir todo ÷" + formatFrac(L.xTotal);
     } else if (canDivR) {
-      divLabelSpan.textContent = R.xTotal.den > 1 ? "×" + R.xTotal.den + "/" + R.xTotal.num : "Dividir ÷" + formatFrac(R.xTotal);
+      divLabelSpan.textContent = R.xTotal.den > 1 ? "Multiplicar ×" + R.xTotal.den : "Dividir todo ÷" + formatFrac(R.xTotal);
     } else {
       divLabelSpan.textContent = "Dividir (÷)";
     }
