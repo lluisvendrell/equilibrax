@@ -3,7 +3,7 @@ import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="EquilibraX — Laboratorio Algebraico",
-    page_icon="⚖️",
+    page_icon="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fde047'/%3E%3Cstop offset='55%25' stop-color='%23eab308'/%3E%3Cstop offset='100%25' stop-color='%23ca8a04'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='8' width='56' height='48' rx='12' fill='url(%23g)' stroke='%23fef08a' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='JetBrains Mono, monospace' font-size='34' font-weight='800' font-style='normal' fill='%231e1b04'%3Ex%3C/text%3E%3C/svg%3E",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -576,13 +576,15 @@ html_code = """<!DOCTYPE html>
     position: absolute;
     width: 320px;
     min-height: 175px;
+    height: auto;
     border-radius: 16px 16px 6px 6px;
     border: 2px dashed rgba(148, 163, 184, 0.24);
     background: linear-gradient(180deg, rgba(30, 41, 59, 0.18) 0%, rgba(13, 19, 34, 0.72) 100%);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
+    gap: 8px;
     padding: 10px 10px 12px 10px;
     transform: translate(-50%, -100%);
     z-index: 15;
@@ -604,6 +606,7 @@ html_code = """<!DOCTYPE html>
     width: 100%;
     display: flex;
     flex-wrap: wrap-reverse;
+    align-items: flex-end;
     align-content: flex-start;
     justify-content: center;
     gap: 6px;
@@ -613,10 +616,6 @@ html_code = """<!DOCTYPE html>
     position: absolute; bottom: -12px; left: -10px; right: -10px; height: 12px;
     background: linear-gradient(180deg, #cbd5e1 0%, #64748b 50%, #1e293b 100%);
     border-radius: 4px 4px 12px 12px;
-  }
-  .pan-caption {
-    position: absolute; bottom: -29px; font-size: 0.64rem; font-weight: 800;
-    letter-spacing: 1px; color: #64748b; text-transform: uppercase; white-space: nowrap;
   }
 
   .box {
@@ -1185,14 +1184,12 @@ html_code = """<!DOCTYPE html>
         <div class="pan-balloons" id="pan-left-balloons"></div>
         <div class="pan-weights" id="pan-left-weights"></div>
         <div class="pan-plate"></div>
-        <div class="pan-caption">Izquierda</div>
       </div>
 
       <div class="pan-zone" id="pan-right" data-side="right">
         <div class="pan-balloons" id="pan-right-balloons"></div>
         <div class="pan-weights" id="pan-right-weights"></div>
         <div class="pan-plate"></div>
-        <div class="pan-caption">Derecha</div>
       </div>
     </div>
 
@@ -1922,7 +1919,11 @@ html_code = """<!DOCTYPE html>
   const isBalloon = item => item.num < 0;
   function getItemText(item) {
     if (item.kind === 'x') {
-      if (item.den === 1) return item.num === 1 ? 'x' : '-x';
+      if (item.den === 1) {
+        if (item.num === 1) return 'x';
+        if (item.num === -1) return '-x';
+        return item.num + 'x';
+      }
       const absN = Math.abs(item.num);
       const sign = item.num < 0 ? '-' : '';
       return absN === 1 ? sign + 'x/' + item.den : sign + '(' + absN + '/' + item.den + ')x';
@@ -1949,38 +1950,121 @@ html_code = """<!DOCTYPE html>
   }
 
   let activeDrag = null;
+  let explicitEqTimer = null;
+
+  function scheduleEquationResolve(delayMs = 650) {
+    clearTimeout(explicitEqTimer);
+    explicitEqTimer = setTimeout(() => {
+      explicitEqTimer = null;
+      if (!activeDrag) {
+        const Lnow = getSideStats('left'), Rnow = getSideStats('right');
+        document.getElementById('eq-left').textContent = formatExpression(Lnow.xTotal, Lnow.uTotal);
+        document.getElementById('eq-right').textContent = formatExpression(Rnow.xTotal, Rnow.uTotal);
+      }
+    }, delayMs);
+  }
   const dragGhost = document.getElementById('drag-ghost');
   const ghostBox = document.getElementById('ghost-box');
   const ghostLabel = document.getElementById('ghost-label');
   const portalLine = document.getElementById('portal-line');
   const portalPill = document.getElementById('portal-pill');
 
-  function updateTiltWithHeldItem() {
+  function formatAppendedTerm(baseExpr, item) {
+    const isNeg = item.num < 0;
+    const absItem = { kind: item.kind, num: Math.abs(item.num), den: item.den };
+    const termStr = item.kind === 'x' ? formatXTerm(absItem, false) : formatFrac(absItem, false);
+    if (baseExpr === '0') {
+      return isNeg ? '-' + termStr : termStr;
+    }
+    return baseExpr + (isNeg ? ' - ' + termStr : ' + ' + termStr);
+  }
+
+  function updateProvisionalBoard(cx, cy) {
     const L = getSideStats('left');
     const R = getSideStats('right');
-    let leftMass = L.totalMass;
-    let rightMass = R.totalMass;
+    let lx = L.xTotal, lu = L.uTotal, rx = R.xTotal, ru = R.uTotal;
+    let leftMass = L.totalMass, rightMass = R.totalMass;
 
-    if (activeDrag && (activeDrag.source === 'left' || activeDrag.source === 'right')) {
-      const f = makeFrac(activeDrag.item.num, activeDrag.item.den);
-      const itemMass = activeDrag.item.kind === 'x' ? mulFrac(f, state.xValue) : f;
-      if (activeDrag.source === 'left') leftMass = subFrac(leftMass, itemMass);
-      else rightMass = subFrac(rightMass, itemMass);
+    const eqLeftEl = document.getElementById('eq-left');
+    const eqRightEl = document.getElementById('eq-right');
+    const eqSign = document.getElementById('eq-sign');
+    const pivotCore = document.getElementById('pivot-core');
+    const beamNeedle = document.getElementById('beam-needle');
+
+    if (!activeDrag) return;
+
+    const panL = document.getElementById('pan-left');
+    const panR = document.getElementById('pan-right');
+    const overLeft = cx !== undefined && isInside(cx, cy, panL);
+    const overRight = cx !== undefined && isInside(cx, cy, panR);
+
+    // 1) Descontar del platillo de origen en cuanto sale del marco del platillo (o al levantarlo)
+    const outsideOrigin = (activeDrag.source === 'left' && !overLeft) ||
+                          (activeDrag.source === 'right' && !overRight);
+
+    if (outsideOrigin) {
+      const origF = makeFrac(activeDrag.item.num, activeDrag.item.den);
+      const origMass = activeDrag.item.kind === 'x' ? mulFrac(origF, state.xValue) : origF;
+      if (activeDrag.source === 'left') {
+        if (activeDrag.item.kind === 'x') lx = subFrac(lx, origF);
+        else lu = subFrac(lu, origF);
+        leftMass = subFrac(leftMass, origMass);
+      } else {
+        if (activeDrag.item.kind === 'x') rx = subFrac(rx, origF);
+        else ru = subFrac(ru, origF);
+        rightMass = subFrac(rightMass, origMass);
+      }
     }
+
+    let leftText = formatExpression(lx, lu);
+    let rightText = formatExpression(rx, ru);
+
+    // 2) Si está sobre un platillo destino distinto (o desde el dock), mostrar la operación provisional sin simplificar (ej: "4 - 1")
+    const targetSide = overLeft ? 'left' : (overRight ? 'right' : null);
+    if (targetSide && targetSide !== activeDrag.source) {
+      const stageRect = document.getElementById('stage').getBoundingClientRect();
+      const midX = stageRect.left + stageRect.width / 2;
+      let effItem = { ...activeDrag.item };
+      if ((activeDrag.source === 'left' && cx > midX) || (activeDrag.source === 'right' && cx < midX)) {
+        effItem.num = -effItem.num;
+      }
+      const effF = makeFrac(effItem.num, effItem.den);
+      const effMass = effItem.kind === 'x' ? mulFrac(effF, state.xValue) : effF;
+
+      if (targetSide === 'left') {
+        leftText = formatAppendedTerm(leftText, effItem);
+        leftMass = addFrac(leftMass, effMass);
+      } else {
+        rightText = formatAppendedTerm(rightText, effItem);
+        rightMass = addFrac(rightMass, effMass);
+      }
+    }
+
+    eqLeftEl.textContent = leftText;
+    eqRightEl.textContent = rightText;
 
     const diff = fracToFloat(subFrac(rightMass, leftMass));
     const isBalanced = Math.abs(diff) < 0.0001;
     targetAngle = isBalanced ? 0 : Math.max(-20, Math.min(20, diff * 2.5));
 
-    const pivotCore = document.getElementById('pivot-core');
-    const beamNeedle = document.getElementById('beam-needle');
-    pivotCore.setAttribute('fill', isBalanced ? '#38bdf8' : '#fb7185');
-    beamNeedle.setAttribute('fill', isBalanced ? '#38bdf8' : '#fb7185');
+    if (isBalanced) {
+      eqSign.textContent = '=';
+      eqSign.className = 'eq-operator op-eq';
+      pivotCore.setAttribute('fill', '#38bdf8');
+      beamNeedle.setAttribute('fill', '#38bdf8');
+    } else {
+      eqSign.textContent = diff > 0 ? '<' : '>';
+      eqSign.className = 'eq-operator op-neq';
+      pivotCore.setAttribute('fill', '#fb7185');
+      beamNeedle.setAttribute('fill', '#fb7185');
+    }
   }
 
   function startPointerDrag(e, item, source) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
+    clearTimeout(explicitEqTimer);
+    explicitEqTimer = null;
     const offsetY = e.pointerType === 'touch' ? -28 : 0;
     activeDrag = {
       id: item.id,
@@ -1993,7 +2077,6 @@ html_code = """<!DOCTYPE html>
     if (source !== 'dock') {
       e.currentTarget.style.opacity = '0.2';
       sfx.pop();
-      updateTiltWithHeldItem();
     }
     updateGhost(e.clientX, e.clientY + offsetY);
     dragGhost.style.display = 'block';
@@ -2011,15 +2094,22 @@ html_code = """<!DOCTYPE html>
       crossed = true;
     }
 
+    const distToMid = Math.abs(cx - midX);
     if (crossed !== activeDrag.crossedPortal) {
       activeDrag.crossedPortal = crossed;
       if (crossed) {
         sfx.flip(); portalLine.classList.add('active'); portalPill.classList.add('flipping');
         portalPill.textContent = "⚡ ¡Signo invertido! (" + getShortItemLabel(activeDrag.item) + " → " + getShortItemLabel(effItem) + ")";
       } else {
-        portalLine.classList.remove('active'); portalPill.classList.remove('flipping');
+        portalLine.classList.remove('active'); portalLine.style.boxShadow = ''; portalLine.style.width = ''; portalPill.classList.remove('flipping');
         portalPill.textContent = "⚡ Cruzar '=' cambia pesa ↔ globo";
       }
+    } else if (!crossed && activeDrag.source !== 'dock' && distToMid < 42) {
+      portalLine.style.boxShadow = '0 0 18px rgba(56, 189, 248, 0.95)';
+      portalLine.style.width = '4px';
+    } else if (!crossed) {
+      portalLine.style.boxShadow = '';
+      portalLine.style.width = '';
     }
     ghostBox.className = "box " + getItemClass(effItem);
     ghostBox.style.width = '';
@@ -2046,14 +2136,18 @@ html_code = """<!DOCTYPE html>
     panL.classList.toggle('drag-over', isInside(cx, cy, panL));
     panR.classList.toggle('drag-over', isInside(cx, cy, panR));
     trash.classList.toggle('drag-over', isInside(cx, cy, trash));
+
+    updateProvisionalBoard(cx, cy);
   }
 
   function canDirectMergeItems(a, b) {
     if (a.kind !== b.kind) return false;
-    // 1) Pares exactamente opuestos (ej. +1/2 y -1/2, o x/2 y -x/2) -> se anulan (= 0)
+    // 1) Pares exactamente opuestos (ej. +1 y -1, +1/2 y -1/2, x/2 y -x/2) -> se anulan (= 0)
     if (a.den === b.den && a.num === -b.num) return true;
     // 2) Dos fracciones idénticas que completan 1 entero (ej. x/2 + x/2 -> x, +1/2 + +1/2 -> +1)
     if (a.den === 2 && b.den === 2 && a.num === b.num && Math.abs(a.num) === 1) return true;
+    // 3) Agrupar fichas enteras del mismo signo (ej. +1 + +1 -> +2, x + x -> 2x) sin límite de 6
+    if (a.den === 1 && b.den === 1 && Math.sign(a.num) === Math.sign(b.num)) return true;
     return false;
   }
 
@@ -2117,7 +2211,11 @@ html_code = """<!DOCTYPE html>
       spawnParticles(r.left - stageRect.left + r.width / 2, r.top - stageRect.top + r.height / 2, ['#34d399', '#fde047', '#38bdf8', '#fff'], 22, 6);
 
       state[directMerge.side] = state[directMerge.side].filter(i => i.id !== targetIt.id);
-      pushFracBoxes(state[directMerge.side], sumF, effDropItem.kind);
+      if (sumF.num !== 0 && sumF.den === 1 && Math.abs(sumF.num) > 1) {
+        state[directMerge.side].push({ id: nextId++, kind: effDropItem.kind, num: sumF.num, den: 1 });
+      } else {
+        pushFracBoxes(state[directMerge.side], sumF, effDropItem.kind);
+      }
 
       const mergedLabel = sumF.num === 0
         ? '0'
@@ -2135,11 +2233,19 @@ html_code = """<!DOCTYPE html>
     if (targetSide) {
       if (activeDrag.source === 'dock') {
         saveUndoSnapshot(); movesMade++;
+        const Lpre = getSideStats('left'), Rpre = getSideStats('right');
+        const explicitLeft = targetSide === 'left' ? formatAppendedTerm(formatExpression(Lpre.xTotal, Lpre.uTotal), activeDrag.item) : formatExpression(Lpre.xTotal, Lpre.uTotal);
+        const explicitRight = targetSide === 'right' ? formatAppendedTerm(formatExpression(Rpre.xTotal, Rpre.uTotal), activeDrag.item) : formatExpression(Rpre.xTotal, Rpre.uTotal);
+
         state[targetSide].push({ id: nextId++, kind: activeDrag.item.kind, num: activeDrag.item.num, den: activeDrag.item.den });
         sfx.pop();
-        const desc = "Añadido " + getItemLabel(activeDrag.item) + " a " + (targetSide === 'left' ? 'izq' : 'der');
+        const explicitEq = explicitLeft + " = " + explicitRight;
+        const desc = "Añadido " + getItemLabel(activeDrag.item) + " (" + explicitEq + ")";
         activeDrag = null;
         renderAll();
+        document.getElementById('eq-left').textContent = explicitLeft;
+        document.getElementById('eq-right').textContent = explicitRight;
+        scheduleEquationResolve(700);
         if (!checkZeroPairsAndCombine(targetSide, desc)) recordStep(desc);
         return;
       } else if (activeDrag.source !== targetSide) {
@@ -2147,10 +2253,19 @@ html_code = """<!DOCTYPE html>
         const oldSide = activeDrag.source;
         const flippedItem = { id: activeDrag.id, kind: activeDrag.item.kind, num: -activeDrag.item.num, den: activeDrag.item.den };
         state[oldSide] = state[oldSide].filter(i => i.id !== activeDrag.id);
+
+        const Lpre = getSideStats('left'), Rpre = getSideStats('right');
+        const explicitLeft = targetSide === 'left' ? formatAppendedTerm(formatExpression(Lpre.xTotal, Lpre.uTotal), flippedItem) : formatExpression(Lpre.xTotal, Lpre.uTotal);
+        const explicitRight = targetSide === 'right' ? formatAppendedTerm(formatExpression(Rpre.xTotal, Rpre.uTotal), flippedItem) : formatExpression(Rpre.xTotal, Rpre.uTotal);
+
         state[targetSide].push(flippedItem);
-        const desc = "Cruza '=': " + getShortItemLabel(activeDrag.item) + " → " + getShortItemLabel(flippedItem);
+        const explicitEq = explicitLeft + " = " + explicitRight;
+        const desc = "Cruza '=': " + getShortItemLabel(activeDrag.item) + " → " + getShortItemLabel(flippedItem) + " (" + explicitEq + ")";
         activeDrag = null;
         renderAll();
+        document.getElementById('eq-left').textContent = explicitLeft;
+        document.getElementById('eq-right').textContent = explicitRight;
+        scheduleEquationResolve(700);
         if (!checkZeroPairsAndCombine(targetSide, desc)) recordStep(desc);
         return;
       }
@@ -2406,11 +2521,17 @@ html_code = """<!DOCTYPE html>
     }
     const L = getSideStats('left'), R = getSideStats('right');
     if (L.xTotal.num !== 0 && L.uTotal.num === 0 && R.xTotal.num === 0 && !eqFrac(L.xTotal, makeFrac(1, 1))) {
-      showToast("💡 Tienes " + formatExpression(L.xTotal, makeFrac(0)) + " = " + formatFrac(R.uTotal) + ". Pulsa ➗ Despejar X!");
+      const hintMsg = eqFrac(L.xTotal, makeFrac(-1, 1))
+        ? "💡 Tienes -x = " + formatFrac(R.uTotal) + ". Pulsa ➗ Cambiar signo (÷-1) o cruza el globo -x al otro lado!"
+        : "💡 Tienes " + formatExpression(L.xTotal, makeFrac(0)) + " = " + formatFrac(R.uTotal) + ". Pulsa ➗ Despejar X!";
+      showToast(hintMsg);
       return;
     }
     if (R.xTotal.num !== 0 && R.uTotal.num === 0 && L.xTotal.num === 0 && !eqFrac(R.xTotal, makeFrac(1, 1))) {
-      showToast("💡 Tienes " + formatFrac(L.uTotal) + " = " + formatExpression(R.xTotal, makeFrac(0)) + ". Pulsa ➗ Despejar X!");
+      const hintMsg = eqFrac(R.xTotal, makeFrac(-1, 1))
+        ? "💡 Tienes " + formatFrac(L.uTotal) + " = -x. Pulsa ➗ Cambiar signo (÷-1) o cruza el globo -x al otro lado!"
+        : "💡 Tienes " + formatFrac(L.uTotal) + " = " + formatExpression(R.xTotal, makeFrac(0)) + ". Pulsa ➗ Despejar X!";
+      showToast(hintMsg);
       return;
     }
     const b = (L.xTotal.num !== 0 && L.uTotal.num !== 0)
@@ -2475,6 +2596,51 @@ html_code = """<!DOCTYPE html>
   }
 
   function applyProportionalDimensions(el, item) {
+    if (item.den === 1 && Math.abs(item.num) > 1) {
+      const stageW = document.getElementById('stage')?.clientWidth || window.innerWidth;
+      const isMob = stageW <= 900;
+      const panW = stageW < 620 ? Math.min(188, stageW * 0.44) : 320;
+      const maxInnerW = Math.max(120, panW - 24);
+      const absN = Math.abs(item.num);
+
+      if (item.kind === 'x' && item.num > 0) {
+        // Área base de +x = baseW * baseH; área de Nx = absN * (baseW * baseH)
+        const baseW = isMob ? 56 : 76;
+        const baseH = isMob ? 38 : 48;
+        const totalArea = baseW * baseH * absN;
+        const w = Math.min(maxInnerW, Math.round(baseW * Math.min(absN, Math.sqrt(absN * 1.6))));
+        const h = Math.max(baseH, Math.round(totalArea / w));
+        el.style.width = w + "px";
+        el.style.height = h + "px";
+        el.style.fontSize = (isMob ? 1.15 : 1.48) * Math.min(1.55, 1 + (absN - 1) * 0.14) + "rem";
+      } else if (item.kind === 'u' && item.num > 0) {
+        // Área base de +1 = base * base; área de +N = absN * (base * base)
+        const base = isMob ? 34 : 44;
+        const totalArea = base * base * absN;
+        const w = Math.min(maxInnerW, Math.round(base * Math.sqrt(absN)));
+        const h = Math.max(base, Math.round(totalArea / w));
+        el.style.width = w + "px";
+        el.style.height = h + "px";
+        el.style.fontSize = (isMob ? 0.86 : 1.05) * Math.min(1.6, 1 + (absN - 1) * 0.16) + "rem";
+      } else if (item.kind === 'u' && item.num < 0) {
+        // Globo -N: área visual exactamente absN veces el globo -1 (escala lineal = sqrt(absN))
+        const baseW = isMob ? 34 : 44;
+        const baseH = isMob ? 37 : 48;
+        const scale = Math.min(maxInnerW / baseW, Math.sqrt(absN));
+        el.style.width = Math.round(baseW * scale) + "px";
+        el.style.height = Math.round(baseH * scale) + "px";
+        el.style.fontSize = (isMob ? 0.86 : 1.05) * Math.min(1.6, 1 + (absN - 1) * 0.16) + "rem";
+      } else if (item.kind === 'x' && item.num < 0) {
+        // Globo -Nx: área visual exactamente absN veces el globo -x (escala lineal = sqrt(absN))
+        const baseW = isMob ? 48 : 66;
+        const baseH = isMob ? 50 : 68;
+        const scale = Math.min(maxInnerW / baseW, Math.sqrt(absN));
+        el.style.width = Math.round(baseW * scale) + "px";
+        el.style.height = Math.round(baseH * scale) + "px";
+        el.style.fontSize = (isMob ? 1.1 : 1.42) * Math.min(1.55, 1 + (absN - 1) * 0.14) + "rem";
+      }
+      return;
+    }
     if (item.den <= 1) return;
     const isMob = window.innerWidth <= 900;
     const ratio = Math.min(1, Math.abs(item.num) / item.den);
@@ -2604,9 +2770,11 @@ html_code = """<!DOCTYPE html>
 
     const divLabelSpan = btnDiv.querySelector('.btn-text-hide');
     if (canDivL) {
-      divLabelSpan.textContent = L.xTotal.den > 1 ? "Multiplicar ×" + L.xTotal.den : "Dividir todo ÷" + formatFrac(L.xTotal);
+      if (eqFrac(L.xTotal, makeFrac(-1, 1))) divLabelSpan.textContent = "Cambiar signo (÷-1)";
+      else divLabelSpan.textContent = L.xTotal.den > 1 ? "Multiplicar ×" + L.xTotal.den : "Dividir todo ÷" + formatFrac(L.xTotal);
     } else if (canDivR) {
-      divLabelSpan.textContent = R.xTotal.den > 1 ? "Multiplicar ×" + R.xTotal.den : "Dividir todo ÷" + formatFrac(R.xTotal);
+      if (eqFrac(R.xTotal, makeFrac(-1, 1))) divLabelSpan.textContent = "Cambiar signo (÷-1)";
+      else divLabelSpan.textContent = R.xTotal.den > 1 ? "Multiplicar ×" + R.xTotal.den : "Dividir todo ÷" + formatFrac(R.xTotal);
     } else {
       divLabelSpan.textContent = "Dividir (÷)";
     }
