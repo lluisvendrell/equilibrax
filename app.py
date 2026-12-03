@@ -619,8 +619,8 @@ html_code = """<!DOCTYPE html>
   }
 
   .box {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border-radius: 10px;
     display: flex;
     align-items: center;
@@ -632,48 +632,68 @@ html_code = """<!DOCTYPE html>
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
-    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, outline 0.12s ease;
   }
-  .box:hover { transform: translateY(-3px) scale(1.07); z-index: 30; }
+  .box:hover { transform: translateY(-3px) scale(1.06); z-index: 30; }
+  .box.merge-target {
+    outline: 3px solid #34d399 !important;
+    box-shadow: 0 0 24px rgba(52, 211, 153, 0.9) !important;
+    transform: scale(1.08) !important;
+    z-index: 32;
+  }
   .box.hint-glow { animation: pulseHint 0.9s infinite alternate; }
   @keyframes pulseHint {
     from { box-shadow: 0 0 4px #fbbf24; transform: scale(1); }
     to { box-shadow: 0 0 24px #fbbf24, 0 0 0 3px #fef08a; transform: scale(1.1); }
   }
 
+  /* Pesa +x entera: el doble de ancha (76px) que x/2 (38px) */
   .box-x {
-    width: 52px; height: 48px;
+    width: 76px;
+    height: 48px;
     background: linear-gradient(145deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
-    color: #1e1b04; border: 1px solid #fef08a;
-    font-family: 'JetBrains Mono', monospace; font-style: italic; font-size: 1.38rem;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    color: #1e1b04;
+    border: 1.5px solid #fef08a;
+    font-family: 'JetBrains Mono', monospace;
+    font-style: italic;
+    font-size: 1.48rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
   }
+  /* Pesa +1 entera: 44x44px (el doble de alta que +1/2 de 44x22px) */
   .box-pos {
+    width: 44px;
+    height: 44px;
     background: linear-gradient(145deg, #60a5fa 0%, #2563eb 60%, #1d4ed8 100%);
-    color: #ffffff; border: 1px solid #93c5fd;
+    color: #ffffff;
+    border: 1.5px solid #93c5fd;
     box-shadow: 0 4px 10px rgba(0,0,0,0.4);
   }
 
-  /* Fichas Fraccionarias (Media Pesa, Tercio, Media X, etc.) */
+  /* Ficha Fraccionaria de X (x/2 = 38px de ancho, exactamente la mitad de x=76px) */
   .box-frac-x {
-    width: 54px; height: 46px;
-    background: linear-gradient(145deg, rgba(253, 224, 71, 0.85) 0%, rgba(202, 138, 4, 0.92) 100%);
+    width: 38px;
+    height: 48px;
+    background: linear-gradient(145deg, rgba(253, 224, 71, 0.9) 0%, rgba(202, 138, 4, 0.96) 100%);
     color: #1e1b04;
     border: 2px dashed #fef08a;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.92rem;
+    font-style: italic;
+    font-size: 0.86rem;
     font-weight: 900;
     box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
   }
+  /* Media Pesa +1/2: 44px ancho x 22px alto (exactamente la mitad de +1 = 44x44px) */
   .box-frac-pos {
-    width: 44px; height: 40px;
+    width: 44px;
+    height: 22px;
+    border-radius: 7px;
     background: linear-gradient(145deg, #38bdf8 0%, #0284c7 100%);
     color: #ffffff;
-    border: 2px dashed #bae6fd;
+    border: 1.5px dashed #bae6fd;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.82rem;
+    font-size: 0.72rem;
     font-weight: 900;
-    box-shadow: 0 4px 10px rgba(2, 132, 199, 0.4);
+    box-shadow: 0 3px 8px rgba(2, 132, 199, 0.4);
   }
 
   @keyframes balloonFloat {
@@ -681,9 +701,10 @@ html_code = """<!DOCTYPE html>
     50% { transform: translateY(-5px) rotate(2deg); }
   }
 
+  /* Globo -1 entero: 44x48px */
   .box-neg {
-    width: 42px;
-    height: 46px;
+    width: 44px;
+    height: 48px;
     border-radius: 50% 50% 46% 46%;
     background: radial-gradient(circle at 32% 28%, #fda4af 0%, #f43f5e 52%, #9f1239 100%);
     color: #ffffff;
@@ -713,24 +734,25 @@ html_code = """<!DOCTYPE html>
     transform: translateX(-50%);
   }
 
+  /* Globo -1/2: 31x34px (mitad de superficie visual del globo -1) */
   .box-frac-neg {
-    width: 44px;
-    height: 48px;
+    width: 31px;
+    height: 34px;
     border-radius: 50% 50% 46% 46%;
     background: radial-gradient(circle at 32% 28%, #f5d0fe 0%, #c026d3 55%, #701a75 100%);
     color: #ffffff;
-    border: 2px dashed #fae8ff;
+    border: 1.5px dashed #fae8ff;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.78rem;
+    font-size: 0.64rem;
     font-weight: 900;
-    box-shadow: 0 -4px 14px rgba(192, 38, 211, 0.45);
+    box-shadow: 0 -3px 10px rgba(192, 38, 211, 0.45);
     animation: balloonFloat 2.3s ease-in-out infinite;
     margin-bottom: 10px;
   }
   .box-frac-neg::after {
     content: "";
     position: absolute;
-    bottom: -13px;
+    bottom: -12px;
     left: 50%;
     width: 1.5px;
     height: 9px;
@@ -738,16 +760,17 @@ html_code = """<!DOCTYPE html>
     transform: translateX(-50%);
   }
 
+  /* Globo -x entero: 66x68px (grande, el doble de área visual que -x/2) */
   .box-nx {
-    width: 50px;
-    height: 52px;
+    width: 66px;
+    height: 68px;
     border-radius: 50% 50% 46% 46%;
     background: radial-gradient(circle at 32% 28%, #fed7aa 0%, #f97316 52%, #9a3412 100%);
     color: #ffffff;
     border: 1.5px solid #ffedd5;
     font-family: 'JetBrains Mono', monospace;
     font-style: italic;
-    font-size: 1.24rem;
+    font-size: 1.42rem;
     box-shadow: 0 -4px 16px rgba(249, 115, 22, 0.5), inset -3px -4px 8px rgba(0,0,0,0.28);
     animation: balloonFloat 2.2s ease-in-out infinite;
     margin-bottom: 10px;
@@ -773,19 +796,31 @@ html_code = """<!DOCTYPE html>
     transform: translateX(-50%);
   }
 
+  /* Globo -x/2: 46x48px (mitad de área visual del globo -x) */
   .box-frac-nx {
-    width: 52px;
-    height: 54px;
+    width: 46px;
+    height: 48px;
     border-radius: 50% 50% 46% 46%;
     background: radial-gradient(circle at 32% 28%, #fed7aa 0%, #ea580c 55%, #7c2d12 100%);
     color: #ffffff;
     border: 2px dashed #ffedd5;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.84rem;
+    font-style: italic;
+    font-size: 0.78rem;
     font-weight: 900;
     box-shadow: 0 -4px 14px rgba(234, 88, 12, 0.45);
     animation: balloonFloat 2.2s ease-in-out infinite;
     margin-bottom: 10px;
+  }
+  .box-frac-nx::after {
+    content: "";
+    position: absolute;
+    bottom: -13px;
+    left: 50%;
+    width: 1.5px;
+    height: 9px;
+    background: rgba(254, 215, 170, 0.8);
+    transform: translateX(-50%);
   }
 
   .box-neg:hover, .box-nx:hover, .box-frac-neg:hover, .box-frac-nx:hover {
@@ -835,7 +870,14 @@ html_code = """<!DOCTYPE html>
   .tray-info { font-size: 0.72rem; color: var(--text-muted); max-width: 130px; line-height: 1.25; }
   .tray-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .tray-slot span { font-size: 0.63rem; font-weight: 800; color: var(--text-muted); }
-  .tray-slot .box-neg, .tray-slot .box-nx, .tray-slot .box-frac-neg { animation: none; margin-bottom: 6px; width: 38px; height: 40px; }
+  .tray-slot .box-neg, .tray-slot .box-nx, .tray-slot .box-frac-neg { animation: none; margin-bottom: 6px; }
+  .tray-slot .box-x { width: 58px; height: 38px; font-size: 1.2rem; }
+  .tray-slot .box-frac-x { width: 29px; height: 38px; font-size: 0.75rem; }
+  .tray-slot .box-pos { width: 36px; height: 36px; font-size: 0.9rem; }
+  .tray-slot .box-frac-pos { width: 36px; height: 18px; font-size: 0.65rem; }
+  .tray-slot .box-neg { width: 36px; height: 38px; }
+  .tray-slot .box-frac-neg { width: 26px; height: 28px; font-size: 0.58rem; }
+  .tray-slot .box-nx { width: 46px; height: 48px; font-size: 1.1rem; }
   .tray-divider { width: 1px; height: 42px; background: rgba(148, 163, 184, 0.22); }
 
   .trash-bin {
@@ -913,10 +955,15 @@ html_code = """<!DOCTYPE html>
     .notebook-panel.open { transform: translateX(0); }
 
     .pan-zone { min-height: 140px; padding: 8px 6px 10px 6px; }
-    .box { width: 34px; height: 34px; font-size: 0.88rem; border-radius: 8px; }
-    .box-x { width: 40px; height: 38px; font-size: 1.1rem; }
+    .box { width: 34px; height: 34px; font-size: 0.86rem; border-radius: 8px; }
+    .box-x { width: 56px; height: 38px; font-size: 1.15rem; }
+    .box-frac-x { width: 28px; height: 38px; font-size: 0.68rem; }
+    .box-pos { width: 34px; height: 34px; }
+    .box-frac-pos { width: 34px; height: 17px; font-size: 0.6rem; border-radius: 5px; }
     .box-neg { width: 34px; height: 37px; border-radius: 50%; margin-bottom: 8px; }
-    .box-nx { width: 40px; height: 42px; border-radius: 50%; font-size: 1.05rem; margin-bottom: 8px; }
+    .box-frac-neg { width: 24px; height: 26px; font-size: 0.54rem; margin-bottom: 8px; }
+    .box-nx { width: 48px; height: 50px; border-radius: 50%; font-size: 1.1rem; margin-bottom: 8px; }
+    .box-frac-nx { width: 34px; height: 36px; font-size: 0.64rem; margin-bottom: 8px; }
 
     .dock-bar { min-height: 78px; padding: 6px 10px; gap: 8px; }
     .tray-info { display: none; }
@@ -1974,14 +2021,50 @@ html_code = """<!DOCTYPE html>
       }
     }
     ghostBox.className = "box " + getItemClass(effItem);
+    ghostBox.style.width = '';
+    ghostBox.style.height = '';
+    ghostBox.style.fontSize = '';
+    applyProportionalDimensions(ghostBox, effItem);
     ghostBox.textContent = getItemText(effItem);
     ghostLabel.style.display = crossed ? 'block' : 'none';
     if (crossed) ghostLabel.textContent = "Cruza '=' → " + getItemLabel(effItem);
+
+    document.querySelectorAll('.box.merge-target').forEach(b => b.classList.remove('merge-target'));
+    const hoveredTarget = findHoveredMergeBox(cx, cy, activeDrag.id, effItem);
+    if (hoveredTarget) {
+      hoveredTarget.el.classList.add('merge-target');
+      ghostLabel.style.display = 'block';
+      const combined = addFrac(makeFrac(effItem.num, effItem.den), makeFrac(hoveredTarget.item.num, hoveredTarget.item.den));
+      const resTxt = combined.num === 0
+        ? '0 (se anulan)'
+        : (effItem.kind === 'x' ? formatXTerm(combined, true) : formatFrac(combined, true));
+      ghostLabel.textContent = "✨ Soltar encima → " + resTxt;
+    }
 
     const panL = document.getElementById('pan-left'), panR = document.getElementById('pan-right'), trash = document.getElementById('trash-zone');
     panL.classList.toggle('drag-over', isInside(cx, cy, panL));
     panR.classList.toggle('drag-over', isInside(cx, cy, panR));
     trash.classList.toggle('drag-over', isInside(cx, cy, trash));
+  }
+
+  function findHoveredMergeBox(cx, cy, draggedId, effItem) {
+    for (const side of ['left', 'right']) {
+      for (const it of state[side]) {
+        if (it.id === draggedId) continue;
+        if (it.kind !== effItem.kind) continue;
+        // Permitir combinar si al menos una de las dos es fraccionaria, o si son opuestas
+        const isOpposite = (it.den === effItem.den && it.num === -effItem.num);
+        const involvesFrac = (it.den > 1 || effItem.den > 1);
+        if (!isOpposite && !involvesFrac) continue;
+        const el = document.querySelector('.box[data-id="' + it.id + '"]');
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (cx >= r.left - 6 && cx <= r.right + 6 && cy >= r.top - 6 && cy <= r.bottom + 6) {
+          return { side, item: it, el };
+        }
+      }
+    }
+    return null;
   }
 
   function isInside(x, y, el) {
@@ -2002,6 +2085,45 @@ html_code = """<!DOCTYPE html>
     portalPill.textContent = "⚡ Cruzar '=' cambia pesa ↔ globo";
     dragGhost.style.display = 'none';
     if (activeDrag.sourceEl && activeDrag.source !== 'dock') activeDrag.sourceEl.style.opacity = '1';
+
+    document.querySelectorAll('.box.merge-target').forEach(b => b.classList.remove('merge-target'));
+    const stageRect = document.getElementById('stage').getBoundingClientRect();
+    const midX = stageRect.left + stageRect.width / 2;
+    let effDropItem = { ...activeDrag.item };
+    if ((activeDrag.source === 'left' && e.clientX > midX) || (activeDrag.source === 'right' && e.clientX < midX)) {
+      effDropItem.num = -effDropItem.num;
+    }
+
+    // Comprobar primero si se soltó directamente encima de otra ficha compatible (ej. x/2 encima de x/2 -> x)
+    const directMerge = findHoveredMergeBox(e.clientX, dropY, activeDrag.id, effDropItem);
+    if (directMerge) {
+      saveUndoSnapshot(); movesMade++;
+      if (activeDrag.source !== 'dock' && activeDrag.source !== directMerge.side) {
+        unlockAchievement('portal_master');
+        state[activeDrag.source] = state[activeDrag.source].filter(i => i.id !== activeDrag.id);
+      } else if (activeDrag.source === directMerge.side) {
+        state[directMerge.side] = state[directMerge.side].filter(i => i.id !== activeDrag.id);
+      }
+
+      const targetIt = directMerge.item;
+      const sumF = addFrac(makeFrac(targetIt.num, targetIt.den), makeFrac(effDropItem.num, effDropItem.den));
+      const r = directMerge.el.getBoundingClientRect();
+      spawnParticles(r.left - stageRect.left + r.width / 2, r.top - stageRect.top + r.height / 2, ['#34d399', '#fde047', '#38bdf8', '#fff'], 22, 6);
+
+      state[directMerge.side] = state[directMerge.side].filter(i => i.id !== targetIt.id);
+      pushFracBoxes(state[directMerge.side], sumF, effDropItem.kind);
+
+      const mergedLabel = sumF.num === 0
+        ? '0'
+        : (effDropItem.kind === 'x' ? formatXTerm(sumF, true) : formatFrac(sumF, true));
+      sfx.flip();
+      showToast("✨ " + getItemText(effDropItem) + " + " + getItemText(targetIt) + " → " + mergedLabel, false, 2200);
+      const desc = "Combinado " + getItemText(effDropItem) + " con " + getItemText(targetIt) + " → " + mergedLabel;
+      activeDrag = null;
+      renderAll();
+      recordStep(desc);
+      return;
+    }
 
     const targetSide = isInside(e.clientX, dropY, panL) ? 'left' : (isInside(e.clientX, dropY, panR) ? 'right' : null);
     if (targetSide) {
@@ -2301,11 +2423,41 @@ html_code = """<!DOCTYPE html>
     return parts.length === 0 ? '0' : parts.join(' ');
   }
 
+  function applyProportionalDimensions(el, item) {
+    if (item.den <= 1) return;
+    const isMob = window.innerWidth <= 900;
+    const ratio = Math.min(1, Math.abs(item.num) / item.den);
+    if (item.kind === 'x' && item.num > 0) {
+      // Caja x entera mide 76px (56px en móvil); la fracción x/d mide exactamente 76 * (1/d) px
+      const baseW = isMob ? 56 : 76;
+      el.style.width = Math.max(24, Math.round(baseW * ratio)) + "px";
+      if (item.den >= 3) el.style.fontSize = isMob ? "0.62rem" : "0.74rem";
+    } else if (item.kind === 'u' && item.num > 0) {
+      // Pesa +1 mide 44px de alto (34px en móvil); la fracción +1/d mide 44 * (1/d) px
+      const baseH = isMob ? 34 : 44;
+      el.style.height = Math.max(15, Math.round(baseH * ratio)) + "px";
+      if (item.den >= 3) el.style.fontSize = isMob ? "0.55rem" : "0.66rem";
+    } else if (item.num < 0) {
+      // Globos: área proporcional -> escala lineal = sqrt(ratio)
+      const scale = Math.sqrt(ratio);
+      if (item.kind === 'x') {
+        const bw = isMob ? 48 : 66, bh = isMob ? 50 : 68;
+        el.style.width = Math.max(26, Math.round(bw * scale)) + "px";
+        el.style.height = Math.max(28, Math.round(bh * scale)) + "px";
+      } else {
+        const bw = isMob ? 34 : 44, bh = isMob ? 37 : 48;
+        el.style.width = Math.max(20, Math.round(bw * scale)) + "px";
+        el.style.height = Math.max(22, Math.round(bh * scale)) + "px";
+      }
+    }
+  }
+
   function createBoxElement(item, side) {
     const el = document.createElement('div');
     el.className = "box " + getItemClass(item);
     el.textContent = getItemText(item);
     el.dataset.id = item.id;
+    applyProportionalDimensions(el, item);
     el.title = isBalloon(item)
       ? "Globo (" + getItemText(item) + "): tira del platillo hacia arriba"
       : "Pesa (" + getItemText(item) + "): empuja el platillo hacia abajo";
