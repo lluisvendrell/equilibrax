@@ -310,6 +310,7 @@ html_code = """<!DOCTYPE html>
     font-weight: 700;
   }
 
+  /* Barra Superior HUD */
   .hud-top {
     position: relative;
     z-index: 40;
@@ -337,7 +338,7 @@ html_code = """<!DOCTYPE html>
     align-items: center;
     line-height: 1.05;
   }
-  .xp-box { display: flex; flex-direction: column; gap: 3px; min-width: 100px; }
+  .xp-box { display: flex; flex-direction: column; gap: 3px; min-width: 96px; }
   .xp-labels { display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 700; color: var(--text-muted); }
   .xp-bar-bg { width: 100%; height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
   .xp-bar-fill { height: 100%; width: 20%; background: linear-gradient(90deg, #38bdf8, #fbbf24); border-radius: 999px; transition: width 0.35s ease; }
@@ -346,26 +347,25 @@ html_code = """<!DOCTYPE html>
     background: rgba(245, 158, 11, 0.14);
     border: 1px solid rgba(251, 191, 36, 0.35);
     color: #fbbf24;
-    padding: 4px 8px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .ach-pill {
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #fde047;
+    padding: 5px 9px;
     border-radius: 9px;
     font-size: 0.78rem;
     font-weight: 800;
     font-family: 'JetBrains Mono', monospace;
   }
-
-  .eq-board {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(6, 9, 19, 0.92);
-    padding: 5px 16px;
-    border-radius: 12px;
-    border: 1px solid rgba(56, 189, 248, 0.35);
-  }
-  .eq-term { font-family: 'JetBrains Mono', monospace; font-size: 1.4rem; font-weight: 800; min-width: 110px; text-align: center; color: #ffffff; }
-  .eq-operator { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; font-weight: 800; width: 28px; text-align: center; }
-  .op-eq { color: #34d399; }
-  .op-neq { color: #fb7185; }
 
   .toolbar { display: flex; align-items: center; gap: 6px; }
   button {
@@ -396,25 +396,74 @@ html_code = """<!DOCTYPE html>
   .main-arena { position: relative; flex: 1; display: flex; width: 100%; overflow: hidden; z-index: 5; }
   .stage { position: relative; flex: 1; height: 100%; overflow: hidden; }
 
+  /* Línea divisoria central y ecuación centrada exactamente sobre ella */
   .portal-line {
     position: absolute;
-    top: 8px;
+    top: 46px;
     bottom: 12px;
     left: 50%;
     width: 2px;
     transform: translateX(-50%);
-    background: linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.45) 50%, transparent 100%);
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.7) 0%, rgba(56, 189, 248, 0.4) 55%, transparent 100%);
     pointer-events: none;
     z-index: 8;
   }
   .portal-line.active {
     width: 5px;
-    background: linear-gradient(180deg, transparent 0%, #fbbf24 50%, transparent 100%);
+    background: linear-gradient(180deg, #fbbf24 0%, #fbbf24 60%, transparent 100%);
     box-shadow: 0 0 28px rgba(251, 191, 36, 0.95);
   }
+
+  /* Ecuación en el medio de la pantalla con el '=' alineado a la línea divisoria (50%) */
+  .eq-board-center {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    background: rgba(6, 9, 19, 0.95);
+    padding: 7px 22px;
+    border-radius: 15px;
+    border: 1.5px solid rgba(56, 189, 248, 0.48);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(56, 189, 248, 0.15);
+    z-index: 22;
+    pointer-events: none;
+    min-width: 300px;
+  }
+  .eq-term-left {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-align: right;
+    padding-right: 14px;
+    white-space: nowrap;
+  }
+  .eq-operator {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.85rem;
+    font-weight: 900;
+    width: 32px;
+    text-align: center;
+    line-height: 1;
+  }
+  .eq-term-right {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-align: left;
+    padding-left: 14px;
+    white-space: nowrap;
+  }
+  .op-eq { color: #34d399; }
+  .op-neq { color: #fb7185; }
+
   .portal-pill {
     position: absolute;
-    top: 10px;
+    top: 64px;
     left: 50%;
     transform: translateX(-50%);
     background: rgba(13, 19, 34, 0.92);
@@ -437,7 +486,7 @@ html_code = """<!DOCTYPE html>
 
   .floating-toast {
     position: absolute;
-    top: 44px;
+    top: 98px;
     left: 50%;
     transform: translateX(-50%);
     background: rgba(15, 23, 42, 0.96);
@@ -723,15 +772,23 @@ html_code = """<!DOCTYPE html>
     .app-subtitle { font-size: 0.86rem; margin-bottom: 16px; }
 
     .hud-top { flex-wrap: wrap; padding: 6px 10px; gap: 6px; }
-    .player-profile { order: 1; gap: 6px; }
-    .xp-box { min-width: 78px; }
-    .eq-board { order: 2; padding: 4px 12px; gap: 6px; margin-left: auto; }
-    .eq-term { font-size: 1.15rem; min-width: 72px; }
-    .eq-operator { font-size: 1.3rem; width: 22px; }
-    .toolbar { order: 3; width: 100%; justify-content: space-between; overflow-x: auto; padding-top: 2px; }
+    .player-profile { order: 1; width: 100%; justify-content: space-between; gap: 6px; }
+    .xp-box { flex: 1; min-width: 72px; }
+    .toolbar { order: 2; width: 100%; justify-content: space-between; overflow-x: auto; padding-top: 2px; }
     .toolbar button { padding: 6px 8px; font-size: 0.74rem; flex: 1; }
     .btn-text-hide { display: none; }
     #btn-notebook-toggle { display: flex; }
+
+    .eq-board-center {
+      top: 8px;
+      padding: 5px 14px;
+      min-width: 240px;
+    }
+    .eq-term-left { font-size: 1.25rem; padding-right: 10px; }
+    .eq-operator { font-size: 1.45rem; width: 26px; }
+    .eq-term-right { font-size: 1.25rem; padding-left: 10px; }
+    .portal-pill { top: 52px; font-size: 0.65rem; padding: 3px 10px; }
+    .floating-toast { top: 82px; font-size: 0.78rem; }
 
     .notebook-panel {
       position: fixed; top: 0; right: 0; bottom: 0; width: 270px; max-width: 82vw;
@@ -799,7 +856,6 @@ html_code = """<!DOCTYPE html>
         <button class="custom-tab" id="tab-steppers">🎛️ Ajustar fichas</button>
       </div>
 
-      <!-- Pestaña 1: Escribir ecuación libremente -->
       <div id="panel-write">
         <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:8px;">
           Escribe una ecuación de primer grado (ej. <code>3x - 2 = x + 6</code> o <code>2x + 5 = 11</code>):
@@ -807,7 +863,6 @@ html_code = """<!DOCTYPE html>
         <input type="text" id="custom-eq-input" class="custom-input-text" value="3x - 2 = x + 6" placeholder="Ej: 2x + 3 = x + 7" autocomplete="off" spellcheck="false" />
       </div>
 
-      <!-- Pestaña 2: Controles + / - visuales -->
       <div id="panel-steppers" style="display:none;">
         <div class="stepper-grid">
           <div class="stepper-side">
@@ -870,12 +925,7 @@ html_code = """<!DOCTYPE html>
         </div>
       </div>
       <div class="streak-pill" title="Racha">🔥<span id="streak-val">0</span></div>
-    </div>
-
-    <div class="eq-board">
-      <div class="eq-term" id="eq-left">2x + 3</div>
-      <div class="eq-operator op-eq" id="eq-sign">=</div>
-      <div class="eq-term" id="eq-right">x + 6</div>
+      <button id="btn-ach" class="ach-pill" title="Logros desbloqueados">🏅 <span id="ach-count">0/5</span></button>
     </div>
 
     <div class="toolbar">
@@ -884,7 +934,6 @@ html_code = """<!DOCTYPE html>
       <button id="btn-divide" class="btn-divide" disabled title="Dividir ambos lados (D)">➗ <span class="btn-text-hide">Dividir (÷)</span></button>
       <button id="btn-hint" class="btn-hint" title="Pista (H)">💡 <span class="btn-text-hide">Pista</span></button>
       <button id="btn-edit-eq" class="btn-edit" title="Escribir ecuación propia">✏️ <span class="btn-text-hide">Crear</span></button>
-      <button id="btn-ach" title="Logros">🏅 <span id="ach-count">0/5</span></button>
       <button id="btn-notebook-toggle" title="Cuaderno de pasos">📒</button>
       <button id="btn-reset" title="Reiniciar (R)">🔄</button>
       <button id="btn-next" class="btn-primary" title="Siguiente ecuación">🎲 <span class="btn-text-hide">Nueva</span></button>
@@ -895,6 +944,14 @@ html_code = """<!DOCTYPE html>
   <div class="main-arena">
     <div class="stage" id="stage">
       <canvas id="fx-canvas"></canvas>
+
+      <!-- Ecuación centrada en la pantalla con el '=' sobre la línea divisoria -->
+      <div class="eq-board-center">
+        <div class="eq-term-left" id="eq-left">2x + 3</div>
+        <div class="eq-operator op-eq" id="eq-sign">=</div>
+        <div class="eq-term-right" id="eq-right">x + 6</div>
+      </div>
+
       <div class="portal-line" id="portal-line"></div>
       <div class="portal-pill" id="portal-pill">⚡ Cruzar '=' cambia pesa ↔ globo</div>
       <div class="floating-toast" id="floating-toast">Mensaje</div>
@@ -1049,7 +1106,6 @@ html_code = """<!DOCTYPE html>
   let academyIndex = 0;
   let customEqData = { x_val: 4, lx: 3, lu: -2, rx: 1, ru: 6 };
 
-  // Historial de ecuaciones recientes para garantizar que NUNCA se repitan
   const seenEquations = new Set();
 
   const ACADEMY_LEVELS = [
@@ -1132,9 +1188,6 @@ html_code = """<!DOCTYPE html>
     document.getElementById('ach-modal').style.display = 'flex';
   }
 
-  // =========================================================
-  // CONSTRUCTOR DE ECUACIÓN PERSONALIZADA EN PANTALLA
-  // =========================================================
   let draftCustom = { lx: 3, lu: -2, rx: 1, ru: 6 };
   let parsedValidEq = { x_val: 4, lx: 3, lu: -2, rx: 1, ru: 6 };
 
@@ -1151,7 +1204,7 @@ html_code = """<!DOCTYPE html>
     for (const tok of tokens) {
       if (tok.includes('x')) {
         const coefPart = tok.replace('x', '');
-        if (tok.indexOf('x') !== tok.length - 1) return null; // Evitar 'x2'
+        if (tok.indexOf('x') !== tok.length - 1) return null;
         if (coefPart === '+') xCount += 1;
         else if (coefPart === '-') xCount -= 1;
         else {
@@ -1393,7 +1446,6 @@ html_code = """<!DOCTYPE html>
     renderHistory(); renderAll(); sfx.pop();
   }
 
-  // Generador de campaña con control estricto anti-repetición
   function generateUniqueCampaignEquation() {
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     let candidate = null;
@@ -1428,7 +1480,6 @@ html_code = """<!DOCTYPE html>
         ru = (lx - rx) * x_val + lu;
       }
 
-      // Filtrar límites visuales cómodos y evitar triviales (0 = 0 o ya resueltas)
       if (Math.abs(lu) > 10 || Math.abs(ru) > 10) continue;
       if (lu === 0 && ru === 0) continue;
       if ((lx === 1 && lu === 0 && rx === 0) || (rx === 1 && ru === 0 && lx === 0)) continue;
@@ -1487,7 +1538,6 @@ html_code = """<!DOCTYPE html>
       academyIndex = (academyIndex + 1) % ACADEMY_LEVELS.length;
       applyEquationToBoard(ACADEMY_LEVELS[academyIndex]);
     } else {
-      // Tanto en campaña como si pulsa "Nueva" tras resolver una personalizada, genera una ecuación única nueva
       if (currentMode === 'custom') currentMode = 'campaign';
       applyEquationToBoard(generateUniqueCampaignEquation());
     }
@@ -1948,7 +1998,7 @@ html_code = """<!DOCTYPE html>
     angularVelocity = (angularVelocity + (targetAngle - currentAngle) * 0.085) * 0.78;
     currentAngle += angularVelocity;
 
-    const cx = w / 2, pivotY = isMobile ? h * 0.72 : h * 0.67;
+    const cx = w / 2, pivotY = isMobile ? h * 0.74 : h * 0.69;
     const beamHalfLen = isMobile ? Math.max(85, w * 0.245) : Math.min(w * 0.29, 285);
     const panWidth = isMobile ? Math.min(188, w * 0.44) : 320;
     const stemHeight = isMobile ? 34 : 44;
