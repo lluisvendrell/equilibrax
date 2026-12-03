@@ -17,7 +17,11 @@ st.markdown(
             margin: 0 !important;
             padding: 0 !important;
             overflow: hidden !important;
+            overscroll-behavior: none !important;
+            position: fixed !important;
+            inset: 0 !important;
             height: 100dvh !important;
+            max-height: 100dvh !important;
             width: 100vw !important;
         }
         .block-container {
@@ -25,6 +29,8 @@ st.markdown(
             margin: 0 !important;
             max-width: 100% !important;
             height: 100dvh !important;
+            max-height: 100dvh !important;
+            overflow: hidden !important;
             background-color: #060913 !important;
         }
         [data-testid="stVerticalBlock"], [data-testid="stElementContainer"], .element-container,
@@ -32,8 +38,12 @@ st.markdown(
             padding: 0 !important;
             margin: 0 !important;
             gap: 0 !important;
+            position: fixed !important;
+            inset: 0 !important;
             height: 100dvh !important;
+            max-height: 100dvh !important;
             width: 100vw !important;
+            overflow: hidden !important;
             background-color: #060913 !important;
         }
         header[data-testid="stHeader"],
@@ -49,11 +59,15 @@ st.markdown(
             height: 0 !important;
         }
         [data-testid="stIFrame"] iframe, iframe {
+            position: fixed !important;
+            inset: 0 !important;
             width: 100vw !important;
             height: 100dvh !important;
             min-height: 100dvh !important;
+            max-height: 100dvh !important;
             border: none !important;
             display: block !important;
+            overflow: hidden !important;
             background-color: #060913 !important;
         }
     </style>
@@ -80,6 +94,7 @@ html_code = """<!DOCTYPE html>
     --accent-gold: #fbbf24;
     --accent-emerald: #10b981;
     --accent-rose: #f43f5e;
+    --accent-violet: #a855f7;
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
   }
@@ -93,12 +108,16 @@ html_code = """<!DOCTYPE html>
   html, body {
     margin: 0;
     padding: 0;
+    position: fixed;
+    inset: 0;
     width: 100%;
     height: 100dvh;
+    max-height: 100dvh;
     background-color: #060913;
     background: radial-gradient(circle at 50% 18%, #131e38 0%, #060913 78%);
     color: var(--text-main);
     overflow: hidden;
+    overscroll-behavior: none;
     display: flex;
     flex-direction: column;
   }
@@ -162,19 +181,20 @@ html_code = """<!DOCTYPE html>
     font-size: 0.94rem;
     margin: 6px 0 20px 0;
     text-align: center;
-    max-width: 480px;
+    max-width: 520px;
     line-height: 1.4;
   }
 
   .mode-cards {
     display: grid;
-    grid-template-columns: repeat(3, minmax(180px, 225px));
+    grid-template-columns: repeat(4, minmax(170px, 215px));
     gap: 14px;
     width: 100%;
-    max-width: 720px;
+    max-width: 900px;
     justify-content: center;
   }
   .mode-card {
+    position: relative;
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
     border-radius: 18px;
@@ -187,6 +207,26 @@ html_code = """<!DOCTYPE html>
     transform: translateY(-3px);
     border-color: var(--accent-cyan);
     box-shadow: 0 14px 30px rgba(56, 189, 248, 0.22);
+  }
+  .mode-card.mode-fractions {
+    border-color: rgba(168, 85, 247, 0.45);
+    background: linear-gradient(160deg, rgba(46, 16, 101, 0.55) 0%, rgba(23, 33, 56, 0.85) 100%);
+  }
+  .mode-card.mode-fractions:hover {
+    border-color: #c084fc;
+    box-shadow: 0 14px 30px rgba(168, 85, 247, 0.3);
+  }
+  .new-pill {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: linear-gradient(135deg, #9333ea, #c084fc);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
   }
   .mode-card .icon { font-size: 2rem; margin-bottom: 8px; }
   .mode-card h3 { margin: 0 0 5px 0; font-size: 1.02rem; font-weight: 800; color: #fff; }
@@ -209,7 +249,7 @@ html_code = """<!DOCTYPE html>
     border: 1px solid rgba(56, 189, 248, 0.45);
     border-radius: 22px;
     padding: 22px;
-    width: 440px;
+    width: 450px;
     max-width: 100%;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
   }
@@ -367,6 +407,18 @@ html_code = """<!DOCTYPE html>
     font-family: 'JetBrains Mono', monospace;
   }
 
+  .mode-badge-hud {
+    background: rgba(168, 85, 247, 0.16);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    color: #e9d5ff;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    display: none;
+  }
+
   .toolbar { display: flex; align-items: center; gap: 6px; }
   button {
     background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
@@ -388,6 +440,7 @@ html_code = """<!DOCTYPE html>
   button:disabled { opacity: 0.32; cursor: not-allowed; }
   .btn-mirror { background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%); border-color: #a78bfa; color: #fff; }
   .btn-divide { background: linear-gradient(135deg, #059669 0%, #10b981 100%); border-color: #34d399; color: #fff; }
+  .btn-mult { background: linear-gradient(135deg, #7e22ce 0%, #a855f7 100%); border-color: #d8b4fe; color: #fff; }
   .btn-hint { background: linear-gradient(135deg, #b45309 0%, #d97706 100%); border-color: #fbbf24; color: #fff; }
   .btn-primary { background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); border-color: #60a5fa; color: #fff; }
   .btn-edit { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border-color: #38bdf8; color: #fff; }
@@ -396,7 +449,6 @@ html_code = """<!DOCTYPE html>
   .main-arena { position: relative; flex: 1; display: flex; width: 100%; overflow: hidden; z-index: 5; }
   .stage { position: relative; flex: 1; height: 100%; overflow: hidden; }
 
-  /* Línea divisoria central y ecuación centrada exactamente sobre ella */
   .portal-line {
     position: absolute;
     top: 46px;
@@ -414,7 +466,6 @@ html_code = """<!DOCTYPE html>
     box-shadow: 0 0 28px rgba(251, 191, 36, 0.95);
   }
 
-  /* Ecuación en el medio de la pantalla con el '=' alineado a la línea divisoria (50%) */
   .eq-board-center {
     position: absolute;
     top: 12px;
@@ -430,11 +481,11 @@ html_code = """<!DOCTYPE html>
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(56, 189, 248, 0.15);
     z-index: 22;
     pointer-events: none;
-    min-width: 300px;
+    min-width: 310px;
   }
   .eq-term-left {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 1.65rem;
+    font-size: 1.62rem;
     font-weight: 800;
     color: #ffffff;
     text-align: right;
@@ -451,7 +502,7 @@ html_code = """<!DOCTYPE html>
   }
   .eq-term-right {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 1.65rem;
+    font-size: 1.62rem;
     font-weight: 800;
     color: #ffffff;
     text-align: left;
@@ -603,6 +654,28 @@ html_code = """<!DOCTYPE html>
     box-shadow: 0 4px 10px rgba(0,0,0,0.4);
   }
 
+  /* Fichas Fraccionarias (Media Pesa, Tercio, Media X, etc.) */
+  .box-frac-x {
+    width: 54px; height: 46px;
+    background: linear-gradient(145deg, rgba(253, 224, 71, 0.85) 0%, rgba(202, 138, 4, 0.92) 100%);
+    color: #1e1b04;
+    border: 2px dashed #fef08a;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.92rem;
+    font-weight: 900;
+    box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
+  }
+  .box-frac-pos {
+    width: 44px; height: 40px;
+    background: linear-gradient(145deg, #38bdf8 0%, #0284c7 100%);
+    color: #ffffff;
+    border: 2px dashed #bae6fd;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    font-weight: 900;
+    box-shadow: 0 4px 10px rgba(2, 132, 199, 0.4);
+  }
+
   @keyframes balloonFloat {
     0%, 100% { transform: translateY(0px) rotate(-2deg); }
     50% { transform: translateY(-5px) rotate(2deg); }
@@ -637,6 +710,31 @@ html_code = """<!DOCTYPE html>
     width: 1.5px;
     height: 10px;
     background: rgba(253, 164, 175, 0.75);
+    transform: translateX(-50%);
+  }
+
+  .box-frac-neg {
+    width: 44px;
+    height: 48px;
+    border-radius: 50% 50% 46% 46%;
+    background: radial-gradient(circle at 32% 28%, #f5d0fe 0%, #c026d3 55%, #701a75 100%);
+    color: #ffffff;
+    border: 2px dashed #fae8ff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 900;
+    box-shadow: 0 -4px 14px rgba(192, 38, 211, 0.45);
+    animation: balloonFloat 2.3s ease-in-out infinite;
+    margin-bottom: 10px;
+  }
+  .box-frac-neg::after {
+    content: "";
+    position: absolute;
+    bottom: -13px;
+    left: 50%;
+    width: 1.5px;
+    height: 9px;
+    background: rgba(245, 208, 254, 0.8);
     transform: translateX(-50%);
   }
 
@@ -675,7 +773,22 @@ html_code = """<!DOCTYPE html>
     transform: translateX(-50%);
   }
 
-  .box-neg:hover, .box-nx:hover {
+  .box-frac-nx {
+    width: 52px;
+    height: 54px;
+    border-radius: 50% 50% 46% 46%;
+    background: radial-gradient(circle at 32% 28%, #fed7aa 0%, #ea580c 55%, #7c2d12 100%);
+    color: #ffffff;
+    border: 2px dashed #ffedd5;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.84rem;
+    font-weight: 900;
+    box-shadow: 0 -4px 14px rgba(234, 88, 12, 0.45);
+    animation: balloonFloat 2.2s ease-in-out infinite;
+    margin-bottom: 10px;
+  }
+
+  .box-neg:hover, .box-nx:hover, .box-frac-neg:hover, .box-frac-nx:hover {
     animation: none;
     transform: translateY(-6px) scale(1.08);
   }
@@ -712,19 +825,21 @@ html_code = """<!DOCTYPE html>
     position: relative; z-index: 30; min-height: 96px; padding: 8px 16px;
     padding-bottom: max(8px, env(safe-area-inset-bottom));
     background: var(--bg-panel); border-top: 1px solid var(--border-subtle);
-    display: flex; justify-content: center; align-items: center; gap: 16px; flex-shrink: 0;
+    display: flex; justify-content: center; align-items: center; gap: 14px; flex-shrink: 0;
   }
   .tray-spawners {
-    display: flex; align-items: center; gap: 14px; background: rgba(30, 41, 59, 0.68);
-    padding: 7px 16px; border-radius: 14px; border: 1px solid var(--border-subtle);
+    display: flex; align-items: center; gap: 11px; background: rgba(30, 41, 59, 0.68);
+    padding: 7px 14px; border-radius: 14px; border: 1px solid var(--border-subtle);
+    overflow-x: auto;
   }
-  .tray-info { font-size: 0.74rem; color: var(--text-muted); max-width: 145px; line-height: 1.25; }
+  .tray-info { font-size: 0.72rem; color: var(--text-muted); max-width: 130px; line-height: 1.25; }
   .tray-slot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .tray-slot span { font-size: 0.65rem; font-weight: 800; color: var(--text-muted); }
-  .tray-slot .box-neg, .tray-slot .box-nx { animation: none; margin-bottom: 6px; width: 38px; height: 40px; }
+  .tray-slot span { font-size: 0.63rem; font-weight: 800; color: var(--text-muted); }
+  .tray-slot .box-neg, .tray-slot .box-nx, .tray-slot .box-frac-neg { animation: none; margin-bottom: 6px; width: 38px; height: 40px; }
+  .tray-divider { width: 1px; height: 42px; background: rgba(148, 163, 184, 0.22); }
 
   .trash-bin {
-    width: 195px; height: 68px; border: 2px dashed rgba(148, 163, 184, 0.34);
+    width: 185px; height: 68px; border: 2px dashed rgba(148, 163, 184, 0.34);
     border-radius: 14px; background: rgba(15, 23, 42, 0.6); display: flex;
     align-items: center; justify-content: center; gap: 8px; color: var(--text-muted);
     font-weight: 700; font-size: 0.78rem;
@@ -738,10 +853,11 @@ html_code = """<!DOCTYPE html>
   .victory-modal {
     background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
     border: 1px solid rgba(52, 211, 153, 0.5); border-radius: 22px;
-    padding: 24px 28px; text-align: center; max-width: 380px; width: 100%;
+    padding: 24px 28px; text-align: center; max-width: 390px; width: 100%;
   }
   .stars-row { font-size: 2.2rem; letter-spacing: 5px; margin-bottom: 8px; }
-  .victory-sol { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 900; color: #34d399; margin: 4px 0 8px 0; }
+  .victory-sol { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 900; color: #34d399; margin: 4px 0 6px 0; }
+  .victory-dec { font-size: 0.85rem; color: #7dd3fc; font-family: 'JetBrains Mono', monospace; margin-bottom: 6px; }
   .victory-stats { display: flex; justify-content: center; gap: 16px; margin: 12px 0 18px 0; font-size: 0.84rem; color: var(--text-muted); }
   .victory-stats span strong { color: #fbbf24; }
   .btn-continue {
@@ -764,7 +880,7 @@ html_code = """<!DOCTYPE html>
   #fx-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
 
   @media (max-width: 900px) {
-    .mode-cards { grid-template-columns: 1fr; max-width: 360px; gap: 10px; }
+    .mode-cards { grid-template-columns: 1fr; max-width: 370px; gap: 10px; }
     .mode-card { display: flex; align-items: center; text-align: left; gap: 14px; padding: 13px 16px; }
     .mode-card .icon { font-size: 1.8rem; margin-bottom: 0; }
     .app-logo-badge { width: 66px; height: 66px; font-size: 2.2rem; margin-bottom: 10px; }
@@ -773,7 +889,7 @@ html_code = """<!DOCTYPE html>
 
     .hud-top { flex-wrap: wrap; padding: 6px 10px; gap: 6px; }
     .player-profile { order: 1; width: 100%; justify-content: space-between; gap: 6px; }
-    .xp-box { flex: 1; min-width: 72px; }
+    .xp-box { flex: 1; min-width: 66px; }
     .toolbar { order: 2; width: 100%; justify-content: space-between; overflow-x: auto; padding-top: 2px; }
     .toolbar button { padding: 6px 8px; font-size: 0.74rem; flex: 1; }
     .btn-text-hide { display: none; }
@@ -782,11 +898,11 @@ html_code = """<!DOCTYPE html>
     .eq-board-center {
       top: 8px;
       padding: 5px 14px;
-      min-width: 240px;
+      min-width: 245px;
     }
-    .eq-term-left { font-size: 1.25rem; padding-right: 10px; }
+    .eq-term-left { font-size: 1.2rem; padding-right: 10px; }
     .eq-operator { font-size: 1.45rem; width: 26px; }
-    .eq-term-right { font-size: 1.25rem; padding-left: 10px; }
+    .eq-term-right { font-size: 1.2rem; padding-left: 10px; }
     .portal-pill { top: 52px; font-size: 0.65rem; padding: 3px 10px; }
     .floating-toast { top: 82px; font-size: 0.78rem; }
 
@@ -797,7 +913,7 @@ html_code = """<!DOCTYPE html>
     .notebook-panel.open { transform: translateX(0); }
 
     .pan-zone { min-height: 140px; padding: 8px 6px 10px 6px; }
-    .box { width: 34px; height: 34px; font-size: 0.9rem; border-radius: 8px; }
+    .box { width: 34px; height: 34px; font-size: 0.88rem; border-radius: 8px; }
     .box-x { width: 40px; height: 38px; font-size: 1.1rem; }
     .box-neg { width: 34px; height: 37px; border-radius: 50%; margin-bottom: 8px; }
     .box-nx { width: 40px; height: 42px; border-radius: 50%; font-size: 1.05rem; margin-bottom: 8px; }
@@ -805,7 +921,7 @@ html_code = """<!DOCTYPE html>
     .dock-bar { min-height: 78px; padding: 6px 10px; gap: 8px; }
     .tray-info { display: none; }
     .tray-spawners { padding: 6px 10px; gap: 8px; flex: 1; justify-content: space-around; }
-    .trash-bin { width: 82px; height: 56px; flex-direction: column; gap: 2px; font-size: 0.65rem; text-align: center; padding: 4px; }
+    .trash-bin { width: 76px; height: 56px; flex-direction: column; gap: 2px; font-size: 0.65rem; text-align: center; padding: 4px; }
     .trash-text-desktop { display: none; }
   }
 </style>
@@ -823,7 +939,7 @@ html_code = """<!DOCTYPE html>
         <div class="icon">🚀</div>
         <div>
           <h3>Campaña Infinita</h3>
-          <p>Ecuaciones siempre nuevas y únicas que suben de nivel mientras ganas XP.</p>
+          <p>Ecuaciones enteras únicas que suben de nivel mientras ganas XP.</p>
         </div>
       </div>
       <div class="mode-card" id="mode-academy" role="button" tabindex="0">
@@ -833,11 +949,19 @@ html_code = """<!DOCTYPE html>
           <p>10 retos diseñados paso a paso, desde nivel básico hasta globos negativos.</p>
         </div>
       </div>
+      <div class="mode-card mode-fractions" id="mode-fractions" role="button" tabindex="0">
+        <span class="new-pill">NUEVO</span>
+        <div class="icon">🧩</div>
+        <div>
+          <h3>Laboratorio Fracciones</h3>
+          <p>Medias pesas (1/2), tercios (1/3), globos fraccionarios y soluciones exactas a/b.</p>
+        </div>
+      </div>
       <div class="mode-card" id="mode-custom" role="button" tabindex="0">
         <div class="icon">🛠️</div>
         <div>
           <h3>Crear Ecuación</h3>
-          <p>Escribe tu propia ecuación directamente en pantalla y resuélvela en la balanza.</p>
+          <p>Escribe tu ecuación (con enteros o fracciones como 1/2x + 1 = 5/2).</p>
         </div>
       </div>
     </div>
@@ -858,9 +982,9 @@ html_code = """<!DOCTYPE html>
 
       <div id="panel-write">
         <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:8px;">
-          Escribe una ecuación de primer grado (ej. <code>3x - 2 = x + 6</code> o <code>2x + 5 = 11</code>):
+          Soporta enteros y fracciones (ej. <code>3x - 2 = x + 6</code>, <code>2x + 1 = 4</code> o <code>1/2x + 1 = 5/2</code>):
         </div>
-        <input type="text" id="custom-eq-input" class="custom-input-text" value="3x - 2 = x + 6" placeholder="Ej: 2x + 3 = x + 7" autocomplete="off" spellcheck="false" />
+        <input type="text" id="custom-eq-input" class="custom-input-text" value="2x + 1 = 4" placeholder="Ej: 1/2x + 1 = 5/2" autocomplete="off" spellcheck="false" />
       </div>
 
       <div id="panel-steppers" style="display:none;">
@@ -868,35 +992,35 @@ html_code = """<!DOCTYPE html>
           <div class="stepper-side">
             <div style="font-size:0.74rem; font-weight:800; color:#94a3b8;">PLATILLO IZQUIERDO</div>
             <div class="stepper-row">
-              <button class="stepper-btn" data-step="lx" data-delta="-1">−</button>
-              <span class="stepper-val" id="val-lx">3x</span>
-              <button class="stepper-btn" data-step="lx" data-delta="1">+</button>
+              <button class="stepper-btn" data-step="lx" data-delta="-0.5">−</button>
+              <span class="stepper-val" id="val-lx">2x</span>
+              <button class="stepper-btn" data-step="lx" data-delta="0.5">+</button>
             </div>
             <div class="stepper-row">
-              <button class="stepper-btn" data-step="lu" data-delta="-1">−</button>
-              <span class="stepper-val" id="val-lu">-2</span>
-              <button class="stepper-btn" data-step="lu" data-delta="1">+</button>
+              <button class="stepper-btn" data-step="lu" data-delta="-0.5">−</button>
+              <span class="stepper-val" id="val-lu">+1</span>
+              <button class="stepper-btn" data-step="lu" data-delta="0.5">+</button>
             </div>
           </div>
           <div class="stepper-side">
             <div style="font-size:0.74rem; font-weight:800; color:#94a3b8;">PLATILLO DERECHO</div>
             <div class="stepper-row">
-              <button class="stepper-btn" data-step="rx" data-delta="-1">−</button>
-              <span class="stepper-val" id="val-rx">1x</span>
-              <button class="stepper-btn" data-step="rx" data-delta="1">+</button>
+              <button class="stepper-btn" data-step="rx" data-delta="-0.5">−</button>
+              <span class="stepper-val" id="val-rx">0x</span>
+              <button class="stepper-btn" data-step="rx" data-delta="0.5">+</button>
             </div>
             <div class="stepper-row">
-              <button class="stepper-btn" data-step="ru" data-delta="-1">−</button>
-              <span class="stepper-val" id="val-ru">+6</span>
-              <button class="stepper-btn" data-step="ru" data-delta="1">+</button>
+              <button class="stepper-btn" data-step="ru" data-delta="-0.5">−</button>
+              <span class="stepper-val" id="val-ru">+4</span>
+              <button class="stepper-btn" data-step="ru" data-delta="0.5">+</button>
             </div>
           </div>
         </div>
       </div>
 
       <div class="custom-preview-box">
-        <div class="custom-preview-eq" id="custom-preview-eq">3x - 2 = x + 6</div>
-        <div class="custom-preview-status" id="custom-preview-status" style="color:#34d399;">✅ Válida (Solución: x = 4)</div>
+        <div class="custom-preview-eq" id="custom-preview-eq">2x + 1 = 4</div>
+        <div class="custom-preview-status" id="custom-preview-status" style="color:#34d399;">✅ Válida · Solución: x = 3/2</div>
       </div>
 
       <button class="btn-continue" id="btn-apply-custom">⚖️ Cargar en la Balanza</button>
@@ -925,13 +1049,15 @@ html_code = """<!DOCTYPE html>
         </div>
       </div>
       <div class="streak-pill" title="Racha">🔥<span id="streak-val">0</span></div>
-      <button id="btn-ach" class="ach-pill" title="Logros desbloqueados">🏅 <span id="ach-count">0/5</span></button>
+      <button id="btn-ach" class="ach-pill" title="Logros desbloqueados">🏅 <span id="ach-count">0/6</span></button>
+      <span id="mode-badge-hud" class="mode-badge-hud">🧩 FRACCIONES</span>
     </div>
 
     <div class="toolbar">
       <button id="btn-undo" disabled title="Deshacer (Ctrl+Z)">↩️ <span class="btn-text-hide">Deshacer</span></button>
       <button id="btn-mirror" class="btn-mirror" disabled title="Simplificar (S)">⚡ <span class="btn-text-hide">Simplificar</span></button>
       <button id="btn-divide" class="btn-divide" disabled title="Dividir ambos lados (D)">➗ <span class="btn-text-hide">Dividir (÷)</span></button>
+      <button id="btn-mult" class="btn-mult" style="display:none;" title="Multiplicar ambos lados para quitar denominadores (M)">✖️ <span class="btn-text-hide">Quitar Denom.</span></button>
       <button id="btn-hint" class="btn-hint" title="Pista (H)">💡 <span class="btn-text-hide">Pista</span></button>
       <button id="btn-edit-eq" class="btn-edit" title="Escribir ecuación propia">✏️ <span class="btn-text-hide">Crear</span></button>
       <button id="btn-notebook-toggle" title="Cuaderno de pasos">📒</button>
@@ -961,6 +1087,7 @@ html_code = """<!DOCTYPE html>
           <div class="stars-row" id="victory-stars">⭐⭐⭐</div>
           <div style="font-size: 0.8rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">¡Ecuación Equilibrada!</div>
           <div class="victory-sol" id="victory-sol">x = 4</div>
+          <div class="victory-dec" id="victory-dec" style="display:none;"></div>
           <div class="victory-stats">
             <span>Movimientos: <strong id="vic-moves">3</strong></span>
             <span>Recompensa: <strong id="vic-xp">+45 XP</strong></span>
@@ -1034,12 +1161,17 @@ html_code = """<!DOCTYPE html>
   </div>
 
   <div class="dock-bar">
-    <div class="tray-spawners">
-      <div class="tray-info"><strong>Pesas (+) y Globos (-):</strong><br>Globos tiran hacia arriba</div>
-      <div class="tray-slot"><div class="box box-x" data-type="x" data-source="dock">x</div><span>Pesa +x</span></div>
-      <div class="tray-slot"><div class="box box-nx" data-type="nx" data-source="dock">-x</div><span>Globo -x</span></div>
-      <div class="tray-slot"><div class="box box-pos" data-type="pos" data-source="dock">+1</div><span>Pesa +1</span></div>
-      <div class="tray-slot"><div class="box box-neg" data-type="neg" data-source="dock">-1</div><span>Globo -1</span></div>
+    <div class="tray-spawners" id="tray-spawners">
+      <div class="tray-info"><strong>Pesas (+) y Globos (-):</strong><br>Arrastra al platillo</div>
+      <div class="tray-slot"><div class="box box-x" data-kind="x" data-num="1" data-den="1" data-source="dock">x</div><span>Pesa +x</span></div>
+      <div class="tray-slot"><div class="box box-nx" data-kind="x" data-num="-1" data-den="1" data-source="dock">-x</div><span>Globo -x</span></div>
+      <div class="tray-slot"><div class="box box-pos" data-kind="u" data-num="1" data-den="1" data-source="dock">+1</div><span>Pesa +1</span></div>
+      <div class="tray-slot"><div class="box box-neg" data-kind="u" data-num="-1" data-den="1" data-source="dock">-1</div><span>Globo -1</span></div>
+      <!-- Fichas fraccionarias extras que se muestran en Laboratorio Fracciones / Custom Frac -->
+      <div class="tray-divider frac-dock-item" style="display:none;"></div>
+      <div class="tray-slot frac-dock-item" style="display:none;"><div class="box box-frac-x" data-kind="x" data-num="1" data-den="2" data-source="dock">x/2</div><span>Media x</span></div>
+      <div class="tray-slot frac-dock-item" style="display:none;"><div class="box box-frac-pos" data-kind="u" data-num="1" data-den="2" data-source="dock">+1/2</div><span>+1/2</span></div>
+      <div class="tray-slot frac-dock-item" style="display:none;"><div class="box box-frac-neg" data-kind="u" data-num="-1" data-den="2" data-source="dock">-1/2</div><span>-1/2</span></div>
     </div>
     <div class="trash-bin" id="trash-zone">
       <span style="font-size: 1.35rem;">🗑️</span>
@@ -1060,6 +1192,55 @@ html_code = """<!DOCTYPE html>
 
 <script>
 (function() {
+  /* =========================================================
+     ARITMÉTICA RACIONAL EXACTA (Fracciones p/q irreducibles)
+     ========================================================= */
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b !== 0) { const t = b; b = a % b; a = t; }
+    return a || 1;
+  }
+  function lcm(a, b) {
+    if (a === 0 || b === 0) return 1;
+    return Math.abs(a * b) / gcd(a, b);
+  }
+  function makeFrac(num, den = 1) {
+    if (den === 0) den = 1;
+    if (num === 0) return { num: 0, den: 1 };
+    if (den < 0) { num = -num; den = -den; }
+    const g = gcd(num, den);
+    return { num: num / g, den: den / g };
+  }
+  function addFrac(a, b) {
+    return makeFrac(a.num * b.den + b.num * a.den, a.den * b.den);
+  }
+  function subFrac(a, b) {
+    return makeFrac(a.num * b.den - b.num * a.den, a.den * b.den);
+  }
+  function mulFrac(a, b) {
+    return makeFrac(a.num * b.num, a.den * b.den);
+  }
+  function divFrac(a, b) {
+    return makeFrac(a.num * b.den, a.den * b.num);
+  }
+  function negFrac(a) {
+    return makeFrac(-a.num, a.den);
+  }
+  function eqFrac(a, b) {
+    return a.num === b.num && a.den === b.den;
+  }
+  function fracToFloat(a) {
+    return a.num / a.den;
+  }
+  function formatFrac(a, showPlus = false) {
+    const f = makeFrac(a.num, a.den);
+    const sign = f.num < 0 ? "-" : (showPlus && f.num > 0 ? "+" : "");
+    const absN = Math.abs(f.num);
+    if (f.den === 1) return sign + absN;
+    return sign + absN + "/" + f.den;
+  }
+
   function checkResponsiveUI() {
     const isMob = window.innerWidth <= 900;
     document.getElementById('btn-close-notebook').style.display = isMob ? 'flex' : 'none';
@@ -1104,21 +1285,40 @@ html_code = """<!DOCTYPE html>
 
   let currentMode = 'campaign';
   let academyIndex = 0;
-  let customEqData = { x_val: 4, lx: 3, lu: -2, rx: 1, ru: 6 };
+  let fractionIndex = 0;
+  let customEqData = {
+    x_val: makeFrac(3, 2),
+    lx: makeFrac(2, 1),
+    lu: makeFrac(1, 1),
+    rx: makeFrac(0, 1),
+    ru: makeFrac(4, 1)
+  };
 
   const seenEquations = new Set();
 
   const ACADEMY_LEVELS = [
-    { title: "Nivel 1: Primer Equilibrio", x_val: 4, lx: 1, lu: 3, rx: 0, ru: 7 },
-    { title: "Nivel 2: Globos Negativos (-1)", x_val: 5, lx: 1, lu: -2, rx: 0, ru: 3 },
-    { title: "Nivel 3: Doble Incógnita (División)", x_val: 3, lx: 2, lu: 1, rx: 0, ru: 7 },
-    { title: "Nivel 4: Incógnitas a Ambos Lados", x_val: 4, lx: 2, lu: 2, rx: 1, ru: 6 },
-    { title: "Nivel 5: Simplificación Espejo", x_val: 3, lx: 3, lu: 2, rx: 1, ru: 8 },
-    { title: "Nivel 6: Globos que Tiran Hacia Arriba", x_val: 4, lx: 3, lu: -4, rx: 1, ru: 4 },
-    { title: "Nivel 7: Incógnita a la Derecha", x_val: 3, lx: 1, lu: 7, rx: 3, ru: 1 },
-    { title: "Nivel 8: Solución Negativa", x_val: -2, lx: 2, lu: 5, rx: 0, ru: 1 },
-    { title: "Nivel 9: Desafío Completo", x_val: -3, lx: 3, lu: 4, rx: 1, ru: -2 },
-    { title: "Nivel 10: Maestro del Álgebra", x_val: -2, lx: 4, lu: -1, rx: 1, ru: -7 }
+    { title: "Nivel 1: Primer Equilibrio", x_val: makeFrac(4), lx: makeFrac(1), lu: makeFrac(3), rx: makeFrac(0), ru: makeFrac(7) },
+    { title: "Nivel 2: Globos Negativos (-1)", x_val: makeFrac(5), lx: makeFrac(1), lu: makeFrac(-2), rx: makeFrac(0), ru: makeFrac(3) },
+    { title: "Nivel 3: Doble Incógnita (División)", x_val: makeFrac(3), lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(7) },
+    { title: "Nivel 4: Incógnitas a Ambos Lados", x_val: makeFrac(4), lx: makeFrac(2), lu: makeFrac(2), rx: makeFrac(1), ru: makeFrac(6) },
+    { title: "Nivel 5: Simplificación Espejo", x_val: makeFrac(3), lx: makeFrac(3), lu: makeFrac(2), rx: makeFrac(1), ru: makeFrac(8) },
+    { title: "Nivel 6: Globos que Tiran Hacia Arriba", x_val: makeFrac(4), lx: makeFrac(3), lu: makeFrac(-4), rx: makeFrac(1), ru: makeFrac(4) },
+    { title: "Nivel 7: Incógnita a la Derecha", x_val: makeFrac(3), lx: makeFrac(1), lu: makeFrac(7), rx: makeFrac(3), ru: makeFrac(1) },
+    { title: "Nivel 8: Solución Negativa", x_val: makeFrac(-2), lx: makeFrac(2), lu: makeFrac(5), rx: makeFrac(0), ru: makeFrac(1) },
+    { title: "Nivel 9: Desafío Completo", x_val: makeFrac(-3), lx: makeFrac(3), lu: makeFrac(4), rx: makeFrac(1), ru: makeFrac(-2) },
+    { title: "Nivel 10: Maestro del Álgebra", x_val: makeFrac(-2), lx: makeFrac(4), lu: makeFrac(-1), rx: makeFrac(1), ru: makeFrac(-7) }
+  ];
+
+  /* Retos guiados del nuevo Laboratorio de Fracciones */
+  const FRACTION_CURRICULUM = [
+    { title: "Fracciones 1: Resultado Fraccionario (2x = 3)", x_val: makeFrac(3, 2), lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(4) },
+    { title: "Fracciones 2: Media Incógnita (1/2x = 3)", x_val: makeFrac(6, 1), lx: makeFrac(1, 2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(4) },
+    { title: "Fracciones 3: Medias Pesas (+1/2)", x_val: makeFrac(3, 1), lx: makeFrac(1), lu: makeFrac(1, 2), rx: makeFrac(0), ru: makeFrac(7, 2) },
+    { title: "Fracciones 4: Globos Fraccionarios (-1/2)", x_val: makeFrac(5, 2), lx: makeFrac(1), lu: makeFrac(-1, 2), rx: makeFrac(0), ru: makeFrac(2) },
+    { title: "Fracciones 5: Incógnitas en Mitades (3/2x vs 1/2x)", x_val: makeFrac(5, 2), lx: makeFrac(3, 2), lu: makeFrac(1), rx: makeFrac(1, 2), ru: makeFrac(7, 2) },
+    { title: "Fracciones 6: Tercios y Denominador Común", x_val: makeFrac(4, 3), lx: makeFrac(3), lu: makeFrac(-1), rx: makeFrac(0), ru: makeFrac(3) },
+    { title: "Fracciones 7: Solución Negativa Fraccionaria", x_val: makeFrac(-3, 2), lx: makeFrac(2), lu: makeFrac(4), rx: makeFrac(0), ru: makeFrac(1) },
+    { title: "Fracciones 8: Desafío Racional Mixto", x_val: makeFrac(5, 3), lx: makeFrac(2, 3), lu: makeFrac(2), rx: makeFrac(-1, 3), ru: makeFrac(11, 3) }
   ];
 
   let profile = {
@@ -1128,7 +1328,8 @@ html_code = """<!DOCTYPE html>
       portal_master: { title: "Viajero del Portal", desc: "Convierte una pesa en globo al cruzar el '='", icon: "⚡", unlocked: false },
       mirror_ninja: { title: "Ninja del Espejo", desc: "Simplifica piezas idénticas en ambos lados", icon: "🥷", unlocked: false },
       streak_5: { title: "Racha Imparable", desc: "Resuelve 5 ecuaciones seguidas sin reiniciar", icon: "🔥", unlocked: false },
-      neg_genius: { title: "Mente Negativa", desc: "Resuelve una ecuación donde x < 0", icon: "🧠", unlocked: false }
+      neg_genius: { title: "Mente Negativa", desc: "Resuelve una ecuación donde x < 0", icon: "🧠", unlocked: false },
+      frac_wizard: { title: "Alquimista Racional", desc: "Resuelve una ecuación con solución fraccionaria", icon: "🧩", unlocked: false }
     }
   };
 
@@ -1174,6 +1375,12 @@ html_code = """<!DOCTYPE html>
     const totalAch = Object.keys(profile.achievements).length;
     const unlockedCount = Object.values(profile.achievements).filter(a => a.unlocked).length;
     document.getElementById('ach-count').textContent = unlockedCount + "/" + totalAch;
+
+    const isFracMode = currentMode === 'fractions' || hasAnyFractionInState();
+    document.getElementById('mode-badge-hud').style.display = isFracMode ? 'inline-block' : 'none';
+    document.querySelectorAll('.frac-dock-item').forEach(el => {
+      el.style.display = isFracMode ? 'flex' : 'none';
+    });
   }
 
   function openAchievements() {
@@ -1188,37 +1395,55 @@ html_code = """<!DOCTYPE html>
     document.getElementById('ach-modal').style.display = 'flex';
   }
 
-  let draftCustom = { lx: 3, lu: -2, rx: 1, ru: 6 };
-  let parsedValidEq = { x_val: 4, lx: 3, lu: -2, rx: 1, ru: 6 };
+  /* =========================================================
+     PARSER & BUILDER DE ECUACIONES PROPIAS (Enteras + Fracciones)
+     ========================================================= */
+  let draftCustom = { lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(4) };
+  let parsedValidEq = { x_val: makeFrac(3, 2), lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(4) };
+
+  function parseFracToken(numStr) {
+    if (numStr.includes('/')) {
+      const parts = numStr.split('/');
+      if (parts.length !== 2) return null;
+      const n = parseInt(parts[0], 10);
+      const d = parseInt(parts[1], 10);
+      if (isNaN(n) || isNaN(d) || d === 0) return null;
+      return makeFrac(n, d);
+    }
+    const n = parseInt(numStr, 10);
+    if (isNaN(n)) return null;
+    return makeFrac(n, 1);
+  }
 
   function parseSidePolynomial(sideStr) {
     const clean = sideStr.replace(/\s+/g, '').toLowerCase();
     if (!clean) return null;
-    if (!/^[0-9x+\-]+$/.test(clean)) return null;
+    if (!/^[0-9x+\-\/]+$/.test(clean)) return null;
     const normalized = (clean[0] === '+' || clean[0] === '-') ? clean : '+' + clean;
     const tokens = normalized.match(/[+\-][^+\-]+/g);
     if (!tokens || tokens.join('') !== normalized) return null;
 
-    let xCount = 0;
-    let uCount = 0;
+    let xTotal = makeFrac(0, 1);
+    let uTotal = makeFrac(0, 1);
+
     for (const tok of tokens) {
       if (tok.includes('x')) {
         const coefPart = tok.replace('x', '');
         if (tok.indexOf('x') !== tok.length - 1) return null;
-        if (coefPart === '+') xCount += 1;
-        else if (coefPart === '-') xCount -= 1;
+        if (coefPart === '+') xTotal = addFrac(xTotal, makeFrac(1, 1));
+        else if (coefPart === '-') xTotal = addFrac(xTotal, makeFrac(-1, 1));
         else {
-          const val = parseInt(coefPart, 10);
-          if (isNaN(val)) return null;
-          xCount += val;
+          const f = parseFracToken(coefPart);
+          if (!f) return null;
+          xTotal = addFrac(xTotal, f);
         }
       } else {
-        const val = parseInt(tok, 10);
-        if (isNaN(val)) return null;
-        uCount += val;
+        const f = parseFracToken(tok);
+        if (!f) return null;
+        uTotal = addFrac(uTotal, f);
       }
     }
-    return { xCount, uCount };
+    return { xTotal, uTotal };
   }
 
   function validateAndPreviewCustom(lx, lu, rx, ru) {
@@ -1228,20 +1453,28 @@ html_code = """<!DOCTYPE html>
 
     previewEq.textContent = formatExpression(lx, lu) + " = " + formatExpression(rx, ru);
 
-    if (Math.abs(lx) > 8 || Math.abs(rx) > 8 || Math.abs(lu) > 12 || Math.abs(ru) > 12) {
+    if (Math.abs(fracToFloat(lx)) > 8 || Math.abs(fracToFloat(rx)) > 8 || Math.abs(fracToFloat(lu)) > 12 || Math.abs(fracToFloat(ru)) > 12) {
       previewStatus.style.color = '#fb7185';
-      previewStatus.textContent = '⚠️ Usa números más pequeños (máx. 8x y 12 unidades) para que quepan en la balanza';
+      previewStatus.textContent = '⚠️ Usa valores más pequeños (máx. 8x y 12 unidades) para que quepan en el platillo';
       applyBtn.disabled = true;
       parsedValidEq = null;
       return;
     }
 
-    const dx = lx - rx;
-    const du = ru - lu;
-
-    if (dx === 0) {
+    if (lx.den > 6 || lu.den > 6 || rx.den > 6 || ru.den > 6) {
       previewStatus.style.color = '#fb7185';
-      previewStatus.textContent = du === 0
+      previewStatus.textContent = '⚠️ Usa denominadores hasta 6 (ej. /2, /3, /4) para visualizar las fichas';
+      applyBtn.disabled = true;
+      parsedValidEq = null;
+      return;
+    }
+
+    const dx = subFrac(lx, rx);
+    const du = subFrac(ru, lu);
+
+    if (dx.num === 0) {
+      previewStatus.style.color = '#fb7185';
+      previewStatus.textContent = du.num === 0
         ? '⚠️ Identidad infinita (0 = 0): debe quedar alguna X sin cancelar'
         : '⚠️ Ecuación imposible: las X son iguales en ambos lados';
       applyBtn.disabled = true;
@@ -1249,33 +1482,31 @@ html_code = """<!DOCTYPE html>
       return;
     }
 
-    if (du % dx !== 0) {
-      previewStatus.style.color = '#fbbf24';
-      previewStatus.textContent = '⚠️ La solución (' + du + '/' + dx + ') es decimal; ajusta para que sea un número entero';
-      applyBtn.disabled = true;
-      parsedValidEq = null;
-      return;
-    }
-
-    const sol = du / dx;
+    const sol = divFrac(du, dx);
     previewStatus.style.color = '#34d399';
-    previewStatus.textContent = '✅ Ecuación válida · Solución: x = ' + sol;
+    const decHint = sol.den > 1 ? " (≈ " + fracToFloat(sol).toFixed(2) + ")" : "";
+    previewStatus.textContent = '✅ Ecuación válida · Solución: x = ' + formatFrac(sol) + decHint;
     applyBtn.disabled = false;
     parsedValidEq = { x_val: sol, lx, lu, rx, ru };
   }
 
   function syncStepperUI() {
-    document.getElementById('val-lx').textContent = draftCustom.lx + "x";
-    document.getElementById('val-lu').textContent = (draftCustom.lu >= 0 ? "+" : "") + draftCustom.lu;
-    document.getElementById('val-rx').textContent = draftCustom.rx + "x";
-    document.getElementById('val-ru').textContent = (draftCustom.ru >= 0 ? "+" : "") + draftCustom.ru;
+    document.getElementById('val-lx').textContent = formatFrac(draftCustom.lx) + "x";
+    document.getElementById('val-lu').textContent = formatFrac(draftCustom.lu, true);
+    document.getElementById('val-rx').textContent = formatFrac(draftCustom.rx) + "x";
+    document.getElementById('val-ru').textContent = formatFrac(draftCustom.ru, true);
     validateAndPreviewCustom(draftCustom.lx, draftCustom.lu, draftCustom.rx, draftCustom.ru);
   }
 
   function openCustomBuilder() {
     const input = document.getElementById('custom-eq-input');
     input.value = formatExpression(customEqData.lx, customEqData.lu) + " = " + formatExpression(customEqData.rx, customEqData.ru);
-    draftCustom = { lx: customEqData.lx, lu: customEqData.lu, rx: customEqData.rx, ru: customEqData.ru };
+    draftCustom = {
+      lx: makeFrac(customEqData.lx.num, customEqData.lx.den),
+      lu: makeFrac(customEqData.lu.num, customEqData.lu.den),
+      rx: makeFrac(customEqData.rx.num, customEqData.rx.den),
+      ru: makeFrac(customEqData.ru.num, customEqData.ru.den)
+    };
     syncStepperUI();
     validateAndPreviewCustom(draftCustom.lx, draftCustom.lu, draftCustom.rx, draftCustom.ru);
     document.getElementById('custom-modal').style.display = 'flex';
@@ -1303,13 +1534,13 @@ html_code = """<!DOCTYPE html>
     if (!leftParsed || !rightParsed) {
       previewEq.textContent = raw;
       previewStatus.style.color = '#fb7185';
-      previewStatus.textContent = '⚠️ Formato no reconocido (usa términos como 2x, -x, +4, -3)';
+      previewStatus.textContent = '⚠️ Usa términos como 2x, 1/2x, -x, +4, -3/2';
       applyBtn.disabled = true;
       parsedValidEq = null;
       return;
     }
 
-    draftCustom = { lx: leftParsed.xCount, lu: leftParsed.uCount, rx: rightParsed.xCount, ru: rightParsed.uCount };
+    draftCustom = { lx: leftParsed.xTotal, lu: leftParsed.uTotal, rx: rightParsed.xTotal, ru: rightParsed.uTotal };
     validateAndPreviewCustom(draftCustom.lx, draftCustom.lu, draftCustom.rx, draftCustom.ru);
   });
 
@@ -1332,9 +1563,11 @@ html_code = """<!DOCTYPE html>
   document.querySelectorAll('.stepper-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.step;
-      const delta = parseInt(btn.dataset.delta, 10);
-      const limit = (key === 'lx' || key === 'rx') ? 8 : 12;
-      draftCustom[key] = Math.max(-limit, Math.min(limit, draftCustom[key] + delta));
+      const deltaHalf = Math.round(parseFloat(btn.dataset.delta) * 2); // en medios
+      const curHalves = Math.round(fracToFloat(draftCustom[key]) * 2);
+      const limitHalves = (key === 'lx' || key === 'rx') ? 16 : 24;
+      const nextHalves = Math.max(-limitHalves, Math.min(limitHalves, curHalves + deltaHalf));
+      draftCustom[key] = makeFrac(nextHalves, 2);
       syncStepperUI();
     });
   });
@@ -1345,12 +1578,19 @@ html_code = """<!DOCTYPE html>
 
   document.getElementById('btn-apply-custom').addEventListener('click', () => {
     if (!parsedValidEq) return;
-    customEqData = { ...parsedValidEq };
-    currentMode = 'custom';
+    customEqData = {
+      x_val: parsedValidEq.x_val,
+      lx: parsedValidEq.lx,
+      lu: parsedValidEq.lu,
+      rx: parsedValidEq.rx,
+      ru: parsedValidEq.ru
+    };
+    const isFrac = parsedValidEq.x_val.den > 1 || parsedValidEq.lx.den > 1 || parsedValidEq.lu.den > 1 || parsedValidEq.rx.den > 1 || parsedValidEq.ru.den > 1;
+    currentMode = isFrac ? 'fractions' : 'custom';
     document.getElementById('custom-modal').style.display = 'none';
     document.getElementById('splash-screen').classList.add('hidden');
     applyEquationToBoard(customEqData);
-    showToast("🛠️ Ecuación personalizada cargada: " + formatExpression(customEqData.lx, customEqData.lu) + " = " + formatExpression(customEqData.rx, customEqData.ru));
+    showToast("🛠️ Ecuación cargada: " + formatExpression(customEqData.lx, customEqData.lu) + " = " + formatExpression(customEqData.rx, customEqData.ru));
   });
 
   function launchGame(mode) {
@@ -1359,11 +1599,13 @@ html_code = """<!DOCTYPE html>
       return;
     }
     currentMode = mode;
-    const splash = document.getElementById('splash-screen');
-    splash.classList.add('hidden');
+    document.getElementById('splash-screen').classList.add('hidden');
     if (mode === 'academy') {
       academyIndex = 0;
       applyEquationToBoard(ACADEMY_LEVELS[0]);
+    } else if (mode === 'fractions') {
+      fractionIndex = 0;
+      applyEquationToBoard(FRACTION_CURRICULUM[0]);
     } else {
       loadNextEquation();
     }
@@ -1371,6 +1613,7 @@ html_code = """<!DOCTYPE html>
 
   document.getElementById('mode-campaign').addEventListener('click', () => launchGame('campaign'));
   document.getElementById('mode-academy').addEventListener('click', () => launchGame('academy'));
+  document.getElementById('mode-fractions').addEventListener('click', () => launchGame('fractions'));
   document.getElementById('mode-custom').addEventListener('click', () => launchGame('custom'));
   document.getElementById('btn-edit-eq').addEventListener('click', openCustomBuilder);
   document.getElementById('btn-lobby').addEventListener('click', () => {
@@ -1387,14 +1630,21 @@ html_code = """<!DOCTYPE html>
     document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
   });
 
+  /* =========================================================
+     ESTADO DEL TABLERO (FICHAS RACIONALES)
+     Item: { id, kind: 'x' | 'u', num: number, den: number }
+     ========================================================= */
   let currentEquation = null;
-  let state = { xValue: 1, left: [], right: [] };
+  let state = { xValue: makeFrac(1, 1), left: [], right: [] };
   let undoStack = [];
   let stepHistory = [];
   let movesMade = 0;
   let alreadyScored = false;
   let nextId = 1;
   let currentAngle = 0, targetAngle = 0, angularVelocity = 0;
+
+  const hasAnyFractionInState = () =>
+    [...state.left, ...state.right].some(i => i.den > 1) || state.xValue.den > 1;
 
   const fxCanvas = document.getElementById('fx-canvas');
   const fxCtx = fxCanvas.getContext('2d');
@@ -1454,30 +1704,18 @@ html_code = """<!DOCTYPE html>
     while (attempts < 400) {
       attempts++;
       let x_val, lx, lu, rx, ru;
-
       if (profile.level <= 2) {
-        x_val = randInt(-4, 7);
-        if (x_val === 0) x_val = randInt(1, 6);
-        lx = randInt(1, 4);
-        rx = 0;
-        lu = randInt(-7, 7);
-        ru = lx * x_val + lu;
+        x_val = randInt(-4, 7); if (x_val === 0) x_val = randInt(1, 6);
+        lx = randInt(1, 4); rx = 0; lu = randInt(-7, 7); ru = lx * x_val + lu;
       } else if (profile.level <= 5) {
-        x_val = randInt(-5, 7);
-        if (x_val === 0) x_val = 3;
-        lx = randInt(1, 5);
-        rx = randInt(1, 4);
-        if (lx === rx) lx++;
-        lu = randInt(-8, 8);
-        ru = (lx - rx) * x_val + lu;
+        x_val = randInt(-5, 7); if (x_val === 0) x_val = 3;
+        lx = randInt(1, 5); rx = randInt(1, 4); if (lx === rx) lx++;
+        lu = randInt(-8, 8); ru = (lx - rx) * x_val + lu;
       } else {
-        x_val = randInt(-6, 7);
-        if (x_val === 0) x_val = -3;
-        lx = randInt(-3, 5);
-        rx = randInt(-3, 5);
+        x_val = randInt(-6, 7); if (x_val === 0) x_val = -3;
+        lx = randInt(-3, 5); rx = randInt(-3, 5);
         if (lx === rx || (lx === 0 && rx === 0)) lx = rx + 2;
-        lu = randInt(-9, 9);
-        ru = (lx - rx) * x_val + lu;
+        lu = randInt(-9, 9); ru = (lx - rx) * x_val + lu;
       }
 
       if (Math.abs(lu) > 10 || Math.abs(ru) > 10) continue;
@@ -1487,43 +1725,96 @@ html_code = """<!DOCTYPE html>
       const signature = lx + "|" + lu + "|" + rx + "|" + ru;
       if (!seenEquations.has(signature)) {
         seenEquations.add(signature);
-        if (seenEquations.size > 150) {
-          const oldest = seenEquations.values().next().value;
-          seenEquations.delete(oldest);
-        }
-        candidate = { x_val, lx, lu, rx, ru };
+        if (seenEquations.size > 150) seenEquations.delete(seenEquations.values().next().value);
+        candidate = { x_val: makeFrac(x_val), lx: makeFrac(lx), lu: makeFrac(lu), rx: makeFrac(rx), ru: makeFrac(ru) };
         break;
       }
     }
 
     if (!candidate) {
       seenEquations.clear();
-      const x_val = randInt(2, 6);
-      const lx = randInt(2, 4);
-      const lu = randInt(1, 5);
-      candidate = { x_val, lx, lu, rx: 1, ru: (lx - 1) * x_val + lu };
-      seenEquations.add(candidate.lx + "|" + candidate.lu + "|" + candidate.rx + "|" + candidate.ru);
+      candidate = { x_val: makeFrac(3), lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(7) };
     }
-
     return candidate;
   }
 
-  function pushBoxes(arr, count, posType, negType) {
-    if (count > 0) for (let i = 0; i < count; i++) arr.push({ id: nextId++, type: posType, isNew: true });
-    else if (count < 0) for (let i = 0; i < Math.abs(count); i++) arr.push({ id: nextId++, type: negType, isNew: true });
+  function generateRandomFractionEquation() {
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const denPool = [2, 3, 2, 4];
+    const d = denPool[randInt(0, denPool.length - 1)];
+    const xNum = randInt(-5, 7) || 3;
+    const x_val = makeFrac(xNum, d);
+
+    const useFracCoef = Math.random() < 0.45;
+    let lx, rx;
+    if (useFracCoef) {
+      const cDen = 2;
+      let ln = randInt(1, 5);
+      let rn = randInt(-2, 3);
+      if (ln === rn) ln += 2;
+      lx = makeFrac(ln, cDen);
+      rx = makeFrac(rn, cDen);
+    } else {
+      let l = randInt(2, 4);
+      let r = randInt(0, 2);
+      if (l === r) l++;
+      lx = makeFrac(l, 1);
+      rx = makeFrac(r, 1);
+    }
+
+    const lu = makeFrac(randInt(-3, 4), Math.random() < 0.5 ? 2 : 1);
+    const diffX = subFrac(lx, rx);
+    const ru = addFrac(mulFrac(diffX, x_val), lu);
+
+    if (Math.abs(fracToFloat(ru)) > 8 || ru.den > 4) {
+      return { x_val: makeFrac(5, 2), lx: makeFrac(2), lu: makeFrac(-1), rx: makeFrac(0), ru: makeFrac(4) };
+    }
+    return { x_val, lx, lu, rx, ru };
+  }
+
+  /* Descompone una fracción p/q en fichas unitarias (ej: 5/2 -> dos +1 y un +1/2, o cinco +1/2 si |num|<=5) */
+  function pushFracBoxes(arr, frac, kind) {
+    const f = makeFrac(frac.num, frac.den);
+    if (f.num === 0) return;
+    const sign = f.num > 0 ? 1 : -1;
+    const absN = Math.abs(f.num);
+
+    if (f.den === 1) {
+      for (let i = 0; i < absN; i++) {
+        arr.push({ id: nextId++, kind, num: sign, den: 1 });
+      }
+    } else if (absN <= 4) {
+      // Ej: 3/2 -> tres fichas de 1/2 (muy visual para entender fracciones!)
+      for (let i = 0; i < absN; i++) {
+        arr.push({ id: nextId++, kind, num: sign, den: f.den });
+      }
+    } else {
+      // Ej: 7/2 -> tres enteras + una de 1/2 para no saturar el platillo
+      const whole = Math.floor(absN / f.den);
+      const rem = absN % f.den;
+      for (let i = 0; i < whole; i++) {
+        arr.push({ id: nextId++, kind, num: sign, den: 1 });
+      }
+      for (let i = 0; i < rem; i++) {
+        arr.push({ id: nextId++, kind, num: sign, den: f.den });
+      }
+    }
   }
 
   function applyEquationToBoard(eq) {
     currentEquation = eq;
     alreadyScored = false;
-    state.xValue = eq.x_val;
+    state.xValue = makeFrac(eq.x_val.num, eq.x_val.den);
     state.left = []; state.right = []; undoStack = []; stepHistory = []; movesMade = 0; nextId = 1;
     document.getElementById('btn-undo').disabled = true;
     document.getElementById('victory-overlay').style.display = 'none';
-    pushBoxes(state.left, eq.lx, 'x', 'nx');
-    pushBoxes(state.left, eq.lu, 'pos', 'neg');
-    pushBoxes(state.right, eq.rx, 'x', 'nx');
-    pushBoxes(state.right, eq.ru, 'pos', 'neg');
+
+    pushFracBoxes(state.left, eq.lx, 'x');
+    pushFracBoxes(state.left, eq.lu, 'u');
+    pushFracBoxes(state.right, eq.rx, 'x');
+    pushFracBoxes(state.right, eq.ru, 'u');
+
+    updateProfileHUD();
     if (eq.title) showToast(eq.title);
     recordStep('Ecuación inicial');
     renderAll();
@@ -1537,6 +1828,13 @@ html_code = """<!DOCTYPE html>
     if (currentMode === 'academy') {
       academyIndex = (academyIndex + 1) % ACADEMY_LEVELS.length;
       applyEquationToBoard(ACADEMY_LEVELS[academyIndex]);
+    } else if (currentMode === 'fractions') {
+      fractionIndex++;
+      if (fractionIndex < FRACTION_CURRICULUM.length) {
+        applyEquationToBoard(FRACTION_CURRICULUM[fractionIndex]);
+      } else {
+        applyEquationToBoard(generateRandomFractionEquation());
+      }
     } else {
       if (currentMode === 'custom') currentMode = 'campaign';
       applyEquationToBoard(generateUniqueCampaignEquation());
@@ -1551,8 +1849,8 @@ html_code = """<!DOCTYPE html>
   function recordStep(description) {
     const L = getSideStats('left');
     const R = getSideStats('right');
-    const isBalanced = Math.abs(R.totalMass - L.totalMass) < 0.001;
-    const eqStr = formatExpression(L.xCount, L.uCount) + " " + (isBalanced ? "=" : "≠") + " " + formatExpression(R.xCount, R.uCount);
+    const isBalanced = Math.abs(fracToFloat(subFrac(R.totalMass, L.totalMass))) < 0.0001;
+    const eqStr = formatExpression(L.xTotal, L.uTotal) + " " + (isBalanced ? "=" : "≠") + " " + formatExpression(R.xTotal, R.uTotal);
     if (stepHistory.length > 0 && stepHistory[stepHistory.length - 1].eqStr === eqStr && stepHistory[stepHistory.length - 1].description === description) return;
     stepHistory.push({ description, eqStr, isBalanced });
     renderHistory();
@@ -1572,12 +1870,35 @@ html_code = """<!DOCTYPE html>
     list.scrollTop = list.scrollHeight;
   }
 
-  const getOppositeType = t => ({ x: 'nx', nx: 'x', pos: 'neg', neg: 'pos' }[t] || t);
-  const getTypeLabel = t => ({ x: 'Pesa +x', nx: 'Globo -x', pos: 'Pesa +1', neg: 'Globo -1' }[t] || t);
-  const getShortLabel = t => ({ x: '+x', nx: '🎈-x', pos: '+1', neg: '🎈-1' }[t] || t);
-  const getBoxClass = t => ({ x: 'box-x', nx: 'box-nx', pos: 'box-pos', neg: 'box-neg' }[t]);
-  const getBoxText = t => ({ x: 'x', nx: '-x', pos: '+1', neg: '-1' }[t]);
-  const isBalloon = t => t === 'neg' || t === 'nx';
+  /* Helpers visuales para fichas enteras y fraccionarias */
+  const isBalloon = item => item.num < 0;
+  function getItemText(item) {
+    if (item.kind === 'x') {
+      if (item.den === 1) return item.num === 1 ? 'x' : '-x';
+      const absN = Math.abs(item.num);
+      const sign = item.num < 0 ? '-' : '';
+      return absN === 1 ? sign + 'x/' + item.den : sign + '(' + absN + '/' + item.den + ')x';
+    } else {
+      if (item.den === 1) return item.num > 0 ? '+' + item.num : String(item.num);
+      return (item.num > 0 ? '+' : '-') + Math.abs(item.num) + '/' + item.den;
+    }
+  }
+  function getItemClass(item) {
+    if (item.kind === 'x') {
+      if (item.den === 1) return item.num > 0 ? 'box-x' : 'box-nx';
+      return item.num > 0 ? 'box-frac-x' : 'box-frac-nx';
+    } else {
+      if (item.den === 1) return item.num > 0 ? 'box-pos' : 'box-neg';
+      return item.num > 0 ? 'box-frac-pos' : 'box-frac-neg';
+    }
+  }
+  function getItemLabel(item) {
+    const prefix = item.num < 0 ? 'Globo ' : 'Pesa ';
+    return prefix + getItemText(item);
+  }
+  function getShortItemLabel(item) {
+    return (item.num < 0 ? '🎈' : '') + getItemText(item);
+  }
 
   let activeDrag = null;
   const dragGhost = document.getElementById('drag-ghost');
@@ -1593,38 +1914,34 @@ html_code = """<!DOCTYPE html>
     let rightMass = R.totalMass;
 
     if (activeDrag && (activeDrag.source === 'left' || activeDrag.source === 'right')) {
-      const itemMass =
-        activeDrag.originalType === 'x' ? state.xValue :
-        activeDrag.originalType === 'nx' ? -state.xValue :
-        activeDrag.originalType === 'pos' ? 1 : -1;
-
-      if (activeDrag.source === 'left') {
-        leftMass -= itemMass;
-      } else {
-        rightMass -= itemMass;
-      }
+      const f = makeFrac(activeDrag.item.num, activeDrag.item.den);
+      const itemMass = activeDrag.item.kind === 'x' ? mulFrac(f, state.xValue) : f;
+      if (activeDrag.source === 'left') leftMass = subFrac(leftMass, itemMass);
+      else rightMass = subFrac(rightMass, itemMass);
     }
 
-    const diff = rightMass - leftMass;
-    const isBalanced = Math.abs(diff) < 0.001;
+    const diff = fracToFloat(subFrac(rightMass, leftMass));
+    const isBalanced = Math.abs(diff) < 0.0001;
     targetAngle = isBalanced ? 0 : Math.max(-20, Math.min(20, diff * 2.5));
 
     const pivotCore = document.getElementById('pivot-core');
     const beamNeedle = document.getElementById('beam-needle');
-    if (isBalanced) {
-      pivotCore.setAttribute('fill', '#38bdf8');
-      beamNeedle.setAttribute('fill', '#38bdf8');
-    } else {
-      pivotCore.setAttribute('fill', '#fb7185');
-      beamNeedle.setAttribute('fill', '#fb7185');
-    }
+    pivotCore.setAttribute('fill', isBalanced ? '#38bdf8' : '#fb7185');
+    beamNeedle.setAttribute('fill', isBalanced ? '#38bdf8' : '#fb7185');
   }
 
   function startPointerDrag(e, item, source) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     const offsetY = e.pointerType === 'touch' ? -28 : 0;
-    activeDrag = { id: item.id, originalType: item.type, source, crossedPortal: false, sourceEl: e.currentTarget, offsetY };
+    activeDrag = {
+      id: item.id,
+      item: { kind: item.kind, num: item.num, den: item.den },
+      source,
+      crossedPortal: false,
+      sourceEl: e.currentTarget,
+      offsetY
+    };
     if (source !== 'dock') {
       e.currentTarget.style.opacity = '0.2';
       sfx.pop();
@@ -1640,24 +1957,26 @@ html_code = """<!DOCTYPE html>
     dragGhost.style.top = cy + "px";
     const stageRect = document.getElementById('stage').getBoundingClientRect();
     const midX = stageRect.left + stageRect.width / 2;
-    let effType = activeDrag.originalType, crossed = false;
-    if (activeDrag.source === 'left' && cx > midX) { effType = getOppositeType(activeDrag.originalType); crossed = true; }
-    else if (activeDrag.source === 'right' && cx < midX) { effType = getOppositeType(activeDrag.originalType); crossed = true; }
+    let effItem = { ...activeDrag.item }, crossed = false;
+    if ((activeDrag.source === 'left' && cx > midX) || (activeDrag.source === 'right' && cx < midX)) {
+      effItem.num = -effItem.num;
+      crossed = true;
+    }
 
     if (crossed !== activeDrag.crossedPortal) {
       activeDrag.crossedPortal = crossed;
       if (crossed) {
         sfx.flip(); portalLine.classList.add('active'); portalPill.classList.add('flipping');
-        portalPill.textContent = "⚡ ¡Signo invertido! (" + getShortLabel(activeDrag.originalType) + " → " + getShortLabel(effType) + ")";
+        portalPill.textContent = "⚡ ¡Signo invertido! (" + getShortItemLabel(activeDrag.item) + " → " + getShortItemLabel(effItem) + ")";
       } else {
         portalLine.classList.remove('active'); portalPill.classList.remove('flipping');
         portalPill.textContent = "⚡ Cruzar '=' cambia pesa ↔ globo";
       }
     }
-    ghostBox.className = "box " + getBoxClass(effType);
-    ghostBox.textContent = getBoxText(effType);
+    ghostBox.className = "box " + getItemClass(effItem);
+    ghostBox.textContent = getItemText(effItem);
     ghostLabel.style.display = crossed ? 'block' : 'none';
-    if (crossed) ghostLabel.textContent = "Cruza '=' → " + getTypeLabel(effType);
+    if (crossed) ghostLabel.textContent = "Cruza '=' → " + getItemLabel(effItem);
 
     const panL = document.getElementById('pan-left'), panR = document.getElementById('pan-right'), trash = document.getElementById('trash-zone');
     panL.classList.toggle('drag-over', isInside(cx, cy, panL));
@@ -1688,32 +2007,33 @@ html_code = """<!DOCTYPE html>
     if (targetSide) {
       if (activeDrag.source === 'dock') {
         saveUndoSnapshot(); movesMade++;
-        state[targetSide].push({ id: nextId++, type: activeDrag.originalType, isNew: true });
+        state[targetSide].push({ id: nextId++, kind: activeDrag.item.kind, num: activeDrag.item.num, den: activeDrag.item.den });
         sfx.pop();
-        const desc = "Añadido " + getTypeLabel(activeDrag.originalType) + " a " + (targetSide === 'left' ? 'izq' : 'der');
+        const desc = "Añadido " + getItemLabel(activeDrag.item) + " a " + (targetSide === 'left' ? 'izq' : 'der');
         activeDrag = null;
         renderAll();
-        if (!checkZeroPairs(targetSide, desc)) recordStep(desc);
+        if (!checkZeroPairsAndCombine(targetSide, desc)) recordStep(desc);
         return;
       } else if (activeDrag.source !== targetSide) {
         saveUndoSnapshot(); movesMade++; unlockAchievement('portal_master');
-        const oldSide = activeDrag.source, newType = getOppositeType(activeDrag.originalType);
+        const oldSide = activeDrag.source;
+        const flippedItem = { id: activeDrag.id, kind: activeDrag.item.kind, num: -activeDrag.item.num, den: activeDrag.item.den };
         state[oldSide] = state[oldSide].filter(i => i.id !== activeDrag.id);
-        state[targetSide].push({ id: activeDrag.id, type: newType, isNew: true });
-        const desc = "Cruza '=': " + getShortLabel(activeDrag.originalType) + " → " + getShortLabel(newType);
+        state[targetSide].push(flippedItem);
+        const desc = "Cruza '=': " + getShortItemLabel(activeDrag.item) + " → " + getShortItemLabel(flippedItem);
         activeDrag = null;
         renderAll();
-        if (!checkZeroPairs(targetSide, desc)) recordStep(desc);
+        if (!checkZeroPairsAndCombine(targetSide, desc)) recordStep(desc);
         return;
       }
     } else if (isInside(e.clientX, dropY, trash) && activeDrag.source !== 'dock') {
       saveUndoSnapshot(); movesMade++;
       const oldSide = activeDrag.source;
-      const origType = activeDrag.originalType;
+      const origItem = activeDrag.item;
       state[oldSide] = state[oldSide].filter(i => i.id !== activeDrag.id);
       activeDrag = null;
       sfx.pop(); renderAll();
-      recordStep("Quitado " + getTypeLabel(origType) + " de " + (oldSide === 'left' ? 'izq' : 'der'));
+      recordStep("Quitado " + getItemLabel(origItem) + " de " + (oldSide === 'left' ? 'izq' : 'der'));
       return;
     }
 
@@ -1722,37 +2042,97 @@ html_code = """<!DOCTYPE html>
   });
 
   document.querySelectorAll('.dock-bar .box').forEach(sp => {
-    sp.addEventListener('pointerdown', e => startPointerDrag(e, { id: null, type: sp.dataset.type }, 'dock'));
+    sp.addEventListener('pointerdown', e => {
+      const item = {
+        id: null,
+        kind: sp.dataset.kind,
+        num: parseInt(sp.dataset.num, 10),
+        den: parseInt(sp.dataset.den, 10)
+      };
+      startPointerDrag(e, item, 'dock');
+    });
   });
 
-  function checkZeroPairs(side, desc) {
+  /* Neutraliza pares opuestos idénticos (+1/2 y -1/2) y fusiona fracciones que completen 1 entero (ej: 1/2 + 1/2 = +1) */
+  function checkZeroPairsAndCombine(side, desc) {
     const arr = state[side];
-    let i1 = arr.findIndex(i => i.type === 'pos'), i2 = arr.findIndex(i => i.type === 'neg');
-    if (i1 === -1 || i2 === -1) { i1 = arr.findIndex(i => i.type === 'x'); i2 = arr.findIndex(i => i.type === 'nx'); }
-    if (i1 !== -1 && i2 !== -1) {
-      const id1 = arr[i1].id, id2 = arr[i2].id;
-      const el1 = document.querySelector('.box[data-id="' + id1 + '"]'), el2 = document.querySelector('.box[data-id="' + id2 + '"]');
-      if (el1 && el2) {
-        const r = el1.getBoundingClientRect(), sr = document.getElementById('stage').getBoundingClientRect();
-        spawnParticles(r.left - sr.left + 18, r.top - sr.top + 18, ['#fbbf24', '#60a5fa', '#fb7185', '#fff'], 24, 6);
-        el1.classList.add('annihilating'); el2.classList.add('annihilating'); sfx.boom();
+    // 1. Buscar par opuesto exacto (mismo kind, den, num opuesto)
+    for (let i = 0; i < arr.length; i++) {
+      for (let j = i + 1; j < arr.length; j++) {
+        if (arr[i].kind === arr[j].kind && arr[i].den === arr[j].den && arr[i].num === -arr[j].num) {
+          const id1 = arr[i].id, id2 = arr[j].id;
+          const el1 = document.querySelector('.box[data-id="' + id1 + '"]'), el2 = document.querySelector('.box[data-id="' + id2 + '"]');
+          if (el1 && el2) {
+            const r = el1.getBoundingClientRect(), sr = document.getElementById('stage').getBoundingClientRect();
+            spawnParticles(r.left - sr.left + 18, r.top - sr.top + 18, ['#fbbf24', '#60a5fa', '#fb7185', '#fff'], 24, 6);
+            el1.classList.add('annihilating'); el2.classList.add('annihilating'); sfx.boom();
+          }
+          showToast("💥 ¡Pesa + Globo = 0! Se neutralizan", false, 1800);
+          setTimeout(() => {
+            state[side] = state[side].filter(it => it.id !== id1 && it.id !== id2);
+            if (!checkZeroPairsAndCombine(side, desc)) { renderAll(); recordStep(desc + " (= 0)"); }
+          }, 340);
+          return true;
+        }
       }
-      showToast("💥 ¡Pesa + Globo = 0! Se neutralizan entre sí", false, 2000);
-      setTimeout(() => {
-        state[side] = state[side].filter(i => i.id !== id1 && i.id !== id2);
-        if (!checkZeroPairs(side, desc)) { renderAll(); recordStep(desc + " (pesa+globo=0)"); }
-      }, 340);
+    }
+
+    // 2. Combinar fichas de 'x' cuando hay una ficha entera (x o -x) y una fraccionaria de 'x' (ej. x y -x/2 -> x/2)
+    const xItems = arr.filter(it => it.kind === 'x');
+    const xWhole = xItems.find(it => it.den === 1 && Math.abs(it.num) === 1);
+    const xFrac = xItems.find(it => it.den > 1);
+    if (xWhole && xFrac) {
+      const sumF = addFrac(makeFrac(xWhole.num, xWhole.den), makeFrac(xFrac.num, xFrac.den));
+      state[side] = state[side].filter(it => it.id !== xWhole.id && it.id !== xFrac.id);
+      pushFracBoxes(state[side], sumF, 'x');
+      sfx.flip();
+      const resLabel = sumF.num === 0 ? '0' : formatXTerm(sumF, true);
+      showToast("🧩 Agrupadas X en el mismo lado → " + resLabel, false, 2200);
+      renderAll();
+      recordStep(desc + " (agrupado " + resLabel + ")");
       return true;
+    }
+
+    // 3. Fusionar fracciones del mismo signo y denominador cuando suman un entero (ej. dos +1/2 -> +1, tres +1/3 -> +1)
+    for (const kind of ['x', 'u']) {
+      for (const sign of [1, -1]) {
+        const fracs = arr.filter(it => it.kind === kind && it.den > 1 && Math.sign(it.num) === sign);
+        const byDen = {};
+        fracs.forEach(f => {
+          byDen[f.den] = byDen[f.den] || [];
+          byDen[f.den].push(f);
+        });
+        for (const denStr of Object.keys(byDen)) {
+          const den = parseInt(denStr, 10);
+          const group = byDen[den];
+          if (group.length >= den) {
+            const toMerge = group.slice(0, den);
+            const mergeIds = new Set(toMerge.map(m => m.id));
+            state[side] = state[side].filter(it => !mergeIds.has(it.id));
+            state[side].push({ id: nextId++, kind, num: sign, den: 1 });
+            sfx.flip();
+            const unitLabel = kind === 'x'
+              ? (sign < 0 ? '-x/' + den : 'x/' + den)
+              : ((sign < 0 ? '-' : '+') + '1/' + den);
+            const wholeLabel = kind === 'x' ? (sign < 0 ? '-x' : 'x') : (sign < 0 ? '-1' : '+1');
+            showToast("✨ " + den + " fichas de " + unitLabel + " forman " + wholeLabel, false, 2000);
+            renderAll();
+            recordStep(desc + " (agrupado entero)");
+            return true;
+          }
+        }
+      }
     }
     return false;
   }
 
-  const hasMirrorPairs = () => ['x', 'nx', 'pos', 'neg'].some(t => state.left.some(i => i.type === t) && state.right.some(i => i.type === t));
+  const sameItemSignature = (a, b) => a.kind === b.kind && a.num === b.num && a.den === b.den;
+  const hasMirrorPairs = () => state.left.some(l => state.right.some(r => sameItemSignature(l, r)));
 
   function cancelMirrorPairs() {
-    for (const t of ['pos', 'neg', 'x', 'nx']) {
-      const lItem = state.left.find(i => i.type === t), rItem = state.right.find(i => i.type === t);
-      if (lItem && rItem) {
+    for (const lItem of state.left) {
+      const rItem = state.right.find(r => sameItemSignature(lItem, r));
+      if (rItem) {
         saveUndoSnapshot(); movesMade++; unlockAchievement('mirror_ninja');
         const sr = document.getElementById('stage').getBoundingClientRect();
         [lItem.id, rItem.id].forEach(id => {
@@ -1767,127 +2147,168 @@ html_code = """<!DOCTYPE html>
         setTimeout(() => {
           state.left = state.left.filter(i => i.id !== lItem.id);
           state.right = state.right.filter(i => i.id !== rItem.id);
-          renderAll(); recordStep("Quitado " + getShortLabel(t) + " igual en ambos lados");
+          renderAll(); recordStep("Quitado " + getShortItemLabel(lItem) + " igual en ambos lados");
         }, 340);
         return;
       }
     }
   }
 
+  /* Dividir ambos lados (ahora soporta tanto división exacta como resultado fraccionario p/q!) */
   function divideBothSides() {
     const L = getSideStats('left'), R = getSideStats('right');
 
-    if (L.xCount === -1 && L.uCount === 0 && R.xCount === 0) {
+    // Caso izquierda tiene k*x = u (con k != 0 y k != 1)
+    if (L.xTotal.num !== 0 && !eqFrac(L.xTotal, makeFrac(1, 1)) && L.uTotal.num === 0 && R.xTotal.num === 0) {
       saveUndoSnapshot(); movesMade++;
-      const oldU = R.uCount;
-      const newU = -oldU;
-      state.left = [{ id: nextId++, type: 'x', isNew: true }];
+      const k = L.xTotal;
+      const newU = divFrac(R.uTotal, k);
+      state.left = [{ id: nextId++, kind: 'x', num: 1, den: 1 }];
       state.right = [];
-      pushBoxes(state.right, newU, 'pos', 'neg');
+      pushFracBoxes(state.right, newU, 'u');
       sfx.flip(); renderAll();
-      const msg = "➗ División entre -1 (cambiamos signos): (-x ÷ -1 = x) y (" + oldU + " ÷ -1 = " + newU + ")";
+
+      const opText = k.den > 1 ? "Multiplicamos por " + k.den + "/" + k.num : "Dividimos entre " + formatFrac(k);
+      const msg = "➗ " + opText + " en ambos lados → x = " + formatFrac(newU);
       showToast(msg, true, 4200);
-      recordStep("Dividimos entre -1: x = " + newU);
+      recordStep(opText + ": x = " + formatFrac(newU));
       return;
     }
 
-    if (R.xCount === -1 && R.uCount === 0 && L.xCount === 0) {
+    // Caso derecha tiene u = k*x (con k != 0 y k != 1)
+    if (R.xTotal.num !== 0 && !eqFrac(R.xTotal, makeFrac(1, 1)) && R.uTotal.num === 0 && L.xTotal.num === 0) {
       saveUndoSnapshot(); movesMade++;
-      const oldU = L.uCount;
-      const newU = -oldU;
-      state.right = [{ id: nextId++, type: 'x', isNew: true }];
+      const k = R.xTotal;
+      const newU = divFrac(L.uTotal, k);
+      state.right = [{ id: nextId++, kind: 'x', num: 1, den: 1 }];
       state.left = [];
-      pushBoxes(state.left, newU, 'pos', 'neg');
+      pushFracBoxes(state.left, newU, 'u');
       sfx.flip(); renderAll();
-      const msg = "➗ División entre -1 (cambiamos signos): (" + oldU + " ÷ -1 = " + newU + ") y (-x ÷ -1 = x)";
-      showToast(msg, true, 4200);
-      recordStep("Dividimos entre -1: " + newU + " = x");
-      return;
-    }
 
-    if (Math.abs(L.xCount) > 1 && L.uCount === 0 && R.xCount === 0 && R.uCount % L.xCount === 0) {
-      saveUndoSnapshot(); movesMade++;
-      const div = L.xCount;
-      const totalU = R.uCount;
-      const newU = totalU / div;
-      state.left = [{ id: nextId++, type: 'x', isNew: true }];
-      state.right = [];
-      pushBoxes(state.right, newU, 'pos', 'neg');
-      sfx.pop(); renderAll();
-      const msg = "➗ División entre " + div + " en ambos lados: (" + div + "x ÷ " + div + " = x) y (" + totalU + " ÷ " + div + " = " + newU + ")";
-      showToast(msg, true, 4500);
-      recordStep("Dividimos entre " + div + ": " + totalU + " ÷ " + div + " = " + newU);
+      const opText = k.den > 1 ? "Multiplicamos por " + k.den + "/" + k.num : "Dividimos entre " + formatFrac(k);
+      const msg = "➗ " + opText + " en ambos lados → " + formatFrac(newU) + " = x";
+      showToast(msg, true, 4200);
+      recordStep(opText + ": " + formatFrac(newU) + " = x");
     }
-    else if (Math.abs(R.xCount) > 1 && R.uCount === 0 && L.xCount === 0 && L.uCount % R.xCount === 0) {
-      saveUndoSnapshot(); movesMade++;
-      const div = R.xCount;
-      const totalU = L.uCount;
-      const newU = totalU / div;
-      state.right = [{ id: nextId++, type: 'x', isNew: true }];
-      state.left = [];
-      pushBoxes(state.left, newU, 'pos', 'neg');
-      sfx.pop(); renderAll();
-      const msg = "➗ División entre " + div + " en ambos lados: (" + totalU + " ÷ " + div + " = " + newU + ") y (" + div + "x ÷ " + div + " = x)";
-      showToast(msg, true, 4500);
-      recordStep("Dividimos entre " + div + ": " + totalU + " ÷ " + div + " = " + newU);
-    }
+  }
+
+  /* Multiplicar toda la ecuación por el MCM de los denominadores para convertir fracciones en enteros */
+  function clearDenominators() {
+    const allItems = [...state.left, ...state.right];
+    let commonDen = 1;
+    allItems.forEach(it => { commonDen = lcm(commonDen, it.den); });
+    if (commonDen <= 1) return;
+
+    saveUndoSnapshot(); movesMade++;
+    const L = getSideStats('left'), R = getSideStats('right');
+    const multF = makeFrac(commonDen, 1);
+
+    const newLx = mulFrac(L.xTotal, multF);
+    const newLu = mulFrac(L.uTotal, multF);
+    const newRx = mulFrac(R.xTotal, multF);
+    const newRu = mulFrac(R.uTotal, multF);
+
+    state.left = [];
+    state.right = [];
+    pushFracBoxes(state.left, newLx, 'x');
+    pushFracBoxes(state.left, newLu, 'u');
+    pushFracBoxes(state.right, newRx, 'x');
+    pushFracBoxes(state.right, newRu, 'u');
+
+    sfx.flip();
+    renderAll();
+    showToast("✖️ Multiplicamos ambos lados ×" + commonDen + " para eliminar denominadores", true, 3600);
+    recordStep("Multiplicamos ambos lados ×" + commonDen);
   }
 
   function showSmartHint() {
     document.querySelectorAll('.box').forEach(b => b.classList.remove('hint-glow'));
-    for (const t of ['pos', 'neg', 'x', 'nx']) {
-      const l = state.left.find(i => i.type === t), r = state.right.find(i => i.type === t);
-      if (l && r) {
+    for (const l of state.left) {
+      const r = state.right.find(it => sameItemSignature(l, it));
+      if (r) {
         document.querySelector('.box[data-id="' + l.id + '"]')?.classList.add('hint-glow');
         document.querySelector('.box[data-id="' + r.id + '"]')?.classList.add('hint-glow');
         showToast('💡 Hay piezas iguales a ambos lados: pulsa ⚡ Simplificar'); return;
       }
     }
     const L = getSideStats('left'), R = getSideStats('right');
-    if (L.xCount !== 0 && L.uCount === 0 && R.xCount === 0 && Math.abs(L.xCount) > 1) {
-      showToast("💡 Tienes " + L.xCount + "x = " + R.uCount + ". Pulsa ➗ Dividir ÷" + L.xCount + "!");
+    if (L.xTotal.num !== 0 && L.uTotal.num === 0 && R.xTotal.num === 0 && !eqFrac(L.xTotal, makeFrac(1, 1))) {
+      showToast("💡 Tienes " + formatExpression(L.xTotal, makeFrac(0)) + " = " + formatFrac(R.uTotal) + ". Pulsa ➗ Despejar X!");
       return;
     }
-    if (R.xCount !== 0 && R.uCount === 0 && L.xCount === 0 && Math.abs(R.xCount) > 1) {
-      showToast("💡 Tienes " + L.uCount + " = " + R.xCount + "x. Pulsa ➗ Dividir ÷" + R.xCount + "!");
+    if (R.xTotal.num !== 0 && R.uTotal.num === 0 && L.xTotal.num === 0 && !eqFrac(R.xTotal, makeFrac(1, 1))) {
+      showToast("💡 Tienes " + formatFrac(L.uTotal) + " = " + formatExpression(R.xTotal, makeFrac(0)) + ". Pulsa ➗ Despejar X!");
       return;
     }
-    const b = (L.xCount !== 0 && L.uCount !== 0) ? state.left.find(i => i.type === 'pos' || i.type === 'neg') : ((R.xCount !== 0 && R.uCount !== 0) ? state.right.find(i => i.type === 'pos' || i.type === 'neg') : null);
+    const b = (L.xTotal.num !== 0 && L.uTotal.num !== 0)
+      ? state.left.find(i => i.kind === 'u')
+      : ((R.xTotal.num !== 0 && R.uTotal.num !== 0) ? state.right.find(i => i.kind === 'u') : null);
     if (b) {
       document.querySelector('.box[data-id="' + b.id + '"]')?.classList.add('hint-glow');
-      showToast('💡 Arrastra las pesas o globos de unidades al otro platillo para dejar la X sola');
+      showToast('💡 Arrastra las pesas o globos de unidades al otro platillo para aislar la X');
     }
   }
 
   document.getElementById('btn-mirror').addEventListener('click', cancelMirrorPairs);
   document.getElementById('btn-divide').addEventListener('click', divideBothSides);
+  document.getElementById('btn-mult').addEventListener('click', clearDenominators);
   document.getElementById('btn-hint').addEventListener('click', showSmartHint);
 
   function getSideStats(side) {
-    let xCount = 0, uCount = 0;
+    let xTotal = makeFrac(0, 1);
+    let uTotal = makeFrac(0, 1);
     state[side].forEach(i => {
-      if (i.type === 'x') xCount++; else if (i.type === 'nx') xCount--;
-      else if (i.type === 'pos') uCount++; else if (i.type === 'neg') uCount--;
+      const f = makeFrac(i.num, i.den);
+      if (i.kind === 'x') xTotal = addFrac(xTotal, f);
+      else uTotal = addFrac(uTotal, f);
     });
-    return { xCount, uCount, totalMass: xCount * state.xValue + uCount };
+    const totalMass = addFrac(mulFrac(xTotal, state.xValue), uTotal);
+    return { xTotal, uTotal, totalMass };
   }
 
-  function formatExpression(xCount, uCount) {
+  function formatXTerm(xf, includeSignForLead = true) {
+    const f = makeFrac(xf.num, xf.den);
+    if (f.num === 0) return '';
+    const isNeg = f.num < 0;
+    const absN = Math.abs(f.num);
+    let core;
+    if (f.den === 1) {
+      core = absN === 1 ? 'x' : absN + 'x';
+    } else if (absN === 1) {
+      core = 'x/' + f.den;
+    } else {
+      core = '(' + absN + '/' + f.den + ')x';
+    }
+    if (!includeSignForLead) return core;
+    return isNeg ? '-' + core : core;
+  }
+
+  function formatExpression(xFrac, uFrac) {
+    const xf = makeFrac(xFrac.num, xFrac.den);
+    const uf = makeFrac(uFrac.num, uFrac.den);
     const parts = [];
-    if (xCount !== 0) parts.push(xCount === 1 ? 'x' : (xCount === -1 ? '-x' : xCount + 'x'));
-    if (uCount !== 0) {
-      if (parts.length === 0) parts.push(String(uCount));
-      else parts.push(uCount > 0 ? "+ " + uCount : "- " + Math.abs(uCount));
+
+    if (xf.num !== 0) {
+      parts.push(formatXTerm(xf, true));
+    }
+    if (uf.num !== 0) {
+      if (parts.length === 0) {
+        parts.push(formatFrac(uf, false));
+      } else {
+        parts.push(uf.num > 0 ? "+ " + formatFrac(uf, false) : "- " + formatFrac(negFrac(uf), false));
+      }
     }
     return parts.length === 0 ? '0' : parts.join(' ');
   }
 
   function createBoxElement(item, side) {
     const el = document.createElement('div');
-    el.className = "box " + getBoxClass(item.type);
-    el.textContent = getBoxText(item.type);
+    el.className = "box " + getItemClass(item);
+    el.textContent = getItemText(item);
     el.dataset.id = item.id;
-    el.title = isBalloon(item.type) ? "Globo negativo: tira del platillo hacia arriba" : "Pesa positiva: empuja el platillo hacia abajo";
+    el.title = isBalloon(item)
+      ? "Globo (" + getItemText(item) + "): tira del platillo hacia arriba"
+      : "Pesa (" + getItemText(item) + "): empuja el platillo hacia abajo";
     el.addEventListener('pointerdown', e => startPointerDrag(e, item, side));
     return el;
   }
@@ -1898,16 +2319,15 @@ html_code = """<!DOCTYPE html>
     balloonsContainer.innerHTML = '';
     weightsContainer.innerHTML = '';
 
-    const order = { nx: 1, neg: 2, x: 3, pos: 4 };
-    const sorted = [...state[side]].sort((a, b) => order[a.type] - order[b.type]);
+    const sorted = [...state[side]].sort((a, b) => {
+      const score = it => (it.num < 0 ? 0 : 10) + (it.kind === 'x' ? 0 : 2) + (it.den > 1 ? 1 : 0);
+      return score(a) - score(b);
+    });
 
     sorted.forEach(item => {
       const el = createBoxElement(item, side);
-      if (isBalloon(item.type)) {
-        balloonsContainer.appendChild(el);
-      } else {
-        weightsContainer.appendChild(el);
-      }
+      if (isBalloon(item)) balloonsContainer.appendChild(el);
+      else weightsContainer.appendChild(el);
     });
   }
 
@@ -1916,30 +2336,46 @@ html_code = """<!DOCTYPE html>
     renderSideItems('right');
 
     const L = getSideStats('left'), R = getSideStats('right');
-    document.getElementById('eq-left').textContent = formatExpression(L.xCount, L.uCount);
-    document.getElementById('eq-right').textContent = formatExpression(R.xCount, R.uCount);
+    document.getElementById('eq-left').textContent = formatExpression(L.xTotal, L.uTotal);
+    document.getElementById('eq-right').textContent = formatExpression(R.xTotal, R.uTotal);
 
-    const diff = R.totalMass - L.totalMass;
-    const isBalanced = Math.abs(diff) < 0.001;
+    const diff = fracToFloat(subFrac(R.totalMass, L.totalMass));
+    const isBalanced = Math.abs(diff) < 0.0001;
     targetAngle = isBalanced ? 0 : Math.max(-20, Math.min(20, diff * 2.5));
 
     const eqSign = document.getElementById('eq-sign'), pivotCore = document.getElementById('pivot-core'), beamNeedle = document.getElementById('beam-needle');
-    const isSolved = isBalanced && ((L.xCount === 1 && L.uCount === 0 && R.xCount === 0) || (R.xCount === 1 && R.uCount === 0 && L.xCount === 0));
+    const oneX = makeFrac(1, 1);
+    const zero = makeFrac(0, 1);
+    const isSolved = isBalanced && (
+      (eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero)) ||
+      (eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero))
+    );
 
     if (isSolved) {
       eqSign.textContent = '='; eqSign.className = 'eq-operator op-eq';
       pivotCore.setAttribute('fill', '#34d399'); beamNeedle.setAttribute('fill', '#34d399');
       if (!alreadyScored) {
         alreadyScored = true;
-        const solVal = L.xCount === 1 ? R.uCount : L.uCount;
+        const solFrac = eqFrac(L.xTotal, oneX) ? R.uTotal : L.uTotal;
         profile.solved++; profile.streak++;
         unlockAchievement('first_win');
         if (profile.streak >= 5) unlockAchievement('streak_5');
-        if (solVal < 0) unlockAchievement('neg_genius');
+        if (solFrac.num < 0) unlockAchievement('neg_genius');
+        if (solFrac.den > 1) unlockAchievement('frac_wizard');
+
         const stars = movesMade <= 3 ? '⭐⭐⭐' : (movesMade <= 6 ? '⭐⭐' : '⭐');
-        const xpGain = movesMade <= 3 ? 50 : (movesMade <= 6 ? 35 : 20);
+        const xpGain = (movesMade <= 3 ? 50 : (movesMade <= 6 ? 35 : 20)) + (solFrac.den > 1 ? 15 : 0);
         document.getElementById('victory-stars').textContent = stars;
-        document.getElementById('victory-sol').textContent = "x = " + solVal;
+        document.getElementById('victory-sol').textContent = "x = " + formatFrac(solFrac);
+
+        const decEl = document.getElementById('victory-dec');
+        if (solFrac.den > 1) {
+          decEl.style.display = 'block';
+          decEl.textContent = "Decimal equivalente: " + fracToFloat(solFrac).toFixed(3).replace(/\.?0+$/, '');
+        } else {
+          decEl.style.display = 'none';
+        }
+
         document.getElementById('vic-moves').textContent = movesMade;
         document.getElementById('vic-xp').textContent = "+" + xpGain + " XP";
         addXP(xpGain); sfx.win();
@@ -1956,18 +2392,31 @@ html_code = """<!DOCTYPE html>
     }
 
     document.getElementById('btn-mirror').disabled = !hasMirrorPairs();
-    const canDivL = isBalanced && L.uCount === 0 && R.xCount === 0 && (L.xCount === -1 || (Math.abs(L.xCount) > 1 && R.uCount % L.xCount === 0));
-    const canDivR = isBalanced && R.uCount === 0 && L.xCount === 0 && (R.xCount === -1 || (Math.abs(R.xCount) > 1 && L.uCount % R.xCount === 0));
+
+    // Botón Dividir / Despejar X: habilitado siempre que kx = u (k != 0 y k != 1), incluso si u/k es fracción!
+    const canDivL = isBalanced && L.uTotal.num === 0 && R.xTotal.num === 0 && L.xTotal.num !== 0 && !eqFrac(L.xTotal, oneX);
+    const canDivR = isBalanced && R.uTotal.num === 0 && L.xTotal.num === 0 && R.xTotal.num !== 0 && !eqFrac(R.xTotal, oneX);
     const btnDiv = document.getElementById('btn-divide');
     btnDiv.disabled = !(canDivL || canDivR);
 
     const divLabelSpan = btnDiv.querySelector('.btn-text-hide');
     if (canDivL) {
-      divLabelSpan.textContent = "Dividir ÷" + L.xCount;
+      divLabelSpan.textContent = L.xTotal.den > 1 ? "×" + L.xTotal.den + "/" + L.xTotal.num : "Dividir ÷" + formatFrac(L.xTotal);
     } else if (canDivR) {
-      divLabelSpan.textContent = "Dividir ÷" + R.xCount;
+      divLabelSpan.textContent = R.xTotal.den > 1 ? "×" + R.xTotal.den + "/" + R.xTotal.num : "Dividir ÷" + formatFrac(R.xTotal);
     } else {
       divLabelSpan.textContent = "Dividir (÷)";
+    }
+
+    // Botón Quitar Denominadores (MCM): aparece cuando hay fichas con den > 1 en el tablero
+    let commonDen = 1;
+    [...state.left, ...state.right].forEach(it => { commonDen = lcm(commonDen, it.den); });
+    const btnMult = document.getElementById('btn-mult');
+    if (commonDen > 1 && isBalanced) {
+      btnMult.style.display = 'inline-flex';
+      btnMult.querySelector('.btn-text-hide').textContent = "Quitar /" + commonDen + " (×" + commonDen + ")";
+    } else {
+      btnMult.style.display = 'none';
     }
   }
 
@@ -1984,6 +2433,7 @@ html_code = """<!DOCTYPE html>
     else if (e.key.toLowerCase() === 'h') showSmartHint();
     else if (e.key.toLowerCase() === 's' && !document.getElementById('btn-mirror').disabled) cancelMirrorPairs();
     else if (e.key.toLowerCase() === 'd' && !document.getElementById('btn-divide').disabled) divideBothSides();
+    else if (e.key.toLowerCase() === 'm' && document.getElementById('btn-mult').style.display !== 'none') clearDenominators();
     else if (e.key.toLowerCase() === 'r') resetCurrentEquation();
   });
 
@@ -2062,4 +2512,4 @@ html_code = """<!DOCTYPE html>
 </html>
 """
 
-components.html(html_code, height=900, scrolling=False)
+components.html(html_code, height=0, scrolling=False)
