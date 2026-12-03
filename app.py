@@ -853,8 +853,13 @@ html_code = """<!DOCTYPE html>
   .log-item { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 10px; padding: 7px 11px; }
   .log-item.active { border-color: rgba(56, 189, 248, 0.5); background: rgba(30, 41, 59, 0.88); }
   .log-item.warn { border-color: rgba(251, 113, 133, 0.45); background: rgba(136, 19, 55, 0.2); }
+  .log-item.check-step {
+    border-color: rgba(52, 211, 153, 0.65);
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(15, 23, 42, 0.9));
+  }
   .log-meta { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 2px; font-weight: 600; line-height: 1.3; }
-  .log-math { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 800; color: #fff; }
+  .log-math { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 800; color: #fff; line-height: 1.4; }
+  .log-subline { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700; color: #6ee7b7; margin-top: 2px; }
 
   .dock-bar {
     position: relative; z-index: 30; min-height: 96px; padding: 8px 16px;
@@ -906,6 +911,48 @@ html_code = """<!DOCTYPE html>
     width: 100%; justify-content: center; padding: 12px 18px; font-size: 0.98rem;
     border-radius: 14px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     border-color: #6ee7b7; color: #ffffff;
+  }
+
+  .op-dialog-overlay {
+    position: fixed; inset: 0; background: rgba(5, 8, 17, 0.82);
+    backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; z-index: 180; padding: 16px;
+  }
+  .op-dialog-card {
+    background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.5);
+    border-radius: 22px; padding: 22px 24px; width: 390px; max-width: 100%;
+    text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.75);
+  }
+  .op-dialog-eq {
+    font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 800;
+    color: #38bdf8; background: rgba(6, 9, 19, 0.85); border: 1px solid #1e293b;
+    padding: 8px 12px; border-radius: 12px; margin: 10px 0 14px 0;
+  }
+  .op-presets {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px;
+  }
+  .op-preset-btn {
+    padding: 5px 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
+    border-radius: 8px; background: rgba(30, 41, 59, 0.9); border-color: #475569;
+  }
+  .solve-prompt-bar {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(14, 116, 144, 0.32));
+    border: 1.5px solid rgba(56, 189, 248, 0.55); border-radius: 15px; padding: 8px 14px;
+    display: flex; align-items: center; gap: 9px; z-index: 60;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); max-width: 95%;
+    transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .solve-prompt-bar.isolated {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.97), rgba(6, 78, 59, 0.94));
+    border: 2px solid #34d399;
+    box-shadow: 0 12px 32px rgba(16, 185, 129, 0.38);
+  }
+  .solve-prompt-input {
+    width: 105px; background: #060913; border: 1.5px solid #34d399; border-radius: 10px;
+    padding: 6px 10px; color: #fff; font-family: 'JetBrains Mono', monospace;
+    font-size: 1.05rem; font-weight: 800; text-align: center; outline: none;
   }
 
   .achievements-modal {
@@ -1103,8 +1150,9 @@ html_code = """<!DOCTYPE html>
     <div class="toolbar">
       <button id="btn-undo" disabled title="Deshacer (Ctrl+Z)">↩️ <span class="btn-text-hide">Deshacer</span></button>
       <button id="btn-mirror" class="btn-mirror" disabled title="Simplificar (S)">⚡ <span class="btn-text-hide">Simplificar</span></button>
-      <button id="btn-divide" class="btn-divide" disabled title="Dividir ambos lados (D)">➗ <span class="btn-text-hide">Dividir (÷)</span></button>
-      <button id="btn-mult" class="btn-mult" style="display:none;" title="Multiplicar ambos lados para quitar denominadores (M)">✖️ <span class="btn-text-hide">Quitar Denom.</span></button>
+      <button id="btn-divide" class="btn-divide" title="Dividir ambos lados entre un número (D)">➗ <span class="btn-text-hide">Dividir</span></button>
+      <button id="btn-mult" class="btn-mult" title="Multiplicar ambos lados por un número (M)">✖️ <span class="btn-text-hide">Multiplicar</span></button>
+      <button id="btn-solve-x" class="btn-continue" style="width:auto; padding:7px 11px; font-size:0.78rem; border-radius:10px;" title="Introducir solución x en cualquier momento">🎯 <span>x = ?</span></button>
       <button id="btn-hint" class="btn-hint" title="Pista (H)">💡 <span class="btn-text-hide">Pista</span></button>
       <button id="btn-edit-eq" class="btn-edit" title="Escribir ecuación propia">✏️ <span class="btn-text-hide">Crear</span></button>
       <button id="btn-notebook-toggle" title="Cuaderno de pasos">📒</button>
@@ -1128,6 +1176,35 @@ html_code = """<!DOCTYPE html>
       <div class="portal-line" id="portal-line"></div>
       <div class="portal-pill" id="portal-pill">⚡ Cruzar '=' cambia pesa ↔ globo</div>
       <div class="floating-toast" id="floating-toast">Mensaje</div>
+
+      <!-- Barra interactiva permanente para introducir la solución x en cualquier momento -->
+      <div class="solve-prompt-bar" id="solve-prompt-bar">
+        <span style="font-weight:800; font-size:0.83rem; color:#bae6fd;" id="solve-prompt-label">🎯 ¿Sabes cuánto vale x?</span>
+        <span style="font-family:'JetBrains Mono',monospace; font-weight:900; font-size:1.08rem; color:#fff;">x =</span>
+        <input type="text" id="solve-x-input" class="solve-prompt-input" placeholder="ej: 3 o 3/2" autocomplete="off" spellcheck="false" />
+        <button class="btn-continue" id="btn-submit-x" style="width:auto; padding:7px 13px; font-size:0.83rem; border-radius:10px;">Comprobar ✓</button>
+      </div>
+
+      <!-- Modal para que el usuario decida la operación (Dividir o Multiplicar ambos lados) -->
+      <div class="op-dialog-overlay" id="op-dialog-overlay">
+        <div class="op-dialog-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; font-size:1.08rem;" id="op-dialog-title">➗ Dividir ambos lados</h3>
+            <button id="btn-close-op-dialog" style="padding:4px 8px;">✕</button>
+          </div>
+          <div class="op-dialog-eq" id="op-dialog-eq">2x = 6</div>
+          <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:10px;" id="op-dialog-desc">
+            Elige el número por el que quieres dividir ambos platillos (admite negativos o fracciones, ej. 2, -1, 3):
+          </div>
+          <div style="display:flex; align-items:center; justify-content:center; gap:8px;">
+            <span id="op-dialog-symbol" style="font-family:'JetBrains Mono',monospace; font-size:1.35rem; font-weight:900; color:#38bdf8;">÷</span>
+            <input type="text" id="op-dialog-input" class="custom-input-text" style="width:150px; font-size:1.2rem; padding:8px 12px;" placeholder="ej: 2" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="op-presets" id="op-dialog-presets"></div>
+          <div id="op-dialog-feedback" style="font-size:0.78rem; font-weight:700; min-height:20px; margin-top:8px; color:#fb7185;"></div>
+          <button class="btn-continue" id="btn-confirm-op" style="margin-top:8px;">Aplicar en ambos lados ⚖️</button>
+        </div>
+      </div>
 
       <div class="victory-overlay" id="victory-overlay">
         <div class="victory-modal">
@@ -1853,6 +1930,9 @@ html_code = """<!DOCTYPE html>
     state.left = []; state.right = []; undoStack = []; stepHistory = []; movesMade = 0; nextId = 1;
     document.getElementById('btn-undo').disabled = true;
     document.getElementById('victory-overlay').style.display = 'none';
+    document.getElementById('solve-x-input').value = '';
+    syncSolvePromptBar(false, false);
+    document.getElementById('op-dialog-overlay').style.display = 'none';
 
     pushFracBoxes(state.left, eq.lx, 'x');
     pushFracBoxes(state.left, eq.lu, 'u');
@@ -1891,13 +1971,13 @@ html_code = """<!DOCTYPE html>
   document.getElementById('btn-next').addEventListener('click', loadNextEquation);
   document.getElementById('btn-continue').addEventListener('click', loadNextEquation);
 
-  function recordStep(description) {
+  function recordStep(description, customEqStr = null, extraLines = [], isCheck = false) {
     const L = getSideStats('left');
     const R = getSideStats('right');
-    const isBalanced = Math.abs(fracToFloat(subFrac(R.totalMass, L.totalMass))) < 0.0001;
-    const eqStr = formatExpression(L.xTotal, L.uTotal) + " " + (isBalanced ? "=" : "≠") + " " + formatExpression(R.xTotal, R.uTotal);
+    const isBalanced = isCheck ? true : (Math.abs(fracToFloat(subFrac(R.totalMass, L.totalMass))) < 0.0001);
+    const eqStr = customEqStr || (formatExpression(L.xTotal, L.uTotal) + " " + (isBalanced ? "=" : "≠") + " " + formatExpression(R.xTotal, R.uTotal));
     if (stepHistory.length > 0 && stepHistory[stepHistory.length - 1].eqStr === eqStr && stepHistory[stepHistory.length - 1].description === description) return;
-    stepHistory.push({ description, eqStr, isBalanced });
+    stepHistory.push({ description, eqStr, extraLines, isBalanced, isCheck });
     renderHistory();
   }
 
@@ -1908,8 +1988,9 @@ html_code = """<!DOCTYPE html>
     stepHistory.forEach((step, idx) => {
       const card = document.createElement('div');
       const isLatest = idx === stepHistory.length - 1;
-      card.className = "log-item " + (isLatest ? "active " : "") + (!step.isBalanced ? "warn" : "");
-      card.innerHTML = '<div class="log-meta">' + (idx + 1) + '. ' + step.description + '</div><div class="log-math">' + step.eqStr + '</div>';
+      card.className = "log-item " + (step.isCheck ? "check-step " : "") + (isLatest ? "active " : "") + (!step.isBalanced ? "warn" : "");
+      const extrasHtml = (step.extraLines || []).map(line => '<div class="log-subline">' + line + '</div>').join('');
+      card.innerHTML = '<div class="log-meta">' + (idx + 1) + '. ' + step.description + '</div><div class="log-math">' + step.eqStr + '</div>' + extrasHtml;
       list.appendChild(card);
     });
     list.scrollTop = list.scrollHeight;
@@ -2419,94 +2500,275 @@ html_code = """<!DOCTYPE html>
     });
   }
 
-  /* Dividir o multiplicar ambos lados para despejar X mostrando cómo se transforman TODAS las fichas */
-  function divideBothSides() {
+  /* =========================================================
+     DIÁLOGO DE OPERACIÓN MANUAL (Dividir / Multiplicar libre)
+     ========================================================= */
+  let currentOpMode = 'div'; // 'div' o 'mul'
+
+  function parseUserScalar(rawStr) {
+    const clean = (rawStr || '').trim().replace(',', '.');
+    if (!clean) return null;
+    if (clean.includes('/')) {
+      return parseFracToken(clean);
+    }
+    if (/^[+\-]?\d+(\.\d+)?$/.test(clean)) {
+      const val = parseFloat(clean);
+      if (isNaN(val) || val === 0) return null;
+      if (Number.isInteger(val)) return makeFrac(val, 1);
+      // Convertir decimal simple a fracción irreducible (ej. 0.5 -> 1/2, 1.5 -> 3/2)
+      const decimals = clean.split('.')[1].length;
+      const scale = Math.pow(10, Math.min(4, decimals));
+      return makeFrac(Math.round(val * scale), scale);
+    }
+    return null;
+  }
+
+  function applyScalarToSideVisually(side, opMode, scalarFrac) {
+    const stats = getSideStats(side);
+    const newX = opMode === 'div' ? divFrac(stats.xTotal, scalarFrac) : mulFrac(stats.xTotal, scalarFrac);
+    const newU = opMode === 'div' ? divFrac(stats.uTotal, scalarFrac) : mulFrac(stats.uTotal, scalarFrac);
+    state[side] = [];
+    pushFracBoxes(state[side], newX, 'x');
+    pushFracBoxes(state[side], newU, 'u');
+  }
+
+  function openOperationDialog(mode) {
     const L = getSideStats('left'), R = getSideStats('right');
+    const isBalanced = Math.abs(fracToFloat(subFrac(R.totalMass, L.totalMass))) < 0.0001;
+    if (!isBalanced) {
+      showToast("⚠️ Equilibra primero ambos platillos antes de dividir o multiplicar");
+      return;
+    }
+    currentOpMode = mode;
+    const overlay = document.getElementById('op-dialog-overlay');
+    const titleEl = document.getElementById('op-dialog-title');
+    const eqEl = document.getElementById('op-dialog-eq');
+    const descEl = document.getElementById('op-dialog-desc');
+    const symEl = document.getElementById('op-dialog-symbol');
+    const inputEl = document.getElementById('op-dialog-input');
+    const presetsEl = document.getElementById('op-dialog-presets');
+    const fbEl = document.getElementById('op-dialog-feedback');
 
-    // Caso izquierda tiene k*x = u
-    if (L.xTotal.num !== 0 && !eqFrac(L.xTotal, makeFrac(1, 1)) && L.uTotal.num === 0 && R.xTotal.num === 0) {
-      saveUndoSnapshot(); movesMade++;
-      const k = L.xTotal;
+    eqEl.textContent = formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal);
+    inputEl.value = '';
+    fbEl.textContent = '';
 
-      // Si k es fracción (ej. x/2 = 3 o -x/2 = 3), multiplicar TODAS las fichas de ambos lados por su denominador
-      if (k.den > 1) {
-        const multFactor = k.den * (k.num < 0 ? -1 : 1);
-        multiplySideItemsVisually('left', multFactor);
-        multiplySideItemsVisually('right', multFactor);
-        sfx.flip();
-        animateScalePulse('#c084fc');
-        renderAll();
-        const opText = "Multiplicamos TODAS las fichas ×" + multFactor;
-        showToast("✖️ " + opText + " (cada ficha se multiplica ×" + multFactor + ")", true, 4000);
-        recordStep(opText);
-        return;
-      }
+    if (mode === 'div') {
+      titleEl.textContent = "➗ Dividir ambos lados";
+      descEl.textContent = "Tú decides entre qué número dividir ambos platillos (ej. 2, 3, -1, -2):";
+      symEl.textContent = "÷";
+      inputEl.placeholder = "ej: 2";
+    } else {
+      titleEl.textContent = "✖️ Multiplicar ambos lados";
+      descEl.textContent = "Tú decides por qué número multiplicar ambos platillos (ej. 2, 3, -1):";
+      symEl.textContent = "×";
+      inputEl.placeholder = "ej: 2";
+    }
 
-      // Si k es entero (ej. 2x = 6 o 2x = 3 o -x = 4), dividir TODAS las fichas entre k
-      const divisor = k.num;
-      divideSideItemsVisually('left', divisor);
-      divideSideItemsVisually('right', divisor);
-      const newU = getSideStats('right').uTotal;
-      sfx.flip();
-      animateScalePulse('#34d399');
-      renderAll();
+    presetsEl.innerHTML = '';
+    [-1, 2, 3, 4, 5].forEach(num => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'op-preset-btn';
+      b.textContent = (mode === 'div' ? '÷ ' : '× ') + num;
+      b.addEventListener('click', () => {
+        inputEl.value = String(num);
+        fbEl.textContent = '';
+        inputEl.focus();
+      });
+      presetsEl.appendChild(b);
+    });
 
-      const opText = divisor === -1 ? "Cambiamos signo a TODAS las fichas (÷-1)" : "Dividimos TODAS las fichas entre " + divisor;
-      const msg = "➗ " + opText + " → x = " + formatFrac(newU);
-      showToast(msg, true, 4200);
-      recordStep(opText + ": x = " + formatFrac(newU));
+    overlay.style.display = 'flex';
+    setTimeout(() => inputEl.focus(), 60);
+  }
+
+  function confirmOperationDialog() {
+    const inputEl = document.getElementById('op-dialog-input');
+    const fbEl = document.getElementById('op-dialog-feedback');
+    const scalar = parseUserScalar(inputEl.value);
+    if (!scalar || scalar.num === 0) {
+      fbEl.textContent = "⚠️ Escribe un número distinto de cero (ej. 2, -1, 3 o 1/2)";
+      return;
+    }
+    if (Math.abs(fracToFloat(scalar)) > 12 || scalar.den > 6) {
+      fbEl.textContent = "⚠️ Usa un factor entre -12 y 12 para que quepa en el platillo";
       return;
     }
 
-    // Caso derecha tiene u = k*x
-    if (R.xTotal.num !== 0 && !eqFrac(R.xTotal, makeFrac(1, 1)) && R.uTotal.num === 0 && L.xTotal.num === 0) {
-      saveUndoSnapshot(); movesMade++;
-      const k = R.xTotal;
+    const L = getSideStats('left'), R = getSideStats('right');
+    const testLX = currentOpMode === 'div' ? divFrac(L.xTotal, scalar) : mulFrac(L.xTotal, scalar);
+    const testLU = currentOpMode === 'div' ? divFrac(L.uTotal, scalar) : mulFrac(L.uTotal, scalar);
+    const testRX = currentOpMode === 'div' ? divFrac(R.xTotal, scalar) : mulFrac(R.xTotal, scalar);
+    const testRU = currentOpMode === 'div' ? divFrac(R.uTotal, scalar) : mulFrac(R.uTotal, scalar);
 
-      if (k.den > 1) {
-        const multFactor = k.den * (k.num < 0 ? -1 : 1);
-        multiplySideItemsVisually('left', multFactor);
-        multiplySideItemsVisually('right', multFactor);
-        sfx.flip();
-        animateScalePulse('#c084fc');
-        renderAll();
-        const opText = "Multiplicamos TODAS las fichas ×" + multFactor;
-        showToast("✖️ " + opText + " (cada ficha se multiplica ×" + multFactor + ")", true, 4000);
-        recordStep(opText);
-        return;
-      }
+    if ([testLX, testLU, testRX, testRU].some(f => f.den > 6 || Math.abs(fracToFloat(f)) > 16)) {
+      fbEl.textContent = "⚠️ Esa operación genera denominadores > 6 o demasiadas fichas";
+      return;
+    }
 
-      const divisor = k.num;
-      divideSideItemsVisually('left', divisor);
-      divideSideItemsVisually('right', divisor);
-      const newU = getSideStats('left').uTotal;
-      sfx.flip();
-      animateScalePulse('#34d399');
-      renderAll();
+    saveUndoSnapshot();
+    movesMade++;
+    applyScalarToSideVisually('left', currentOpMode, scalar);
+    applyScalarToSideVisually('right', currentOpMode, scalar);
+    document.getElementById('op-dialog-overlay').style.display = 'none';
 
-      const opText = divisor === -1 ? "Cambiamos signo a TODAS las fichas (÷-1)" : "Dividimos TODAS las fichas entre " + divisor;
-      const msg = "➗ " + opText + " → " + formatFrac(newU) + " = x";
-      showToast(msg, true, 4200);
-      recordStep(opText + ": " + formatFrac(newU) + " = x");
+    sfx.flip();
+    animateScalePulse(currentOpMode === 'div' ? '#34d399' : '#c084fc');
+    renderAll();
+
+    const opSym = currentOpMode === 'div' ? '÷' : '×';
+    const opWord = currentOpMode === 'div' ? 'Dividimos' : 'Multiplicamos';
+    const stepMsg = opWord + " ambos lados (" + opSym + " " + formatFrac(scalar) + ")";
+    showToast((currentOpMode === 'div' ? "➗ " : "✖️ ") + stepMsg, true, 3200);
+    recordStep(stepMsg);
+  }
+
+  function divideBothSides() { openOperationDialog('div'); }
+  function clearDenominators() { openOperationDialog('mul'); }
+
+  /* =========================================================
+     VERIFICACIÓN MANUAL DEL VALOR DE X POR PANTALLA
+     ========================================================= */
+  function syncSolvePromptBar(isIsolated = false, focusInput = false) {
+    const bar = document.getElementById('solve-prompt-bar');
+    const label = document.getElementById('solve-prompt-label');
+    const input = document.getElementById('solve-x-input');
+    bar.style.display = 'flex';
+    if (isIsolated) {
+      bar.classList.add('isolated');
+      label.style.color = '#a7f3d0';
+      label.textContent = "🎯 ¡X aislada! Escribe su valor:";
+    } else {
+      bar.classList.remove('isolated');
+      label.style.color = '#bae6fd';
+      label.textContent = "🎯 ¿Sabes cuánto vale x?";
+    }
+    if (focusInput && document.activeElement !== input) {
+      setTimeout(() => input.focus(), 50);
     }
   }
 
-  /* Multiplicar toda la ecuación por el MCM de los denominadores: TODAS las fichas se multiplican ×MCM */
-  function clearDenominators() {
-    const allItems = [...state.left, ...state.right];
-    let commonDen = 1;
-    allItems.forEach(it => { commonDen = lcm(commonDen, it.den); });
-    if (commonDen <= 1) return;
+  function triggerVictoryCelebration(solFrac) {
+    if (alreadyScored) return;
+    alreadyScored = true;
+    document.getElementById('solve-prompt-bar').style.display = 'none';
+    profile.solved++; profile.streak++;
+    unlockAchievement('first_win');
+    if (profile.streak >= 5) unlockAchievement('streak_5');
+    if (solFrac.num < 0) unlockAchievement('neg_genius');
+    if (solFrac.den > 1) unlockAchievement('frac_wizard');
 
-    saveUndoSnapshot(); movesMade++;
-    multiplySideItemsVisually('left', commonDen);
-    multiplySideItemsVisually('right', commonDen);
+    const stars = movesMade <= 3 ? '⭐⭐⭐' : (movesMade <= 6 ? '⭐⭐' : '⭐');
+    const xpGain = (movesMade === 0 ? 60 : (movesMade <= 3 ? 50 : (movesMade <= 6 ? 35 : 20))) + (solFrac.den > 1 ? 15 : 0);
+    document.getElementById('victory-stars').textContent = stars;
+    document.getElementById('victory-sol').textContent = "x = " + formatFrac(solFrac);
 
-    sfx.flip();
-    animateScalePulse('#c084fc');
-    renderAll();
-    showToast("✖️ Multiplicamos TODAS las fichas de ambos platillos ×" + commonDen, true, 3800);
-    recordStep("Multiplicamos TODAS las fichas ×" + commonDen);
+    const decEl = document.getElementById('victory-dec');
+    if (solFrac.den > 1) {
+      decEl.style.display = 'block';
+      decEl.textContent = "Decimal equivalente: " + fracToFloat(solFrac).toFixed(3).replace(/\.?0+$/, '');
+    } else {
+      decEl.style.display = 'none';
+    }
+
+    document.getElementById('vic-moves').textContent = movesMade;
+    document.getElementById('vic-xp').textContent = "+" + xpGain + " XP";
+    addXP(xpGain); sfx.win();
+    const w = fxCanvas.width, h = fxCanvas.height, pal = ['#fbbf24', '#34d399', '#38bdf8', '#f472b6', '#a78bfa'];
+    spawnParticles(w * 0.3, h * 0.35, pal, 45, 9); spawnParticles(w * 0.7, h * 0.35, pal, 45, 9);
+    setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 350);
+  }
+
+  function formatSubstitutedSide(xCoef, uTerm, solFrac) {
+    const xf = makeFrac(xCoef.num, xCoef.den);
+    const uf = makeFrac(uTerm.num, uTerm.den);
+    const solStr = solFrac.num < 0 ? "(" + formatFrac(solFrac) + ")" : formatFrac(solFrac);
+    const parts = [];
+
+    if (xf.num !== 0) {
+      if (xf.num === 1 && xf.den === 1) {
+        parts.push(solStr);
+      } else if (xf.num === -1 && xf.den === 1) {
+        parts.push("-" + solStr);
+      } else {
+        const coefStr = xf.den === 1 ? String(xf.num) : "(" + formatFrac(xf) + ")";
+        parts.push(coefStr + "·" + solStr);
+      }
+    }
+    if (uf.num !== 0) {
+      if (parts.length === 0) {
+        parts.push(formatFrac(uf, false));
+      } else {
+        parts.push(uf.num > 0 ? "+ " + formatFrac(uf, false) : "- " + formatFrac(negFrac(uf), false));
+      }
+    }
+    return parts.length === 0 ? "0" : parts.join(" ");
+  }
+
+  function recordVerificationSteps(solFrac) {
+    const eq = currentEquation;
+    const solText = formatFrac(solFrac);
+    const origEq = formatExpression(eq.lx, eq.lu) + " = " + formatExpression(eq.rx, eq.ru);
+    const subEq = formatSubstitutedSide(eq.lx, eq.lu, solFrac) + " = " + formatSubstitutedSide(eq.rx, eq.ru, solFrac);
+
+    const leftProd = mulFrac(eq.lx, solFrac);
+    const rightProd = mulFrac(eq.rx, solFrac);
+    const leftVal = addFrac(leftProd, eq.lu);
+    const rightVal = addFrac(rightProd, eq.ru);
+
+    const lines = [
+      "Ecuación inicial: " + origEq,
+      "Sustituimos x = " + solText + ": " + subEq
+    ];
+
+    // Línea intermedia con el producto ya operado si alguno de los lados tenía tanto término en x como unidades
+    const hasInterLeft = eq.lx.num !== 0 && eq.lu.num !== 0;
+    const hasInterRight = eq.rx.num !== 0 && eq.ru.num !== 0;
+    if (hasInterLeft || hasInterRight) {
+      const midL = hasInterLeft
+        ? formatFrac(leftProd, false) + (eq.lu.num > 0 ? " + " + formatFrac(eq.lu, false) : " - " + formatFrac(negFrac(eq.lu), false))
+        : formatFrac(leftVal, false);
+      const midR = hasInterRight
+        ? formatFrac(rightProd, false) + (eq.ru.num > 0 ? " + " + formatFrac(eq.ru, false) : " - " + formatFrac(negFrac(eq.ru), false))
+        : formatFrac(rightVal, false);
+      lines.push("Operamos: " + midL + " = " + midR);
+    }
+
+    const finalEq = formatFrac(leftVal, false) + " = " + formatFrac(rightVal, false) + " ✔";
+    recordStep("Comprobación (x = " + solText + ")", finalEq, lines, true);
+  }
+
+  function checkUserSubmittedX() {
+    const raw = (document.getElementById('solve-x-input').value || '').trim().replace(',', '.');
+    if (!raw) {
+      showToast("⚠️ Escribe un número o fracción (ej: 4, -2 o 3/2)");
+      return;
+    }
+    let userFrac = null;
+    if (raw === '0' || raw === '-0' || raw === '+0') {
+      userFrac = makeFrac(0, 1);
+    } else {
+      userFrac = parseUserScalar(raw);
+    }
+    if (!userFrac) {
+      showToast("⚠️ Formato no válido. Usa un entero (3), negativo (-2) o fracción (3/2)");
+      return;
+    }
+
+    const expected = state.xValue;
+    if (eqFrac(userFrac, expected)) {
+      recordVerificationSteps(expected);
+      triggerVictoryCelebration(expected);
+    } else {
+      sfx.boom();
+      profile.streak = 0;
+      updateProfileHUD();
+      showToast("❌ x = " + formatFrac(userFrac) + " no equilibra la ecuación. ¡Revisa los platillos!", false, 3000);
+      const inp = document.getElementById('solve-x-input');
+      inp.style.borderColor = '#fb7185';
+      setTimeout(() => { inp.style.borderColor = '#34d399'; }, 900);
+    }
   }
 
   function showSmartHint() {
@@ -2520,17 +2782,23 @@ html_code = """<!DOCTYPE html>
       }
     }
     const L = getSideStats('left'), R = getSideStats('right');
+    if ((eqFrac(L.xTotal, makeFrac(1, 1)) && L.uTotal.num === 0 && R.xTotal.num === 0) ||
+        (eqFrac(R.xTotal, makeFrac(1, 1)) && R.uTotal.num === 0 && L.xTotal.num === 0)) {
+      syncSolvePromptBar(true, true);
+      showToast("💡 ¡Ya has aislado la X! Escribe su valor abajo y pulsa Comprobar ✓");
+      return;
+    }
     if (L.xTotal.num !== 0 && L.uTotal.num === 0 && R.xTotal.num === 0 && !eqFrac(L.xTotal, makeFrac(1, 1))) {
-      const hintMsg = eqFrac(L.xTotal, makeFrac(-1, 1))
-        ? "💡 Tienes -x = " + formatFrac(R.uTotal) + ". Pulsa ➗ Cambiar signo (÷-1) o cruza el globo -x al otro lado!"
-        : "💡 Tienes " + formatExpression(L.xTotal, makeFrac(0)) + " = " + formatFrac(R.uTotal) + ". Pulsa ➗ Despejar X!";
+      const hintMsg = L.xTotal.den > 1
+        ? "💡 Tienes " + formatExpression(L.xTotal, makeFrac(0)) + " = " + formatFrac(R.uTotal) + ". Pulsa ✖️ Multiplicar y elige por qué número multiplicar!"
+        : "💡 Tienes " + formatExpression(L.xTotal, makeFrac(0)) + " = " + formatFrac(R.uTotal) + ". Pulsa ➗ Dividir y elige el divisor!";
       showToast(hintMsg);
       return;
     }
     if (R.xTotal.num !== 0 && R.uTotal.num === 0 && L.xTotal.num === 0 && !eqFrac(R.xTotal, makeFrac(1, 1))) {
-      const hintMsg = eqFrac(R.xTotal, makeFrac(-1, 1))
-        ? "💡 Tienes " + formatFrac(L.uTotal) + " = -x. Pulsa ➗ Cambiar signo (÷-1) o cruza el globo -x al otro lado!"
-        : "💡 Tienes " + formatFrac(L.uTotal) + " = " + formatExpression(R.xTotal, makeFrac(0)) + ". Pulsa ➗ Despejar X!";
+      const hintMsg = R.xTotal.den > 1
+        ? "💡 Tienes " + formatFrac(L.uTotal) + " = " + formatExpression(R.xTotal, makeFrac(0)) + ". Pulsa ✖️ Multiplicar y elige por qué número multiplicar!"
+        : "💡 Tienes " + formatFrac(L.uTotal) + " = " + formatExpression(R.xTotal, makeFrac(0)) + ". Pulsa ➗ Dividir y elige el divisor!";
       showToast(hintMsg);
       return;
     }
@@ -2724,72 +2992,52 @@ html_code = """<!DOCTYPE html>
       eqSign.textContent = '='; eqSign.className = 'eq-operator op-eq';
       pivotCore.setAttribute('fill', '#34d399'); beamNeedle.setAttribute('fill', '#34d399');
       if (!alreadyScored) {
-        alreadyScored = true;
-        const solFrac = eqFrac(L.xTotal, oneX) ? R.uTotal : L.uTotal;
-        profile.solved++; profile.streak++;
-        unlockAchievement('first_win');
-        if (profile.streak >= 5) unlockAchievement('streak_5');
-        if (solFrac.num < 0) unlockAchievement('neg_genius');
-        if (solFrac.den > 1) unlockAchievement('frac_wizard');
-
-        const stars = movesMade <= 3 ? '⭐⭐⭐' : (movesMade <= 6 ? '⭐⭐' : '⭐');
-        const xpGain = (movesMade <= 3 ? 50 : (movesMade <= 6 ? 35 : 20)) + (solFrac.den > 1 ? 15 : 0);
-        document.getElementById('victory-stars').textContent = stars;
-        document.getElementById('victory-sol').textContent = "x = " + formatFrac(solFrac);
-
-        const decEl = document.getElementById('victory-dec');
-        if (solFrac.den > 1) {
-          decEl.style.display = 'block';
-          decEl.textContent = "Decimal equivalente: " + fracToFloat(solFrac).toFixed(3).replace(/\.?0+$/, '');
-        } else {
-          decEl.style.display = 'none';
-        }
-
-        document.getElementById('vic-moves').textContent = movesMade;
-        document.getElementById('vic-xp').textContent = "+" + xpGain + " XP";
-        addXP(xpGain); sfx.win();
-        const w = fxCanvas.width, h = fxCanvas.height, pal = ['#fbbf24', '#34d399', '#38bdf8', '#f472b6', '#a78bfa'];
-        spawnParticles(w * 0.3, h * 0.35, pal, 45, 9); spawnParticles(w * 0.7, h * 0.35, pal, 45, 9);
-        setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 550);
+        syncSolvePromptBar(true, true);
       }
     } else if (isBalanced) {
       eqSign.textContent = '='; eqSign.className = 'eq-operator op-eq';
       pivotCore.setAttribute('fill', '#38bdf8'); beamNeedle.setAttribute('fill', '#38bdf8');
+      if (!alreadyScored) syncSolvePromptBar(false, false);
     } else {
       eqSign.textContent = diff > 0 ? '<' : '>'; eqSign.className = 'eq-operator op-neq';
       pivotCore.setAttribute('fill', '#fb7185'); beamNeedle.setAttribute('fill', '#fb7185');
+      if (!alreadyScored) syncSolvePromptBar(false, false);
     }
 
     document.getElementById('btn-mirror').disabled = !hasMirrorPairs();
 
-    // Botón Dividir / Despejar X: habilitado siempre que kx = u (k != 0 y k != 1), incluso si u/k es fracción!
-    const canDivL = isBalanced && L.uTotal.num === 0 && R.xTotal.num === 0 && L.xTotal.num !== 0 && !eqFrac(L.xTotal, oneX);
-    const canDivR = isBalanced && R.uTotal.num === 0 && L.xTotal.num === 0 && R.xTotal.num !== 0 && !eqFrac(R.xTotal, oneX);
+    // Dividir y Multiplicar siempre disponibles cuando la balanza está equilibrada para que el usuario decida la operación
     const btnDiv = document.getElementById('btn-divide');
-    btnDiv.disabled = !(canDivL || canDivR);
-
-    const divLabelSpan = btnDiv.querySelector('.btn-text-hide');
-    if (canDivL) {
-      if (eqFrac(L.xTotal, makeFrac(-1, 1))) divLabelSpan.textContent = "Cambiar signo (÷-1)";
-      else divLabelSpan.textContent = L.xTotal.den > 1 ? "Multiplicar ×" + L.xTotal.den : "Dividir todo ÷" + formatFrac(L.xTotal);
-    } else if (canDivR) {
-      if (eqFrac(R.xTotal, makeFrac(-1, 1))) divLabelSpan.textContent = "Cambiar signo (÷-1)";
-      else divLabelSpan.textContent = R.xTotal.den > 1 ? "Multiplicar ×" + R.xTotal.den : "Dividir todo ÷" + formatFrac(R.xTotal);
-    } else {
-      divLabelSpan.textContent = "Dividir (÷)";
-    }
-
-    // Botón Quitar Denominadores (MCM): aparece cuando hay fichas con den > 1 en el tablero
-    let commonDen = 1;
-    [...state.left, ...state.right].forEach(it => { commonDen = lcm(commonDen, it.den); });
     const btnMult = document.getElementById('btn-mult');
-    if (commonDen > 1 && isBalanced) {
-      btnMult.style.display = 'inline-flex';
-      btnMult.querySelector('.btn-text-hide').textContent = "Quitar /" + commonDen + " (×" + commonDen + ")";
-    } else {
-      btnMult.style.display = 'none';
-    }
+    btnDiv.disabled = !isBalanced;
+    btnMult.disabled = !isBalanced;
+    btnDiv.querySelector('.btn-text-hide').textContent = "Dividir";
+    btnMult.querySelector('.btn-text-hide').textContent = "Multiplicar";
   }
+
+  document.getElementById('btn-solve-x').addEventListener('click', () => {
+    const L = getSideStats('left'), R = getSideStats('right');
+    const oneX = makeFrac(1, 1), zero = makeFrac(0, 1);
+    const isolated = (eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero)) ||
+                     (eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero));
+    syncSolvePromptBar(isolated, true);
+  });
+  document.getElementById('btn-submit-x').addEventListener('click', checkUserSubmittedX);
+  document.getElementById('solve-x-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); checkUserSubmittedX(); }
+    else if (e.key === 'Escape') {
+      e.target.blur();
+    }
+  });
+
+  document.getElementById('btn-confirm-op').addEventListener('click', confirmOperationDialog);
+  document.getElementById('btn-close-op-dialog').addEventListener('click', () => {
+    document.getElementById('op-dialog-overlay').style.display = 'none';
+  });
+  document.getElementById('op-dialog-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); confirmOperationDialog(); }
+    else if (e.key === 'Escape') { document.getElementById('op-dialog-overlay').style.display = 'none'; }
+  });
 
   window.addEventListener('keydown', e => {
     if (document.getElementById('custom-modal').style.display === 'flex') {
@@ -2800,11 +3048,14 @@ html_code = """<!DOCTYPE html>
       }
       return;
     }
+    if (document.getElementById('op-dialog-overlay').style.display === 'flex') return;
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLastAction(); }
     else if (e.key.toLowerCase() === 'h') showSmartHint();
     else if (e.key.toLowerCase() === 's' && !document.getElementById('btn-mirror').disabled) cancelMirrorPairs();
     else if (e.key.toLowerCase() === 'd' && !document.getElementById('btn-divide').disabled) divideBothSides();
-    else if (e.key.toLowerCase() === 'm' && document.getElementById('btn-mult').style.display !== 'none') clearDenominators();
+    else if (e.key.toLowerCase() === 'm' && !document.getElementById('btn-mult').disabled) clearDenominators();
     else if (e.key.toLowerCase() === 'r') resetCurrentEquation();
   });
 
