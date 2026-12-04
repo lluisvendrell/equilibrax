@@ -430,6 +430,20 @@ html_code = """<!DOCTYPE html>
     border-color: #fb7185;
     color: #fda4af;
   }
+
+  .learn-pill {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+    color: #6ee7b7;
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
   .btn-flip-all {
     background: linear-gradient(135deg, #be185d 0%, #e11d48 100%);
     border-color: #fda4af;
@@ -445,6 +459,57 @@ html_code = """<!DOCTYPE html>
     animation: scaleFlip3D 0.62s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  /* Vibración suave al tocar el límite exacto (=) en inecuaciones con <= o >= */
+  @keyframes boundaryVibrate {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-2.5px, -1px); }
+    30% { transform: translate(2.5px, 1px); }
+    45% { transform: translate(-2px, 1px); }
+    60% { transform: translate(2px, -1px); }
+    75% { transform: translate(-1.5px, 0); }
+    90% { transform: translate(1.5px, 0); }
+  }
+  .stage.boundary-vibrate {
+    animation: boundaryVibrate 0.42s ease-in-out;
+  }
+
+  .btn-reset-profile {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #94a3b8;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+  .btn-reset-profile:hover {
+    border-color: #fb7185;
+    color: #fecdd3;
+  }
+  .structure-chip-hud {
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    color: #bae6fd;
+    padding: 4px 10px;
+    border-radius: 9px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    max-width: 310px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .structure-chip-hud.frac-tone {
+    background: rgba(168, 85, 247, 0.16);
+    border-color: rgba(192, 132, 252, 0.45);
+    color: #e9d5ff;
+  }
+  .structure-chip-hud.custom-tone {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #a7f3d0;
+  }
   .mode-badge-hud {
     background: rgba(168, 85, 247, 0.16);
     border: 1px solid rgba(192, 132, 252, 0.45);
@@ -550,6 +615,7 @@ html_code = """<!DOCTYPE html>
   }
   .op-eq { color: #34d399; }
   .op-neq { color: #fb7185; }
+  .op-ineq { color: #fbbf24; }
 
   .portal-pill {
     position: absolute;
@@ -572,6 +638,11 @@ html_code = """<!DOCTYPE html>
     border-color: #fef08a;
     color: #ffffff;
     transform: translateX(-50%) scale(1.08);
+  }
+  .portal-pill.threshold-hit {
+    background: rgba(245, 158, 11, 0.25);
+    border-color: #fbbf24;
+    color: #fde047;
   }
 
   .floating-toast {
@@ -685,7 +756,6 @@ html_code = """<!DOCTYPE html>
     to { box-shadow: 0 0 24px #fbbf24, 0 0 0 3px #fef08a; transform: scale(1.1); }
   }
 
-  /* Pesa +x entera: el doble de ancha (76px) que x/2 (38px) */
   .box-x {
     width: 76px;
     height: 48px;
@@ -697,7 +767,6 @@ html_code = """<!DOCTYPE html>
     font-size: 1.48rem;
     box-shadow: 0 4px 12px rgba(0,0,0,0.45);
   }
-  /* Pesa +1 entera: 44x44px (el doble de alta que +1/2 de 44x22px) */
   .box-pos {
     width: 44px;
     height: 44px;
@@ -707,7 +776,6 @@ html_code = """<!DOCTYPE html>
     box-shadow: 0 4px 10px rgba(0,0,0,0.4);
   }
 
-  /* Ficha Fraccionaria de X (x/2 = 38px de ancho, exactamente la mitad de x=76px) */
   .box-frac-x {
     width: 38px;
     height: 48px;
@@ -720,7 +788,6 @@ html_code = """<!DOCTYPE html>
     font-weight: 900;
     box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35);
   }
-  /* Media Pesa +1/2: 44px ancho x 22px alto (exactamente la mitad de +1 = 44x44px) */
   .box-frac-pos {
     width: 44px;
     height: 22px;
@@ -739,7 +806,6 @@ html_code = """<!DOCTYPE html>
     50% { transform: translateY(-5px) rotate(2deg); }
   }
 
-  /* Globo -1 entero: 44x48px */
   .box-neg {
     width: 44px;
     height: 48px;
@@ -772,7 +838,6 @@ html_code = """<!DOCTYPE html>
     transform: translateX(-50%);
   }
 
-  /* Globo -1/2: 31x34px (mitad de superficie visual del globo -1) */
   .box-frac-neg {
     width: 31px;
     height: 34px;
@@ -798,7 +863,6 @@ html_code = """<!DOCTYPE html>
     transform: translateX(-50%);
   }
 
-  /* Globo -x entero: 66x68px (grande, el doble de área visual que -x/2) */
   .box-nx {
     width: 66px;
     height: 68px;
@@ -834,7 +898,6 @@ html_code = """<!DOCTYPE html>
     transform: translateX(-50%);
   }
 
-  /* Globo -x/2: 46x48px (mitad de área visual del globo -x) */
   .box-frac-nx {
     width: 46px;
     height: 48px;
@@ -989,7 +1052,7 @@ html_code = """<!DOCTYPE html>
     box-shadow: 0 12px 32px rgba(16, 185, 129, 0.38);
   }
   .solve-prompt-input {
-    width: 105px; background: #060913; border: 1.5px solid #34d399; border-radius: 10px;
+    width: 118px; background: #060913; border: 1.5px solid #34d399; border-radius: 10px;
     padding: 6px 10px; color: #fff; font-family: 'JetBrains Mono', monospace;
     font-size: 1.05rem; font-weight: 800; text-align: center; outline: none;
   }
@@ -1007,6 +1070,333 @@ html_code = """<!DOCTYPE html>
 
   #fx-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
 
+  /* =========================================================
+     NUEVA SECCIÓN: TALLER SIMBÓLICO (SIN BALANZA)
+     ========================================================= */
+  .mode-cards {
+    grid-template-columns: repeat(5, minmax(150px, 195px));
+    max-width: 1030px;
+  }
+  .mode-card.mode-symbolic {
+    border-color: rgba(16, 185, 129, 0.5);
+    background: linear-gradient(160deg, rgba(6, 78, 59, 0.55) 0%, rgba(23, 33, 56, 0.88) 100%);
+  }
+  .mode-card.mode-symbolic:hover {
+    border-color: #34d399;
+    box-shadow: 0 14px 30px rgba(16, 185, 129, 0.3);
+  }
+
+  .symbolic-arena {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 16px 18px 86px 18px;
+    overflow-y: auto;
+    z-index: 28;
+    background: radial-gradient(circle at 50% 25%, rgba(16, 185, 129, 0.08) 0%, rgba(6, 9, 19, 0.96) 78%);
+  }
+  .symbolic-arena.active {
+    display: flex;
+  }
+
+  .sym-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 780px;
+    margin-bottom: 10px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .sym-badge {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+  .sym-level-pills {
+    display: flex;
+    gap: 6px;
+  }
+  .sym-lvl-btn {
+    padding: 5px 10px;
+    font-size: 0.74rem;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid #334155;
+    color: #94a3b8;
+  }
+  .sym-lvl-btn.active {
+    background: linear-gradient(135deg, #059669, #10b981);
+    border-color: #6ee7b7;
+    color: #fff;
+  }
+
+  .sym-workspace-card {
+    width: 100%;
+    max-width: 780px;
+    background: rgba(13, 19, 34, 0.92);
+    border: 1.5px solid rgba(56, 189, 248, 0.35);
+    border-radius: 22px;
+    padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .sym-instruction {
+    font-size: 0.84rem;
+    color: #cbd5e1;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .sym-instruction strong {
+    color: #38bdf8;
+  }
+
+  .sym-equation-stage {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    background: rgba(6, 9, 19, 0.92);
+    border: 1.5px solid rgba(148, 163, 184, 0.25);
+    border-radius: 18px;
+    padding: 18px 14px;
+    min-height: 108px;
+    position: relative;
+  }
+
+  .sym-side-zone {
+    min-height: 68px;
+    border-radius: 14px;
+    border: 2px dashed rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 12px;
+    transition: all 0.16s ease;
+  }
+  .sym-side-zone.drop-target {
+    border-color: #fbbf24;
+    background: rgba(251, 191, 36, 0.12);
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.25);
+  }
+
+  .sym-equals-pillar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+  }
+  .sym-equals-sign {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.3rem;
+    font-weight: 900;
+    color: #34d399;
+    line-height: 1;
+  }
+  .sym-equals-hint {
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #64748b;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .sym-term-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.38rem;
+    font-weight: 800;
+    padding: 9px 15px;
+    border-radius: 12px;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    position: relative;
+  }
+  .sym-term-chip:hover {
+    transform: translateY(-2px) scale(1.04);
+  }
+  .sym-term-chip.term-x {
+    background: linear-gradient(135deg, rgba(234, 179, 8, 0.22), rgba(202, 138, 4, 0.35));
+    border: 1.5px solid #facc15;
+    color: #fef08a;
+    box-shadow: 0 6px 16px rgba(234, 179, 8, 0.2);
+  }
+  .sym-term-chip.term-u {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(37, 99, 235, 0.35));
+    border: 1.5px solid #60a5fa;
+    color: #dbeafe;
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.2);
+  }
+  .sym-term-chip.term-zero {
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px dashed #475569;
+    color: #64748b;
+    cursor: default;
+  }
+  .sym-term-chip.term-zero:hover {
+    transform: none;
+  }
+  .sym-move-arrow {
+    font-size: 0.72rem;
+    opacity: 0.75;
+    background: rgba(255,255,255,0.1);
+    padding: 2px 5px;
+    border-radius: 6px;
+  }
+
+  .sym-ops-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding-top: 4px;
+  }
+  .sym-op-btn {
+    padding: 9px 14px;
+    font-size: 0.84rem;
+    border-radius: 12px;
+    font-weight: 800;
+  }
+
+  .sym-inline-op-box {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .sym-inline-op-box.open {
+    display: flex;
+  }
+
+  .sym-ghost-pill {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    display: none;
+    transform: translate(-50%, -50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.25rem;
+    font-weight: 900;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: #1e293b;
+    border: 2px solid #38bdf8;
+    color: #fff;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+  }
+  .sym-ghost-pill.flipped {
+    background: #78350f;
+    border-color: #fbbf24;
+    color: #fef08a;
+  }
+
+  .mode-card.mode-ineq {
+    border-color: rgba(251, 191, 36, 0.52);
+    background: linear-gradient(160deg, rgba(120, 53, 15, 0.45) 0%, rgba(23, 33, 56, 0.88) 100%);
+  }
+  .mode-card.mode-ineq:hover {
+    border-color: #fbbf24;
+    box-shadow: 0 14px 30px rgba(251, 191, 36, 0.28);
+  }
+  .ineq-number-line {
+    margin: 10px 0 6px 0;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(6, 9, 19, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+  .ineq-number-line svg {
+    width: 100%;
+    height: 46px;
+    display: block;
+  }
+
+  .mode-card.mode-traps {
+    border-color: rgba(244, 63, 94, 0.5);
+    background: linear-gradient(160deg, rgba(136, 19, 55, 0.45) 0%, rgba(23, 33, 56, 0.88) 100%);
+  }
+  .mode-card.mode-traps:hover {
+    border-color: #fb7185;
+    box-shadow: 0 14px 30px rgba(244, 63, 94, 0.28);
+  }
+  .sym-frac-breakdown {
+    width: 100%;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: rgba(88, 28, 135, 0.24);
+    border: 1px solid rgba(192, 132, 252, 0.4);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 0.78rem;
+    color: #f3e8ff;
+  }
+  .sym-frac-breakdown.visible {
+    display: flex;
+  }
+  .sym-mcm-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    background: rgba(168, 85, 247, 0.28);
+    border: 1px solid rgba(216, 180, 254, 0.5);
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .sym-mcm-tag:hover {
+    background: rgba(168, 85, 247, 0.45);
+  }
+
+  .sym-term-chip.merging-glow {
+    outline: 3px solid #34d399 !important;
+    box-shadow: 0 0 24px rgba(52, 211, 153, 0.95) !important;
+    transform: scale(1.09) !important;
+    z-index: 20;
+  }
+  .op-live-preview {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #34d399;
+    background: rgba(6, 78, 59, 0.35);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    padding: 6px 12px;
+    border-radius: 10px;
+    margin-top: 8px;
+    display: none;
+  }
+
   @media (max-width: 900px) {
     .mode-cards { grid-template-columns: 1fr; max-width: 370px; gap: 10px; }
     .mode-card { display: flex; align-items: center; text-align: left; gap: 14px; padding: 13px 16px; }
@@ -1018,6 +1408,8 @@ html_code = """<!DOCTYPE html>
     .hud-top { flex-wrap: wrap; padding: 6px 10px; gap: 6px; }
     .player-profile { order: 1; width: 100%; justify-content: space-between; gap: 6px; }
     .xp-box { flex: 1; min-width: 66px; }
+    .structure-chip-hud { max-width: 175px; font-size: 0.66rem; padding: 3px 8px; }
+
     .toolbar { order: 2; width: 100%; justify-content: space-between; overflow-x: auto; padding-top: 2px; }
     .toolbar button { padding: 6px 8px; font-size: 0.74rem; flex: 1; }
     .btn-text-hide { display: none; }
@@ -1090,11 +1482,35 @@ html_code = """<!DOCTYPE html>
           <p>Medias pesas (1/2), tercios (1/3), globos fraccionarios y soluciones exactas a/b.</p>
         </div>
       </div>
+      <div class="mode-card mode-symbolic" id="mode-symbolic" role="button" tabindex="0">
+        <span class="new-pill" style="background:linear-gradient(135deg,#059669,#10b981);">SIN BALANZA</span>
+        <div class="icon">✍️</div>
+        <div>
+          <h3>Taller Simbólico</h3>
+          <p>Sin balanza: mueve términos de lado cambiando signo, multiplica y divide paso a paso.</p>
+        </div>
+      </div>
       <div class="mode-card" id="mode-custom" role="button" tabindex="0">
         <div class="icon">🛠️</div>
         <div>
           <h3>Crear Ecuación</h3>
           <p>Escribe tu ecuación (con enteros o fracciones como 1/2x + 1 = 5/2).</p>
+        </div>
+      </div>
+      <div class="mode-card mode-traps" id="mode-traps" role="button" tabindex="0">
+        <span class="new-pill" style="background:linear-gradient(135deg,#e11d48,#f43f5e);">TRAMPAS</span>
+        <div class="icon">🪤</div>
+        <div>
+          <h3>Errores Frecuentes</h3>
+          <p>Retos trampa: -2x = 8, x a la derecha, restas negativas y fracciones.</p>
+        </div>
+      </div>
+      <div class="mode-card mode-ineq" id="mode-ineq" role="button" tabindex="0">
+        <span class="new-pill" style="background:linear-gradient(135deg,#d97706,#fbbf24);color:#1e1b04;">NUEVO</span>
+        <div class="icon">📐</div>
+        <div>
+          <h3>Inecuaciones</h3>
+          <p>Desigualdades (&lt;, &gt;, ≤, ≥), giro por signo negativo y recta real.</p>
         </div>
       </div>
     </div>
@@ -1182,7 +1598,11 @@ html_code = """<!DOCTYPE html>
         </div>
       </div>
       <div class="timer-pill" id="timer-pill" title="Tiempo restante (60 pts máx., -1 pt/s, mínimo 10 pts al resolver)">⏱️ <span id="timer-val">60s</span></div>
+      <div class="learn-pill" id="learn-pill" title="Modo de aprendizaje guiado sin presión de reloj">🎓 Sin reloj</div>
       <div class="streak-pill" title="Racha">🔥<span id="streak-val">0</span></div>
+      <span id="structure-chip-hud" class="structure-chip-hud">Nivel 1 · Primer equilibrio</span>
+      <button id="btn-reset-profile" class="btn-reset-profile" title="Reiniciar perfil y empezar desde nivel 1 (0 XP)">↺ 0</button>
+
       <span id="mode-badge-hud" class="mode-badge-hud">🧩 FRACCIONES</span>
     </div>
 
@@ -1192,7 +1612,7 @@ html_code = """<!DOCTYPE html>
       <button id="btn-flip-all" class="btn-flip-all" title="Cambiar el signo de toda la ecuación (I)">🔄 <span class="btn-text-hide">± Signos</span></button>
       <button id="btn-divide" class="btn-divide" title="Dividir ambos lados entre un número (D)">➗ <span class="btn-text-hide">Dividir</span></button>
       <button id="btn-mult" class="btn-mult" title="Multiplicar ambos lados por un número (M)">✖️ <span class="btn-text-hide">Multiplicar</span></button>
-      <button id="btn-solve-x" class="btn-continue" style="width:auto; padding:7px 11px; font-size:0.78rem; border-radius:10px;" title="Introducir solución x en cualquier momento">🎯 <span>x = ?</span></button>
+      <button id="btn-solve-x" class="btn-continue" style="width:auto; padding:7px 11px; font-size:0.78rem; border-radius:10px;" title="Introducir solución en cualquier momento">🎯 <span id="btn-solve-x-label">x = ?</span></button>
       <button id="btn-hint" class="btn-hint" title="Pista (H)">💡 <span class="btn-text-hide">Pista</span></button>
       <button id="btn-solution" class="btn-solution" title="Rendirse y ver solución paso a paso">🏳️ <span class="btn-text-hide">Solución</span></button>
       <button id="btn-edit-eq" class="btn-edit" title="Escribir ecuación propia">✏️ <span class="btn-text-hide">Crear</span></button>
@@ -1203,9 +1623,63 @@ html_code = """<!DOCTYPE html>
     </div>
   </div>
 
+  <div class="sym-ghost-pill" id="sym-ghost-pill">+3 → -3</div>
+
   <div class="main-arena">
     <div class="stage" id="stage">
       <canvas id="fx-canvas"></canvas>
+
+      <!-- SECCIÓN NUEVA: TALLER SIMBÓLICO SIN BALANZA -->
+      <div class="symbolic-arena" id="symbolic-arena">
+        <div class="sym-header-bar">
+          <div class="sym-badge" id="sym-topic-badge">✍️ Taller Simbólico · Paso a paso sin balanza</div>
+          <div class="sym-level-pills">
+            <button type="button" class="sym-lvl-btn active" data-symlvl="1">1. Básicas</button>
+            <button type="button" class="sym-lvl-btn" data-symlvl="2">2. Dos lados</button>
+            <button type="button" class="sym-lvl-btn" data-symlvl="3">3. Fracciones</button>
+            <button type="button" class="sym-lvl-btn" data-symlvl="4">4. Trampas</button>
+          </div>
+        </div>
+
+        <div class="sym-workspace-card">
+          <div class="sym-instruction" id="sym-instruction">
+            Arrastra o toca un término para cruzar <strong>=</strong> (atajos: <strong>X</strong> mueve x, <strong>U</strong> mueve número, <strong>S</strong> agrupa, <strong>D</strong> divide, <strong>M</strong> multiplica).
+          </div>
+          <div class="sym-frac-breakdown" id="sym-frac-breakdown">
+            <span id="sym-frac-detail">🧩 Denominadores detectados</span>
+            <button type="button" class="sym-mcm-tag" id="sym-btn-apply-mcm" title="Multiplicar ambos lados por el MCM">✖️ Aplicar MCM</button>
+          </div>
+
+          <div class="sym-equation-stage" id="sym-equation-stage">
+            <div class="sym-side-zone" id="sym-left-zone" data-side="left"></div>
+            <div class="sym-equals-pillar">
+              <div class="sym-equals-sign">=</div>
+              <div class="sym-equals-hint">cambia signo</div>
+            </div>
+            <div class="sym-side-zone" id="sym-right-zone" data-side="right"></div>
+          </div>
+
+          <div class="sym-ops-toolbar">
+            <button type="button" class="sym-op-btn btn-mirror" id="sym-btn-simplify">➕ Agrupar términos semejantes</button>
+            <button type="button" class="sym-op-btn btn-flip-all" id="sym-btn-sign">🔄 Cambiar signo (× -1)</button>
+            <button type="button" class="sym-op-btn btn-divide" id="sym-btn-div">➗ Dividir ambos lados</button>
+            <button type="button" class="sym-op-btn btn-mult" id="sym-btn-mul">✖️ Multiplicar ambos lados</button>
+          </div>
+
+          <div class="sym-inline-op-box" id="sym-inline-op-box">
+            <div style="font-size:0.82rem; font-weight:800; color:#bae6fd;" id="sym-inline-op-title">➗ Dividir ambos lados entre:</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <span id="sym-inline-op-sym" style="font-family:'JetBrains Mono',monospace; font-size:1.25rem; font-weight:900; color:#38bdf8;">÷</span>
+              <input type="text" id="sym-inline-op-input" class="custom-input-text" style="width:120px; font-size:1.1rem; padding:6px 10px;" placeholder="ej: 2" autocomplete="off" spellcheck="false" />
+              <button type="button" class="btn-continue" id="sym-inline-op-apply" style="width:auto; padding:7px 14px; font-size:0.82rem; border-radius:10px;">Aplicar ✓</button>
+              <button type="button" id="sym-inline-op-cancel" style="padding:7px 10px;">✕</button>
+            </div>
+            <div class="op-presets" id="sym-inline-presets"></div>
+            <div class="op-live-preview" id="sym-inline-preview"></div>
+            <div id="sym-inline-feedback" style="font-size:0.76rem; font-weight:700; color:#fb7185;"></div>
+          </div>
+        </div>
+      </div>
 
       <!-- Ecuación centrada en la pantalla con el '=' sobre la línea divisoria -->
       <div class="eq-board-center">
@@ -1218,11 +1692,11 @@ html_code = """<!DOCTYPE html>
       <div class="portal-pill" id="portal-pill">⚡ Cruzar '=' cambia pesa ↔ globo</div>
       <div class="floating-toast" id="floating-toast">Mensaje</div>
 
-      <!-- Barra interactiva permanente para introducir la solución x en cualquier momento -->
+      <!-- Barra interactiva permanente para introducir la solución en cualquier momento -->
       <div class="solve-prompt-bar" id="solve-prompt-bar">
         <span style="font-weight:800; font-size:0.83rem; color:#bae6fd;" id="solve-prompt-label">🎯 ¿Cuánto vale x?</span>
-        <span style="font-family:'JetBrains Mono',monospace; font-weight:900; font-size:1.08rem; color:#fff;">x =</span>
-        <input type="text" id="solve-x-input" class="solve-prompt-input" placeholder="ej: 3 o 3/2" autocomplete="off" spellcheck="false" />
+        <span id="solve-prompt-prefix" style="font-family:'JetBrains Mono',monospace; font-weight:900; font-size:1.08rem; color:#fff;">x =</span>
+        <input type="text" id="solve-x-input" class="solve-prompt-input" placeholder="ej: 4 o 3/2" autocomplete="off" spellcheck="false" />
         <button class="btn-continue" id="btn-submit-x" style="width:auto; padding:7px 13px; font-size:0.83rem; border-radius:10px;">Comprobar ✓</button>
       </div>
 
@@ -1242,6 +1716,7 @@ html_code = """<!DOCTYPE html>
             <input type="text" id="op-dialog-input" class="custom-input-text" style="width:150px; font-size:1.2rem; padding:8px 12px;" placeholder="ej: 2" autocomplete="off" spellcheck="false" />
           </div>
           <div class="op-presets" id="op-dialog-presets"></div>
+          <div class="op-live-preview" id="op-dialog-preview"></div>
           <div id="op-dialog-feedback" style="font-size:0.78rem; font-weight:700; min-height:20px; margin-top:8px; color:#fb7185;"></div>
           <button class="btn-continue" id="btn-confirm-op" style="margin-top:8px;">Aplicar en ambos lados ⚖️</button>
         </div>
@@ -1253,10 +1728,11 @@ html_code = """<!DOCTYPE html>
           <div id="victory-kicker" style="font-size: 0.8rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">¡Ecuación Equilibrada!</div>
           <div class="victory-sol" id="victory-sol">x = 4</div>
           <div class="victory-dec" id="victory-dec" style="display:none;"></div>
+          <div class="ineq-number-line" id="ineq-number-line" style="display:none;"></div>
           <div class="victory-stats">
-            <div>Tiempo:<br><strong id="vic-time">12s</strong></div>
-            <div>Movimientos:<br><strong id="vic-moves">3</strong></div>
-            <div>Puntuación:<br><strong id="vic-xp">48 pts</strong></div>
+            <div><span id="vic-stat1-lbl">Tiempo:</span><br><strong id="vic-time">12s</strong></div>
+            <div><span id="vic-stat2-lbl">Movimientos:</span><br><strong id="vic-moves">3</strong></div>
+            <div><span id="vic-stat3-lbl">Puntuación:</span><br><strong id="vic-xp">48 pts</strong></div>
           </div>
           <button class="btn-continue" id="btn-continue">Siguiente Reto ➔</button>
         </div>
@@ -1331,7 +1807,6 @@ html_code = """<!DOCTYPE html>
       <div class="tray-slot"><div class="box box-nx" data-kind="x" data-num="-1" data-den="1" data-source="dock">-x</div><span>Globo -x</span></div>
       <div class="tray-slot"><div class="box box-pos" data-kind="u" data-num="1" data-den="1" data-source="dock">+1</div><span>Pesa +1</span></div>
       <div class="tray-slot"><div class="box box-neg" data-kind="u" data-num="-1" data-den="1" data-source="dock">-1</div><span>Globo -1</span></div>
-      <!-- Fichas fraccionarias extras que se muestran en Laboratorio Fracciones / Custom Frac -->
       <div class="tray-divider frac-dock-item" style="display:none;"></div>
       <div class="tray-slot frac-dock-item" style="display:none;"><div class="box box-frac-x" data-kind="x" data-num="1" data-den="2" data-source="dock">x/2</div><span>Media x</span></div>
       <div class="tray-slot frac-dock-item" style="display:none;"><div class="box box-frac-pos" data-kind="u" data-num="1" data-den="2" data-source="dock">+1/2</div><span>+1/2</span></div>
@@ -1434,6 +1909,7 @@ html_code = """<!DOCTYPE html>
     pop: () => playTone(430, 'sine', 0.08, 0.1, 0),
     flip: () => { playTone(520, 'triangle', 0.11, 0.11, 0); playTone(780, 'triangle', 0.15, 0.11, 0.05); },
     boom: () => { playTone(620, 'sine', 0.13, 0.13, 0); playTone(290, 'sawtooth', 0.18, 0.08, 0.04); },
+    threshold: () => { playTone(392, 'sine', 0.09, 0.11, 0); playTone(587.33, 'sine', 0.14, 0.12, 0.06); },
     win: () => [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.28, 0.14, i * 0.08))
   };
 
@@ -1449,53 +1925,217 @@ html_code = """<!DOCTYPE html>
   };
 
   const seenEquations = new Set();
+  const seenSolutions = new Set();
+
+  function fracKey(f) {
+    const nf = makeFrac(f.num, f.den);
+    return nf.num + "/" + nf.den;
+  }
+
+  function markEquationUsed(eq) {
+    const lxs = fracKey(eq.lx), lus = fracKey(eq.lu), rxs = fracKey(eq.rx), rus = fracKey(eq.ru);
+    seenEquations.add(lxs + "|" + lus + "|" + rxs + "|" + rus);
+    seenEquations.add(rxs + "|" + rus + "|" + lxs + "|" + lus);
+    if (eq.x_val) {
+      seenSolutions.add(fracKey(eq.x_val));
+    }
+  }
+
+  function isEquationOrSolutionRepeated(eq, strictSolution = true) {
+    const lxs = fracKey(eq.lx), lus = fracKey(eq.lu), rxs = fracKey(eq.rx), rus = fracKey(eq.ru);
+    const k1 = lxs + "|" + lus + "|" + rxs + "|" + rus;
+    const k2 = rxs + "|" + rus + "|" + lxs + "|" + lus;
+    if (seenEquations.has(k1) || seenEquations.has(k2)) return true;
+    if (strictSolution && eq.x_val && seenSolutions.has(fracKey(eq.x_val))) return true;
+    return false;
+  }
 
   const ACADEMY_LEVELS = [
-    { title: "Nivel 1: Primer Equilibrio", x_val: makeFrac(4), lx: makeFrac(1), lu: makeFrac(3), rx: makeFrac(0), ru: makeFrac(7) },
-    { title: "Nivel 2: Globos Negativos (-1)", x_val: makeFrac(5), lx: makeFrac(1), lu: makeFrac(-2), rx: makeFrac(0), ru: makeFrac(3) },
-    { title: "Nivel 3: Doble Incógnita (División)", x_val: makeFrac(3), lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(7) },
-    { title: "Nivel 4: Incógnitas a Ambos Lados", x_val: makeFrac(4), lx: makeFrac(2), lu: makeFrac(2), rx: makeFrac(1), ru: makeFrac(6) },
-    { title: "Nivel 5: Simplificación Espejo", x_val: makeFrac(3), lx: makeFrac(3), lu: makeFrac(2), rx: makeFrac(1), ru: makeFrac(8) },
-    { title: "Nivel 6: Globos que Tiran Hacia Arriba", x_val: makeFrac(4), lx: makeFrac(3), lu: makeFrac(-4), rx: makeFrac(1), ru: makeFrac(4) },
-    { title: "Nivel 7: Incógnita a la Derecha", x_val: makeFrac(3), lx: makeFrac(1), lu: makeFrac(7), rx: makeFrac(3), ru: makeFrac(1) },
-    { title: "Nivel 8: Solución Negativa", x_val: makeFrac(-2), lx: makeFrac(2), lu: makeFrac(5), rx: makeFrac(0), ru: makeFrac(1) },
-    { title: "Nivel 9: Desafío Completo", x_val: makeFrac(-3), lx: makeFrac(3), lu: makeFrac(4), rx: makeFrac(1), ru: makeFrac(-2) },
-    { title: "Nivel 10: Maestro del Álgebra", x_val: makeFrac(-2), lx: makeFrac(4), lu: makeFrac(-1), rx: makeFrac(1), ru: makeFrac(-7) }
+    { title: "Nivel 1/10: Primer Equilibrio", skill: "Aislar x pasando pesas +1", x_val: makeFrac(4), lx: makeFrac(1), lu: makeFrac(3), rx: makeFrac(0), ru: makeFrac(7) },
+    { title: "Nivel 2/10: Globos Negativos (-1)", skill: "Neutralizar globos negativos", x_val: makeFrac(5), lx: makeFrac(1), lu: makeFrac(-2), rx: makeFrac(0), ru: makeFrac(3) },
+    { title: "Nivel 3/10: Doble Incógnita (División)", skill: "Dividir ambos platillos entre a", x_val: makeFrac(3), lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(7) },
+    { title: "Nivel 4/10: Incógnitas a Ambos Lados", skill: "Agrupar las x en un mismo lado", x_val: makeFrac(6), lx: makeFrac(2), lu: makeFrac(2), rx: makeFrac(1), ru: makeFrac(8) },
+    { title: "Nivel 5/10: Simplificación Espejo", skill: "Cancelar términos idénticos", x_val: makeFrac(2), lx: makeFrac(3), lu: makeFrac(2), rx: makeFrac(1), ru: makeFrac(6) },
+    { title: "Nivel 6/10: Globos que Tiran Hacia Arriba", skill: "Cruzar signos negativos", x_val: makeFrac(7), lx: makeFrac(2), lu: makeFrac(-4), rx: makeFrac(1), ru: makeFrac(3) },
+    { title: "Nivel 7/10: Incógnita a la Derecha", skill: "Despejar x en el lado derecho", x_val: makeFrac(1), lx: makeFrac(1), lu: makeFrac(6), rx: makeFrac(3), ru: makeFrac(4) },
+    { title: "Nivel 8/10: Solución Negativa", skill: "Trabajar con soluciones x < 0", x_val: makeFrac(-2), lx: makeFrac(2), lu: makeFrac(5), rx: makeFrac(0), ru: makeFrac(1) },
+    { title: "Nivel 9/10: Desafío Completo", skill: "Combinar agrupación y signos", x_val: makeFrac(-3), lx: makeFrac(3), lu: makeFrac(4), rx: makeFrac(1), ru: makeFrac(-2) },
+    { title: "Nivel 10/10: Maestro del Álgebra", skill: "Síntesis integral entera", x_val: makeFrac(-3), lx: makeFrac(3), lu: makeFrac(-2), rx: makeFrac(1), ru: makeFrac(-8) }
   ];
 
-  /* Retos guiados del nuevo Laboratorio de Fracciones */
+  let currentIneqOp = null; // null (ecuación '=') o '<' | '>' | '<=' | '>='
+  let ineqIndex = 0;
+  let lastIneqThresholdState = null;
+
+  function formatIneqOp(op) {
+    if (op === '<=') return '≤';
+    if (op === '>=') return '≥';
+    return op || '=';
+  }
+
+  function flipIneqOp(op) {
+    if (!op) return null;
+    if (op === '<') return '>';
+    if (op === '>') return '<';
+    if (op === '<=') return '>=';
+    if (op === '>=') return '<=';
+    return op;
+  }
+
+  function evalIneqOp(op, lhsFrac, rhsFrac) {
+    const diff = subFrac(lhsFrac, rhsFrac);
+    if (op === '<') return diff.num < 0;
+    if (op === '>') return diff.num > 0;
+    if (op === '<=') return diff.num <= 0;
+    if (op === '>=') return diff.num >= 0;
+    return diff.num === 0;
+  }
+
+  function getInequalityVisualTilt(op, isBalanced) {
+    if (isBalanced) return 0;
+    // En la balanza: ángulo negativo = platillo izquierdo más bajo (más pesado, L > R);
+    // ángulo positivo = platillo derecho más bajo (más pesado, L < R).
+    if (op === '>' || op === '>=') return -12;
+    if (op === '<' || op === '<=') return 12;
+    return 0;
+  }
+
+  function triggerBoundaryVibration(announce = true) {
+    const stage = document.getElementById('stage');
+    if (!stage) return;
+    stage.classList.remove('boundary-vibrate');
+    void stage.offsetWidth;
+    stage.classList.add('boundary-vibrate');
+    sfx.threshold();
+    if (navigator.vibrate) {
+      try { navigator.vibrate([35, 30, 35]); } catch (_) {}
+    }
+    if (announce && currentIneqOp) {
+      showToast("📳 Equilibrio exacto (=): en " + formatIneqOp(currentIneqOp) + " este límite forma parte de la solución", true, 2600);
+    }
+  }
+
+  const INEQUALITY_CURRICULUM = [
+    { title: "Inecuación 1/8: Desigualdad directa (x + 2 > 5)", skill: "Pasar +2 restando sin cambiar >", op: '>', x_val: makeFrac(3), lx: makeFrac(1), lu: makeFrac(2), rx: makeFrac(0), ru: makeFrac(5) },
+    { title: "Inecuación 2/8: Cota cerrada (2x - 1 ≤ 7)", skill: "Dividir entre positivo (+2) mantiene ≤", op: '<=', x_val: makeFrac(4), lx: makeFrac(2), lu: makeFrac(-1), rx: makeFrac(0), ru: makeFrac(7) },
+    { title: "Inecuación 3/8: Giro por negativo (-2x > 6)", skill: "Dividir entre -2 invierte > en <", op: '>', x_val: makeFrac(-3), lx: makeFrac(-2), lu: makeFrac(0), rx: makeFrac(0), ru: makeFrac(6) },
+    { title: "Inecuación 4/8: X a ambos lados (2x + 3 < 5x - 6)", skill: "Agrupar x en el lado que evita negativos", op: '<', x_val: makeFrac(3), lx: makeFrac(2), lu: makeFrac(3), rx: makeFrac(5), ru: makeFrac(-6) },
+    { title: "Inecuación 5/8: Cota ≥ con negativos (-x + 4 ≥ 1)", skill: "Cambiar signo (× -1) invierte ≥ en ≤", op: '>=', x_val: makeFrac(3), lx: makeFrac(-1), lu: makeFrac(4), rx: makeFrac(0), ru: makeFrac(1) },
+    { title: "Inecuación 6/8: Fracción y desigualdad ((1/2)x - 1 < 2)", skill: "Quitar -1 y multiplicar × 2 mantiene <", op: '<', x_val: makeFrac(6), lx: makeFrac(1, 2), lu: makeFrac(-1), rx: makeFrac(0), ru: makeFrac(2) },
+    { title: "Inecuación 7/8: Negativo y fracción (-(1/2)x ≥ 2)", skill: "Multiplicar × -2 invierte ≥ en ≤", op: '>=', x_val: makeFrac(-4), lx: makeFrac(-1, 2), lu: makeFrac(0), rx: makeFrac(0), ru: makeFrac(2) },
+    { title: "Inecuación 8/8: Reto mixto (3x - 5 ≤ x + 3)", skill: "Agrupar x y aislar cota ≤", op: '<=', x_val: makeFrac(4), lx: makeFrac(3), lu: makeFrac(-5), rx: makeFrac(1), ru: makeFrac(3) }
+  ];
+
+  function buildNumberLineSVG(op, boundFrac) {
+    const isClosed = op === '<=' || op === '>=';
+    const goesRight = op === '>' || op === '>=';
+    const boundStr = formatFrac(boundFrac);
+    const cx = 150, cy = 22;
+    const rayX1 = goesRight ? cx : 18;
+    const rayX2 = goesRight ? 282 : cx;
+    const markerCircle = isClosed
+      ? '<circle cx="' + cx + '" cy="' + cy + '" r="6.5" fill="#34d399" stroke="#ecfdf5" stroke-width="2" />'
+      : '<circle cx="' + cx + '" cy="' + cy + '" r="6.5" fill="#060913" stroke="#38bdf8" stroke-width="2.5" />';
+    const arrowTip = goesRight
+      ? '<polygon points="282,' + (cy - 5) + ' 292,' + cy + ' 282,' + (cy + 5) + '" fill="#34d399" />'
+      : '<polygon points="18,' + (cy - 5) + ' 8,' + cy + ' 18,' + (cy + 5) + '" fill="#34d399" />';
+    return (
+      '<div style="font-size:0.7rem;color:#94a3b8;font-weight:700;margin-bottom:2px;">Recta real (' +
+      (isClosed ? '● punto cerrado: incluye ' + boundStr : '○ punto abierto: excluye ' + boundStr) +
+      ')</div>' +
+      '<svg viewBox="0 0 300 44" aria-label="Recta numérica">' +
+      '<line x1="12" y1="' + cy + '" x2="288" y2="' + cy + '" stroke="rgba(148,163,184,0.45)" stroke-width="2" />' +
+      '<line x1="' + rayX1 + '" y1="' + cy + '" x2="' + rayX2 + '" y2="' + cy + '" stroke="#34d399" stroke-width="4" stroke-linecap="round" />' +
+      arrowTip +
+      markerCircle +
+      '<text x="' + cx + '" y="40" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800">' + boundStr + '</text>' +
+      '</svg>'
+    );
+  }
+
+  const TRAP_EQUATIONS = [
+    { title: "Trampa 1/8: Coeficiente negativo (-2x = 8)", skill: "Dividir entre negativo (-2)", x_val: makeFrac(-4), lx: makeFrac(-2), lu: makeFrac(0), rx: makeFrac(0), ru: makeFrac(8) },
+    { title: "Trampa 2/8: Incógnita a la derecha (7 = 2x + 1)", skill: "Despejar x en el lado derecho", x_val: makeFrac(3), lx: makeFrac(0), lu: makeFrac(7), rx: makeFrac(2), ru: makeFrac(1) },
+    { title: "Trampa 3/8: Restar un término negativo (x - 4 = -7)", skill: "Signos al pasar -4 al otro lado", x_val: makeFrac(-3), lx: makeFrac(1), lu: makeFrac(-4), rx: makeFrac(0), ru: makeFrac(-7) },
+    { title: "Trampa 4/8: X negativa a ambos lados (2x + 3 = 5x - 6)", skill: "Agrupar x sin perder el signo", x_val: makeFrac(3), lx: makeFrac(2), lu: makeFrac(3), rx: makeFrac(5), ru: makeFrac(-6) },
+    { title: "Trampa 5/8: Coeficiente -1 (-x + 5 = 2)", skill: "Cambiar signo cuando queda -x", x_val: makeFrac(3), lx: makeFrac(-1), lu: makeFrac(5), rx: makeFrac(0), ru: makeFrac(2) },
+    { title: "Trampa 6/8: Fracción con resta ((1/2)x - 3 = 1)", skill: "Quitar -3 antes de multiplicar × 2", x_val: makeFrac(8), lx: makeFrac(1, 2), lu: makeFrac(-3), rx: makeFrac(0), ru: makeFrac(1) },
+    { title: "Trampa 7/8: Ambos lados con x y signo opuesto", skill: "Cruzar términos con signo contrario", x_val: makeFrac(-2), lx: makeFrac(-3), lu: makeFrac(4), rx: makeFrac(1), ru: makeFrac(12) },
+    { title: "Trampa 8/8: División con resultado negativo (-3x = 15)", skill: "15 ÷ (-3) = -5", x_val: makeFrac(-5), lx: makeFrac(-3), lu: makeFrac(0), rx: makeFrac(0), ru: makeFrac(15) }
+  ];
+  let trapIndex = 0;
+
   const FRACTION_CURRICULUM = [
-    { title: "Fracciones 1: Resultado Fraccionario (2x = 3)", x_val: makeFrac(3, 2), lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(4) },
-    { title: "Fracciones 2: Media Incógnita (1/2x = 3)", x_val: makeFrac(6, 1), lx: makeFrac(1, 2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(4) },
-    { title: "Fracciones 3: Medias Pesas (+1/2)", x_val: makeFrac(3, 1), lx: makeFrac(1), lu: makeFrac(1, 2), rx: makeFrac(0), ru: makeFrac(7, 2) },
-    { title: "Fracciones 4: Globos Fraccionarios (-1/2)", x_val: makeFrac(5, 2), lx: makeFrac(1), lu: makeFrac(-1, 2), rx: makeFrac(0), ru: makeFrac(2) },
-    { title: "Fracciones 5: Incógnitas en Mitades (3/2x vs 1/2x)", x_val: makeFrac(5, 2), lx: makeFrac(3, 2), lu: makeFrac(1), rx: makeFrac(1, 2), ru: makeFrac(7, 2) },
-    { title: "Fracciones 6: Tercios y Denominador Común", x_val: makeFrac(4, 3), lx: makeFrac(3), lu: makeFrac(-1), rx: makeFrac(0), ru: makeFrac(3) },
-    { title: "Fracciones 7: Solución Negativa Fraccionaria", x_val: makeFrac(-3, 2), lx: makeFrac(2), lu: makeFrac(4), rx: makeFrac(0), ru: makeFrac(1) },
-    { title: "Fracciones 8: Solución Menor que 1/2 (x = 1/3)", x_val: makeFrac(1, 3), lx: makeFrac(3), lu: makeFrac(2), rx: makeFrac(0), ru: makeFrac(3) },
-    { title: "Fracciones 9: Cuarto de Unidad (x = -1/4)", x_val: makeFrac(-1, 4), lx: makeFrac(4), lu: makeFrac(3), rx: makeFrac(0), ru: makeFrac(2) },
-    { title: "Fracciones 10: Desafío Racional Mixto", x_val: makeFrac(5, 3), lx: makeFrac(2, 3), lu: makeFrac(2), rx: makeFrac(-1, 3), ru: makeFrac(11, 3) }
+    { title: "Fracciones 1/10: Resultado Fraccionario (2x = 3)", skill: "División no exacta → fracción", x_val: makeFrac(3, 2), lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(4) },
+    { title: "Fracciones 2/10: Media Incógnita (1/2x = 3)", skill: "Multiplicar para completar x", x_val: makeFrac(6, 1), lx: makeFrac(1, 2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(4) },
+    { title: "Fracciones 3/10: Medias Pesas (+1/2)", skill: "Operar con mitades (+1/2)", x_val: makeFrac(3, 1), lx: makeFrac(1), lu: makeFrac(1, 2), rx: makeFrac(0), ru: makeFrac(7, 2) },
+    { title: "Fracciones 4/10: Globos Fraccionarios (-1/2)", skill: "Globos fraccionarios negativos", x_val: makeFrac(5, 2), lx: makeFrac(1), lu: makeFrac(-1, 2), rx: makeFrac(0), ru: makeFrac(2) },
+    { title: "Fracciones 5/10: Incógnitas en Mitades", skill: "Agrupar términos x/2", x_val: makeFrac(7, 2), lx: makeFrac(3, 2), lu: makeFrac(1), rx: makeFrac(1, 2), ru: makeFrac(9, 2) },
+    { title: "Fracciones 6/10: Tercios y Denominador Común", skill: "Denominadores en tercios", x_val: makeFrac(4, 3), lx: makeFrac(3), lu: makeFrac(-1), rx: makeFrac(0), ru: makeFrac(3) },
+    { title: "Fracciones 7/10: Solución Negativa Fraccionaria", skill: "Fracciones negativas -a/b", x_val: makeFrac(-3, 2), lx: makeFrac(2), lu: makeFrac(4), rx: makeFrac(0), ru: makeFrac(1) },
+    { title: "Fracciones 8/10: Solución Menor que 1/2", skill: "Fracciones propias (1/3)", x_val: makeFrac(1, 3), lx: makeFrac(3), lu: makeFrac(2), rx: makeFrac(0), ru: makeFrac(3) },
+    { title: "Fracciones 9/10: Cuarto de Unidad (x = -1/4)", skill: "Cuartos negativos (-1/4)", x_val: makeFrac(-1, 4), lx: makeFrac(4), lu: makeFrac(3), rx: makeFrac(0), ru: makeFrac(2) },
+    { title: "Fracciones 10/10: Desafío Racional Mixto", skill: "MCM global y despeje racional", x_val: makeFrac(5, 3), lx: makeFrac(2, 3), lu: makeFrac(2), rx: makeFrac(-1, 3), ru: makeFrac(11, 3) }
   ];
 
   const POINTS_PER_LEVEL = 300;
   const LEVEL_BADGES = [
-    "🌱 Aprendiz",
-    "🧮 Calculista",
-    "📐 Algebrista",
-    "⚖️ Estratega",
-    "💎 Experto",
-    "👑 Maestro",
-    "🚀 Titán",
-    "🌟 Leyenda"
+    "🌱 Base",
+    "🎈 Globos",
+    "➗ Coeficientes",
+    "⚖️ Dos lados",
+    "➖ Negativos",
+    "🔄 Signos",
+    "🧩 Fracciones ½",
+    "👑 Racional"
   ];
 
   function getLevelBadge(lvl) {
     return LEVEL_BADGES[Math.min(LEVEL_BADGES.length - 1, Math.max(0, lvl - 1))];
   }
 
-  let profile = {
-    xp: 0, level: 1, solved: 0, streak: 0
-  };
+  const STORAGE_KEY = 'equilibrax_profile_v1';
+  let memoryProfileFallback = { xp: 0, level: 1, solved: 0, streak: 0 };
+
+  function loadSavedProfile() {
+    const cleanDefault = { xp: 0, level: 1, solved: 0, streak: 0 };
+    try {
+      const raw = window.localStorage && window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...cleanDefault };
+      const parsed = JSON.parse(raw);
+      const lvl = Math.max(1, parseInt(parsed.level, 10) || 1);
+      const xp = Math.max(0, Math.min(POINTS_PER_LEVEL - 1, parseInt(parsed.xp, 10) || 0));
+      const solved = Math.max(0, parseInt(parsed.solved, 10) || 0);
+      const streak = Math.max(0, parseInt(parsed.streak, 10) || 0);
+      return { xp, level: lvl, solved, streak };
+    } catch (_) {
+      return { ...memoryProfileFallback };
+    }
+  }
+
+  function saveProfileToStorage() {
+    memoryProfileFallback = { ...profile };
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+      }
+    } catch (_) {}
+  }
+
+  function resetProfileToZero() {
+    profile = { xp: 0, level: 1, solved: 0, streak: 0 };
+    saveProfileToStorage();
+    updateProfileHUD();
+    if (currentMode === 'campaign') {
+      seenEquations.clear();
+      seenSolutions.clear();
+      applyEquationToBoard(generateUniqueCampaignEquation());
+    }
+    showToast("↺ Perfil reiniciado: empiezas desde Nivel 1 con 0 XP", false, 2400);
+  }
+  document.getElementById('btn-reset-profile').addEventListener('click', resetProfileToZero);
+
+  let profile = loadSavedProfile();
 
   let toastTimer = null;
   function showToast(msg, isLesson = false, duration = 2600) {
@@ -1508,6 +2148,9 @@ html_code = """<!DOCTYPE html>
     }, duration);
   }
 
+  const isUntimedLearningMode = () =>
+    currentMode === 'academy' || currentMode === 'fractions' || currentMode === 'traps' || currentMode === 'ineq' || currentMode === 'custom' || currentMode === 'symbolic';
+
   function addXP(amount) {
     profile.xp += amount;
     let leveledUp = false;
@@ -1516,10 +2159,83 @@ html_code = """<!DOCTYPE html>
       profile.level++;
       leveledUp = true;
     }
+    saveProfileToStorage();
     if (leveledUp) {
-      showToast("🎉 ¡Nivel " + profile.level + " desbloqueado! Insignia: " + getLevelBadge(profile.level), true, 3200);
+      const skillUnlocked = getCampaignStructureLabel(profile.level).replace(/^Nivel \d+\/8 ·\s*/i, '');
+      showToast("🎉 ¡Nivel " + profile.level + " desbloqueado! Nueva habilidad: " + skillUnlocked, true, 3600);
     }
     updateProfileHUD();
+  }
+
+  function getCampaignStructureLabel(level) {
+    if (level === 1) return "Nivel 1/8 · Primer equilibrio (x + b = c)";
+    if (level === 2) return "Nivel 2/8 · Globos negativos (-u)";
+    if (level === 3) return "Nivel 3/8 · Coeficientes y división (ax ± b = c)";
+    if (level === 4) return "Nivel 4/8 · Incógnitas a ambos lados";
+    if (level === 5) return "Nivel 5/8 · Soluciones negativas o globos -x";
+    if (level === 6) return "Nivel 6/8 · Coeficiente negativo en x";
+    if (level === 7) return "Nivel 7/8 · Unidades fraccionarias";
+    return "Nivel " + level + " · Ecuaciones racionales";
+  }
+
+  function getActiveChallengeSummary() {
+    const isFrac = currentMode === 'fractions' || hasAnyFractionInState();
+    if (currentMode === 'academy') {
+      const lvObj = ACADEMY_LEVELS[Math.min(academyIndex, ACADEMY_LEVELS.length - 1)];
+      const stepNum = (academyIndex % ACADEMY_LEVELS.length) + 1;
+      const skillTxt = (currentEquation && currentEquation.skill) || (lvObj && lvObj.skill) || 'Reto guiado';
+      return {
+        text: "Academia " + stepNum + "/10 · " + skillTxt,
+        tone: isFrac ? "frac-tone" : ""
+      };
+    }
+    if (currentMode === 'fractions') {
+      if (fractionIndex < FRACTION_CURRICULUM.length) {
+        const fObj = FRACTION_CURRICULUM[fractionIndex];
+        const skillTxt = (currentEquation && currentEquation.skill) || (fObj && fObj.skill) || 'Fracciones';
+        return {
+          text: "Fracciones " + (fractionIndex + 1) + "/10 · " + skillTxt,
+          tone: "frac-tone"
+        };
+      }
+      return {
+        text: "Fracciones · Práctica libre racional",
+        tone: "frac-tone"
+      };
+    }
+    if (currentMode === 'ineq') {
+      const iObj = INEQUALITY_CURRICULUM[ineqIndex % INEQUALITY_CURRICULUM.length];
+      const stepNum = (ineqIndex % INEQUALITY_CURRICULUM.length) + 1;
+      return {
+        text: "Inecuaciones " + stepNum + "/" + INEQUALITY_CURRICULUM.length + " · " + ((currentEquation && currentEquation.skill) || (iObj && iObj.skill) || "Desigualdades"),
+        tone: "frac-tone"
+      };
+    }
+    if (currentMode === 'traps') {
+      const tObj = TRAP_EQUATIONS[trapIndex % TRAP_EQUATIONS.length];
+      const stepNum = (trapIndex % TRAP_EQUATIONS.length) + 1;
+      return {
+        text: "Trampas " + stepNum + "/" + TRAP_EQUATIONS.length + " · " + ((currentEquation && currentEquation.skill) || (tObj && tObj.skill) || "Errores frecuentes"),
+        tone: "frac-tone"
+      };
+    }
+    if (currentMode === 'symbolic') {
+      const lvlNames = { 1: "Básicas", 2: "Dos lados", 3: "Fracciones", 4: "Trampas" };
+      return {
+        text: "Taller Simbólico · " + (lvlNames[symbolicDifficulty] || "Paso a paso"),
+        tone: "custom-tone"
+      };
+    }
+    if (currentMode === 'custom') {
+      return {
+        text: isFrac ? "Ecuación propia · Racional" : "Ecuación propia · Entera",
+        tone: "custom-tone"
+      };
+    }
+    return {
+      text: getCampaignStructureLabel(profile.level),
+      tone: isFrac ? "frac-tone" : ""
+    };
   }
 
   function updateProfileHUD() {
@@ -1528,6 +2244,25 @@ html_code = """<!DOCTYPE html>
     document.getElementById('xp-bar-fill').style.width = Math.min(100, (profile.xp / POINTS_PER_LEVEL) * 100) + "%";
     document.getElementById('streak-val').textContent = profile.streak;
     document.getElementById('rank-name').textContent = getLevelBadge(profile.level);
+
+    const untimed = isUntimedLearningMode();
+    const timerPill = document.getElementById('timer-pill');
+    const learnPill = document.getElementById('learn-pill');
+    if (timerPill) timerPill.style.display = untimed ? 'none' : 'inline-flex';
+    if (learnPill) learnPill.style.display = untimed ? 'inline-flex' : 'none';
+
+    const chip = document.getElementById('structure-chip-hud');
+    if (chip) {
+      const info = getActiveChallengeSummary();
+      chip.textContent = info.text;
+      chip.title = info.text;
+      chip.className = "structure-chip-hud" + (info.tone ? " " + info.tone : "");
+    }
+
+    const solveBtnLbl = document.getElementById('btn-solve-x-label');
+    if (solveBtnLbl) {
+      solveBtnLbl.textContent = currentIneqOp ? ("x " + formatIneqOp(currentIneqOp) + " ?") : "x = ?";
+    }
 
     const isFracMode = currentMode === 'fractions' || hasAnyFractionInState();
     document.getElementById('mode-badge-hud').style.display = isFracMode ? 'inline-block' : 'none';
@@ -1704,7 +2439,7 @@ html_code = """<!DOCTYPE html>
   document.querySelectorAll('.stepper-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.step;
-      const deltaHalf = Math.round(parseFloat(btn.dataset.delta) * 2); // en medios
+      const deltaHalf = Math.round(parseFloat(btn.dataset.delta) * 2);
       const curHalves = Math.round(fracToFloat(draftCustom[key]) * 2);
       const limitHalves = (key === 'lx' || key === 'rx') ? 16 : 24;
       const nextHalves = Math.max(-limitHalves, Math.min(limitHalves, curHalves + deltaHalf));
@@ -1734,19 +2469,69 @@ html_code = """<!DOCTYPE html>
     showToast("🛠️ Ecuación cargada: " + formatExpression(customEqData.lx, customEqData.lu) + " = " + formatExpression(customEqData.rx, customEqData.ru));
   });
 
+  function setBoardModeVisibility(isSymbolic) {
+    const symArena = document.getElementById('symbolic-arena');
+    const dockBar = document.querySelector('.dock-bar');
+    const panL = document.getElementById('pan-left');
+    const panR = document.getElementById('pan-right');
+    const svg = document.getElementById('scale-svg');
+    const eqCenter = document.querySelector('.eq-board-center');
+    const pLine = document.getElementById('portal-line');
+    const pPill = document.getElementById('portal-pill');
+
+    if (isSymbolic) {
+      symArena.classList.add('active');
+      dockBar.style.display = 'none';
+      panL.style.display = 'none';
+      panR.style.display = 'none';
+      svg.style.display = 'none';
+      eqCenter.style.display = 'none';
+      pLine.style.display = 'none';
+      pPill.style.display = 'none';
+    } else {
+      symArena.classList.remove('active');
+      dockBar.style.display = 'flex';
+      panL.style.display = 'flex';
+      panR.style.display = 'flex';
+      svg.style.display = 'block';
+      eqCenter.style.display = 'grid';
+      pLine.style.display = 'block';
+      pPill.style.display = 'block';
+    }
+  }
+
+  function resetSectionStreak() {
+    profile.streak = 0;
+    saveProfileToStorage();
+    updateProfileHUD();
+  }
+
   function launchGame(mode) {
     if (mode === 'custom') {
       openCustomBuilder();
       return;
     }
+    const sectionChanged = currentMode !== mode;
     currentMode = mode;
+    if (sectionChanged) {
+      resetSectionStreak();
+    }
     document.getElementById('splash-screen').classList.add('hidden');
-    if (mode === 'academy') {
+    setBoardModeVisibility(mode === 'symbolic');
+    if (mode === 'symbolic') {
+      loadNextSymbolicEquation();
+    } else if (mode === 'academy') {
       academyIndex = 0;
       applyEquationToBoard(ACADEMY_LEVELS[0]);
     } else if (mode === 'fractions') {
       fractionIndex = 0;
       applyEquationToBoard(FRACTION_CURRICULUM[0]);
+    } else if (mode === 'traps') {
+      trapIndex = 0;
+      applyEquationToBoard(TRAP_EQUATIONS[0]);
+    } else if (mode === 'ineq') {
+      ineqIndex = 0;
+      applyEquationToBoard(INEQUALITY_CURRICULUM[0]);
     } else {
       loadNextEquation();
     }
@@ -1755,7 +2540,10 @@ html_code = """<!DOCTYPE html>
   document.getElementById('mode-campaign').addEventListener('click', () => launchGame('campaign'));
   document.getElementById('mode-academy').addEventListener('click', () => launchGame('academy'));
   document.getElementById('mode-fractions').addEventListener('click', () => launchGame('fractions'));
+  document.getElementById('mode-symbolic').addEventListener('click', () => launchGame('symbolic'));
   document.getElementById('mode-custom').addEventListener('click', () => launchGame('custom'));
+  document.getElementById('mode-traps').addEventListener('click', () => launchGame('traps'));
+  document.getElementById('mode-ineq').addEventListener('click', () => launchGame('ineq'));
   document.getElementById('btn-edit-eq').addEventListener('click', openCustomBuilder);
   document.getElementById('btn-lobby').addEventListener('click', () => {
     document.getElementById('splash-screen').classList.remove('hidden');
@@ -1801,9 +2589,10 @@ html_code = """<!DOCTYPE html>
   function startEquationTimer() {
     clearInterval(timerIntervalId);
     equationStartTime = Date.now();
+    if (isUntimedLearningMode()) return;
     updateTimerHUD();
     timerIntervalId = setInterval(() => {
-      if (!alreadyScored) updateTimerHUD();
+      if (!alreadyScored && !isUntimedLearningMode()) updateTimerHUD();
     }, 250);
   }
 
@@ -1847,96 +2636,182 @@ html_code = """<!DOCTYPE html>
       left: JSON.parse(JSON.stringify(state.left)),
       right: JSON.parse(JSON.stringify(state.right)),
       stepHistory: JSON.parse(JSON.stringify(stepHistory)),
-      movesMade
+      movesMade,
+      ineqOp: currentIneqOp
     });
     document.getElementById('btn-undo').disabled = false;
   }
 
   function undoLastAction() {
+    if (currentMode === 'symbolic') { undoSymbolicAction(); return; }
     if (undoStack.length === 0) return;
     const prev = undoStack.pop();
-    state.left = prev.left; state.right = prev.right; stepHistory = prev.stepHistory; movesMade = prev.movesMade;
+    state.left = prev.left;
+    state.right = prev.right;
+    stepHistory = prev.stepHistory;
+    movesMade = prev.movesMade;
+    if (prev.ineqOp !== undefined) currentIneqOp = prev.ineqOp;
     document.getElementById('btn-undo').disabled = undoStack.length === 0;
     renderHistory(); renderAll(); sfx.pop();
   }
 
+  function buildCampaignCandidateByLevel(level, randInt) {
+    let x_val, lx, lu, rx, ru;
+
+    if (level === 1) {
+      x_val = randInt(1, 7);
+      lx = 1; rx = 0;
+      lu = randInt(1, 6);
+      ru = lx * x_val + lu;
+    } else if (level === 2) {
+      x_val = randInt(1, 8);
+      lx = 1; rx = 0;
+      lu = randInt(-6, -1);
+      ru = lx * x_val + lu;
+    } else if (level === 3) {
+      x_val = randInt(-6, 7); if (x_val === 0) x_val = 3;
+      lx = randInt(2, 4); rx = 0;
+      lu = randInt(-7, 7);
+      ru = lx * x_val + lu;
+    } else if (level === 4) {
+      x_val = randInt(-6, 7); if (x_val === 0) x_val = 4;
+      lx = randInt(2, 5); rx = randInt(1, 4); if (lx === rx) lx++;
+      lu = randInt(-7, 7);
+      ru = (lx - rx) * x_val + lu;
+    } else if (level === 5) {
+      x_val = randInt(-8, -1);
+      if (Math.random() < 0.5) {
+        lx = randInt(2, 4); rx = randInt(-2, 1); if (lx === rx) lx += 2;
+      } else {
+        lx = randInt(-2, 2); rx = randInt(2, 4); if (lx === rx) rx += 2;
+      }
+      lu = randInt(-8, 8);
+      ru = (lx - rx) * x_val + lu;
+    } else if (level === 6) {
+      x_val = randInt(-8, 8); if (x_val === 0) x_val = -3;
+      const netX = -randInt(1, 3);
+      rx = randInt(2, 4);
+      lx = rx + netX;
+      lu = randInt(-8, 8);
+      ru = (lx - rx) * x_val + lu;
+    } else if (level === 7) {
+      x_val = randInt(-6, 6); if (x_val === 0) x_val = 3;
+      const den = [2, 3, 4][randInt(0, 2)];
+      lx = makeFrac(randInt(1, 3), 1);
+      rx = makeFrac(randInt(0, 1), 1);
+      const lNum = randInt(-3, 3);
+      lu = makeFrac(lNum, Math.random() < 0.6 ? den : 1);
+      const diffX = subFrac(lx, rx);
+      ru = addFrac(mulFrac(diffX, makeFrac(x_val, 1)), lu);
+      if (Math.abs(fracToFloat(ru)) > 9 || ru.den > 4) return null;
+      return { x_val: makeFrac(x_val, 1), lx, lu, rx, ru };
+    } else {
+      const den = [2, 3, 4, 6][randInt(0, 3)];
+      const xNum = randInt(-7, 8) || 1;
+      const sol = makeFrac(xNum, den);
+      const useFracX = Math.random() < 0.6;
+      if (useFracX) {
+        const cDen = [2, 3][randInt(0, 1)];
+        const ln = randInt(1, 4);
+        const rn = Math.random() < 0.5 ? 0 : randInt(-2, 2);
+        lx = makeFrac(ln, cDen);
+        rx = makeFrac(rn, cDen);
+      } else {
+        lx = makeFrac(randInt(2, 4), 1);
+        rx = makeFrac(randInt(0, 2), 1);
+      }
+      lu = makeFrac(randInt(-4, 4), Math.random() < 0.45 ? 2 : 1);
+      ru = addFrac(mulFrac(subFrac(lx, rx), sol), lu);
+      if (Math.abs(fracToFloat(ru)) > 9 || ru.den > 6) return null;
+      return { x_val: sol, lx, lu, rx, ru };
+    }
+
+    if (Math.abs(lu) > 10 || Math.abs(ru) > 10) return null;
+    if (lu === 0 && ru === 0) return null;
+    if ((lx === 1 && lu === 0 && rx === 0) || (rx === 1 && ru === 0 && lx === 0)) return null;
+
+    return {
+      x_val: makeFrac(x_val, 1),
+      lx: makeFrac(lx, 1),
+      lu: makeFrac(lu, 1),
+      rx: makeFrac(rx, 1),
+      ru: makeFrac(ru, 1)
+    };
+  }
+
   function generateUniqueCampaignEquation() {
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-    let candidate = null;
-    let attempts = 0;
 
-    while (attempts < 400) {
-      attempts++;
-      let x_val, lx, lu, rx, ru;
-      if (profile.level <= 2) {
-        x_val = randInt(-4, 7); if (x_val === 0) x_val = randInt(1, 6);
-        lx = randInt(1, 4); rx = 0; lu = randInt(-7, 7); ru = lx * x_val + lu;
-      } else if (profile.level <= 5) {
-        x_val = randInt(-5, 7); if (x_val === 0) x_val = 3;
-        lx = randInt(1, 5); rx = randInt(1, 4); if (lx === rx) lx++;
-        lu = randInt(-8, 8); ru = (lx - rx) * x_val + lu;
-      } else {
-        x_val = randInt(-6, 7); if (x_val === 0) x_val = -3;
-        lx = randInt(-3, 5); rx = randInt(-3, 5);
-        if (lx === rx || (lx === 0 && rx === 0)) lx = rx + 2;
-        lu = randInt(-9, 9); ru = (lx - rx) * x_val + lu;
-      }
-
-      if (Math.abs(lu) > 10 || Math.abs(ru) > 10) continue;
-      if (lu === 0 && ru === 0) continue;
-      if ((lx === 1 && lu === 0 && rx === 0) || (rx === 1 && ru === 0 && lx === 0)) continue;
-
-      const signature = lx + "|" + lu + "|" + rx + "|" + ru;
-      if (!seenEquations.has(signature)) {
-        seenEquations.add(signature);
-        if (seenEquations.size > 150) seenEquations.delete(seenEquations.values().next().value);
-        candidate = { x_val: makeFrac(x_val), lx: makeFrac(lx), lu: makeFrac(lu), rx: makeFrac(rx), ru: makeFrac(ru) };
-        break;
+    for (const strictSol of [true, false]) {
+      let attempts = 0;
+      while (attempts < 700) {
+        attempts++;
+        const candidate = buildCampaignCandidateByLevel(profile.level, randInt);
+        if (!candidate) continue;
+        if (!isEquationOrSolutionRepeated(candidate, strictSol)) {
+          return candidate;
+        }
       }
     }
 
-    if (!candidate) {
-      seenEquations.clear();
-      candidate = { x_val: makeFrac(3), lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(7) };
+    for (let s = 1; s <= 40; s++) {
+      const sign = s % 2 === 0 ? -1 : 1;
+      const val = sign * ((s % 5) + 1);
+      const lx = makeFrac(2), rx = makeFrac(1);
+      const lu = makeFrac(((s * 3) % 7) - 3);
+      const ru = addFrac(mulFrac(subFrac(lx, rx), makeFrac(val)), lu);
+      if (Math.abs(ru.num) <= 9) {
+        const candidate = { x_val: makeFrac(val), lx, lu, rx, ru };
+        if (!isEquationOrSolutionRepeated(candidate, false)) return candidate;
+      }
     }
-    return candidate;
+    return { x_val: makeFrac(4), lx: makeFrac(2), lu: makeFrac(-1), rx: makeFrac(1), ru: makeFrac(3) };
   }
 
   function generateRandomFractionEquation() {
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const denPool = [2, 3, 4, 5, 6];
-    const d = denPool[randInt(0, denPool.length - 1)];
-    const xNum = randInt(-4, 5) || 1;
-    const x_val = makeFrac(xNum, d);
 
-    const useFracCoef = Math.random() < 0.45;
-    let lx, rx;
-    if (useFracCoef) {
-      const cDen = 2;
-      let ln = randInt(1, 5);
-      let rn = randInt(-2, 3);
-      if (ln === rn) ln += 2;
-      lx = makeFrac(ln, cDen);
-      rx = makeFrac(rn, cDen);
-    } else {
-      let l = randInt(2, 4);
-      let r = randInt(0, 2);
-      if (l === r) l++;
-      lx = makeFrac(l, 1);
-      rx = makeFrac(r, 1);
+    for (const strictSol of [true, false]) {
+      let attempts = 0;
+      while (attempts < 700) {
+        attempts++;
+        const d = denPool[randInt(0, denPool.length - 1)];
+        const xNum = randInt(-7, 8) || 1;
+        const x_val = makeFrac(xNum, d);
+
+        const useFracCoef = Math.random() < 0.45;
+        let lx, rx;
+        if (useFracCoef) {
+          const cDen = 2;
+          let ln = randInt(1, 5);
+          let rn = randInt(-2, 3);
+          if (ln === rn) ln += 2;
+          lx = makeFrac(ln, cDen);
+          rx = makeFrac(rn, cDen);
+        } else {
+          let l = randInt(2, 4);
+          let r = randInt(0, 2);
+          if (l === r) l++;
+          lx = makeFrac(l, 1);
+          rx = makeFrac(r, 1);
+        }
+
+        const lu = makeFrac(randInt(-4, 4), Math.random() < 0.5 ? 2 : 1);
+        const diffX = subFrac(lx, rx);
+        const ru = addFrac(mulFrac(diffX, x_val), lu);
+
+        if (Math.abs(fracToFloat(ru)) > 9 || ru.den > 6) continue;
+        const candidate = { x_val, lx, lu, rx, ru };
+        if (!isEquationOrSolutionRepeated(candidate, strictSol)) {
+          return candidate;
+        }
+      }
     }
 
-    const lu = makeFrac(randInt(-3, 4), Math.random() < 0.5 ? 2 : 1);
-    const diffX = subFrac(lx, rx);
-    const ru = addFrac(mulFrac(diffX, x_val), lu);
-
-    if (Math.abs(fracToFloat(ru)) > 8 || ru.den > 4) {
-      return { x_val: makeFrac(5, 2), lx: makeFrac(2), lu: makeFrac(-1), rx: makeFrac(0), ru: makeFrac(4) };
-    }
-    return { x_val, lx, lu, rx, ru };
+    return { x_val: makeFrac(7, 2), lx: makeFrac(2), lu: makeFrac(-1), rx: makeFrac(0), ru: makeFrac(6) };
   }
 
-  /* Descompone una fracción p/q en fichas (soporta fracciones < 1/2 como 1/3, 1/4, 1/6, 1/8, etc.) */
   function pushFracBoxes(arr, frac, kind) {
     const f = makeFrac(frac.num, frac.den);
     if (f.num === 0) return;
@@ -1944,32 +2819,27 @@ html_code = """<!DOCTYPE html>
     const absN = Math.abs(f.num);
 
     if (f.den === 1) {
-      if (absN <= 8) {
-        for (let i = 0; i < absN; i++) arr.push({ id: nextId++, kind, num: sign, den: 1 });
-      } else {
-        arr.push({ id: nextId++, kind, num: f.num, den: 1 });
+      for (let i = 0; i < absN; i++) {
+        arr.push({ id: nextId++, kind, num: sign, den: 1 });
       }
-    } else if (absN === 1) {
-      // Fracción unitaria 1/d (ej. 1/3, 1/4, 1/6, 1/8): una ficha fraccionaria exacta
-      arr.push({ id: nextId++, kind, num: sign, den: f.den });
-    } else if (absN <= 4 && f.den <= 4) {
-      for (let i = 0; i < absN; i++) arr.push({ id: nextId++, kind, num: sign, den: f.den });
     } else {
       const whole = Math.floor(absN / f.den);
       const rem = absN % f.den;
-      for (let i = 0; i < whole; i++) arr.push({ id: nextId++, kind, num: sign, den: 1 });
-      if (rem > 0) {
-        if (rem <= 3 && f.den <= 4) {
-          for (let i = 0; i < rem; i++) arr.push({ id: nextId++, kind, num: sign, den: f.den });
-        } else {
-          arr.push({ id: nextId++, kind, num: sign * rem, den: f.den });
-        }
+      for (let i = 0; i < whole; i++) {
+        arr.push({ id: nextId++, kind, num: sign, den: 1 });
+      }
+      for (let i = 0; i < rem; i++) {
+        arr.push({ id: nextId++, kind, num: sign, den: f.den });
       }
     }
   }
 
   function applyEquationToBoard(eq) {
+    if (currentMode !== 'symbolic') setBoardModeVisibility(false);
     currentEquation = eq;
+    currentIneqOp = eq.op || null;
+    lastIneqThresholdState = null;
+    markEquationUsed(eq);
     alreadyScored = false;
     state.xValue = makeFrac(eq.x_val.num, eq.x_val.den);
     state.left = []; state.right = []; undoStack = []; stepHistory = []; movesMade = 0; nextId = 1;
@@ -1987,15 +2857,20 @@ html_code = """<!DOCTYPE html>
     startEquationTimer();
     updateProfileHUD();
     if (eq.title) showToast(eq.title);
-    recordStep('Ecuación inicial');
+    recordStep(currentIneqOp ? 'Inecuación inicial' : 'Ecuación inicial');
     renderAll();
   }
 
   function resetCurrentEquation() {
-    if (currentEquation) { profile.streak = 0; updateProfileHUD(); applyEquationToBoard(currentEquation); }
+    if (currentMode === 'symbolic' && currentEquation) { profile.streak = 0; saveProfileToStorage(); updateProfileHUD(); applySymbolicEquation(currentEquation); return; }
+    if (currentEquation) { profile.streak = 0; saveProfileToStorage(); updateProfileHUD(); applyEquationToBoard(currentEquation); }
   }
 
   function loadNextEquation() {
+    if (currentMode === 'symbolic') {
+      loadNextSymbolicEquation();
+      return;
+    }
     if (currentMode === 'academy') {
       academyIndex = (academyIndex + 1) % ACADEMY_LEVELS.length;
       applyEquationToBoard(ACADEMY_LEVELS[academyIndex]);
@@ -2006,6 +2881,12 @@ html_code = """<!DOCTYPE html>
       } else {
         applyEquationToBoard(generateRandomFractionEquation());
       }
+    } else if (currentMode === 'traps') {
+      trapIndex = (trapIndex + 1) % TRAP_EQUATIONS.length;
+      applyEquationToBoard(TRAP_EQUATIONS[trapIndex]);
+    } else if (currentMode === 'ineq') {
+      ineqIndex = (ineqIndex + 1) % INEQUALITY_CURRICULUM.length;
+      applyEquationToBoard(INEQUALITY_CURRICULUM[ineqIndex]);
     } else {
       if (currentMode === 'custom') currentMode = 'campaign';
       applyEquationToBoard(generateUniqueCampaignEquation());
@@ -2021,9 +2902,10 @@ html_code = """<!DOCTYPE html>
     const L = getSideStats('left');
     const R = getSideStats('right');
     const isBalanced = isCheck ? true : (Math.abs(fracToFloat(subFrac(R.totalMass, L.totalMass))) < 0.0001);
-    const eqStr = customEqStr || (formatExpression(L.xTotal, L.uTotal) + " " + (isBalanced ? "=" : "≠") + " " + formatExpression(R.xTotal, R.uTotal));
+    const defaultOp = currentIneqOp ? formatIneqOp(currentIneqOp) : (isBalanced ? "=" : "≠");
+    const eqStr = customEqStr || (formatExpression(L.xTotal, L.uTotal) + " " + defaultOp + " " + formatExpression(R.xTotal, R.uTotal));
     if (stepHistory.length > 0 && stepHistory[stepHistory.length - 1].eqStr === eqStr && stepHistory[stepHistory.length - 1].description === description) return;
-    stepHistory.push({ description, eqStr, extraLines, isBalanced, isCheck });
+    stepHistory.push({ description, eqStr, extraLines, isBalanced: currentIneqOp ? true : isBalanced, isCheck });
     renderHistory();
   }
 
@@ -2051,7 +2933,6 @@ html_code = """<!DOCTYPE html>
     list.scrollTop = list.scrollHeight;
   }
 
-  /* Helpers visuales para fichas enteras y fraccionarias */
   const isBalloon = item => item.num < 0;
   function getItemText(item) {
     if (item.kind === 'x') {
@@ -2134,7 +3015,6 @@ html_code = """<!DOCTYPE html>
     const overLeft = cx !== undefined && isInside(cx, cy, panL);
     const overRight = cx !== undefined && isInside(cx, cy, panR);
 
-    // 1) Descontar del platillo de origen en cuanto sale del marco del platillo (o al levantarlo)
     const outsideOrigin = (activeDrag.source === 'left' && !overLeft) ||
                           (activeDrag.source === 'right' && !overRight);
 
@@ -2155,7 +3035,6 @@ html_code = """<!DOCTYPE html>
     let leftText = formatExpression(lx, lu);
     let rightText = formatExpression(rx, ru);
 
-    // 2) Si está sobre un platillo destino distinto (o desde el dock), mostrar la operación provisional sin simplificar (ej: "4 - 1")
     const targetSide = overLeft ? 'left' : (overRight ? 'right' : null);
     if (targetSide && targetSide !== activeDrag.source) {
       const stageRect = document.getElementById('stage').getBoundingClientRect();
@@ -2181,6 +3060,18 @@ html_code = """<!DOCTYPE html>
 
     const diff = fracToFloat(subFrac(rightMass, leftMass));
     const isBalanced = Math.abs(diff) < 0.0001;
+
+    if (currentIneqOp) {
+      eqSign.textContent = formatIneqOp(currentIneqOp);
+      eqSign.className = 'eq-operator op-ineq';
+      targetAngle = isBalanced
+        ? getInequalityVisualTilt(currentIneqOp, false)
+        : Math.max(-20, Math.min(20, diff * 2.5));
+      pivotCore.setAttribute('fill', '#fbbf24');
+      beamNeedle.setAttribute('fill', '#fbbf24');
+      return;
+    }
+
     targetAngle = isBalanced ? 0 : Math.max(-20, Math.min(20, diff * 2.5));
 
     if (isBalanced) {
@@ -2231,6 +3122,7 @@ html_code = """<!DOCTYPE html>
     }
 
     const distToMid = Math.abs(cx - midX);
+    const defaultPortalText = getDefaultPortalText();
     if (crossed !== activeDrag.crossedPortal) {
       activeDrag.crossedPortal = crossed;
       if (crossed) {
@@ -2238,7 +3130,7 @@ html_code = """<!DOCTYPE html>
         portalPill.textContent = "⚡ ¡Signo invertido! (" + getShortItemLabel(activeDrag.item) + " → " + getShortItemLabel(effItem) + ")";
       } else {
         portalLine.classList.remove('active'); portalLine.style.boxShadow = ''; portalLine.style.width = ''; portalPill.classList.remove('flipping');
-        portalPill.textContent = "⚡ Cruzar '=' cambia pesa ↔ globo";
+        portalPill.textContent = defaultPortalText;
       }
     } else if (!crossed && activeDrag.source !== 'dock' && distToMid < 42) {
       portalLine.style.boxShadow = '0 0 18px rgba(56, 189, 248, 0.95)';
@@ -2254,7 +3146,7 @@ html_code = """<!DOCTYPE html>
     applyProportionalDimensions(ghostBox, effItem);
     ghostBox.textContent = getItemText(effItem);
     ghostLabel.style.display = crossed ? 'block' : 'none';
-    if (crossed) ghostLabel.textContent = "Cruza '=' → " + getItemLabel(effItem);
+    if (crossed) ghostLabel.textContent = "Cruza '" + (currentIneqOp ? formatIneqOp(currentIneqOp) : "=") + "' → " + getItemLabel(effItem);
 
     document.querySelectorAll('.box.merge-target').forEach(b => b.classList.remove('merge-target'));
     const hoveredTarget = findHoveredMergeBox(cx, cy, activeDrag.id, effItem);
@@ -2276,13 +3168,19 @@ html_code = """<!DOCTYPE html>
     updateProvisionalBoard(cx, cy);
   }
 
+  function getDefaultPortalText() {
+    if (!currentIneqOp) return "⚡ Cruzar '=' cambia pesa ↔ globo";
+    const sym = formatIneqOp(currentIneqOp);
+    if (currentIneqOp === '>') return "⚖️ Platillo izq. más pesado (L > R) · Cruzar '" + sym + "' cambia signo";
+    if (currentIneqOp === '<') return "⚖️ Platillo der. más pesado (L < R) · Cruzar '" + sym + "' cambia signo";
+    if (currentIneqOp === '>=') return "📳 L ≥ R · Vibración al tocar el límite exacto (=)";
+    return "📳 L ≤ R · Vibración al tocar el límite exacto (=)";
+  }
+
   function canDirectMergeItems(a, b) {
     if (a.kind !== b.kind) return false;
-    // 1) Pares exactamente opuestos (ej. +1 y -1, +1/2 y -1/2, x/2 y -x/2) -> se anulan (= 0)
     if (a.den === b.den && a.num === -b.num) return true;
-    // 2) Dos fracciones del mismo denominador y signo (ej. x/2 + x/2 -> x, 1/3 + 1/3 -> 2/3, 2/3 + 1/3 -> 1)
     if (a.den > 1 && a.den === b.den && Math.sign(a.num) === Math.sign(b.num)) return true;
-    // 3) Agrupar fichas enteras del mismo signo (ej. +1 + +1 -> +2, x + x -> 2x) sin límite de 6
     if (a.den === 1 && b.den === 1 && Math.sign(a.num) === Math.sign(b.num)) return true;
     return false;
   }
@@ -2319,7 +3217,7 @@ html_code = """<!DOCTYPE html>
     const panL = document.getElementById('pan-left'), panR = document.getElementById('pan-right'), trash = document.getElementById('trash-zone');
     panL.classList.remove('drag-over'); panR.classList.remove('drag-over'); trash.classList.remove('drag-over');
     portalLine.classList.remove('active'); portalPill.classList.remove('flipping');
-    portalPill.textContent = "⚡ Cruzar '=' cambia pesa ↔ globo";
+    portalPill.textContent = getDefaultPortalText();
     dragGhost.style.display = 'none';
     if (activeDrag.sourceEl && activeDrag.source !== 'dock') activeDrag.sourceEl.style.opacity = '1';
 
@@ -2331,12 +3229,11 @@ html_code = """<!DOCTYPE html>
       effDropItem.num = -effDropItem.num;
     }
 
-    // Comprobar primero si se soltó directamente encima de otra ficha compatible (ej. x/2 encima de x/2 -> x)
     const directMerge = findHoveredMergeBox(e.clientX, dropY, activeDrag.id, effDropItem);
     if (directMerge) {
       saveUndoSnapshot(); movesMade++;
       if (activeDrag.source !== 'dock' && activeDrag.source !== directMerge.side) {
-            state[activeDrag.source] = state[activeDrag.source].filter(i => i.id !== activeDrag.id);
+        state[activeDrag.source] = state[activeDrag.source].filter(i => i.id !== activeDrag.id);
       } else if (activeDrag.source === directMerge.side) {
         state[directMerge.side] = state[directMerge.side].filter(i => i.id !== activeDrag.id);
       }
@@ -2366,6 +3263,7 @@ html_code = """<!DOCTYPE html>
     }
 
     const targetSide = isInside(e.clientX, dropY, panL) ? 'left' : (isInside(e.clientX, dropY, panR) ? 'right' : null);
+    const relSym = currentIneqOp ? formatIneqOp(currentIneqOp) : "=";
     if (targetSide) {
       if (activeDrag.source === 'dock') {
         saveUndoSnapshot(); movesMade++;
@@ -2375,7 +3273,7 @@ html_code = """<!DOCTYPE html>
 
         state[targetSide].push({ id: nextId++, kind: activeDrag.item.kind, num: activeDrag.item.num, den: activeDrag.item.den });
         sfx.pop();
-        const explicitEq = explicitLeft + " = " + explicitRight;
+        const explicitEq = explicitLeft + " " + relSym + " " + explicitRight;
         const desc = "Añadido " + getItemLabel(activeDrag.item) + " (" + explicitEq + ")";
         activeDrag = null;
         renderAll();
@@ -2395,8 +3293,8 @@ html_code = """<!DOCTYPE html>
         const explicitRight = targetSide === 'right' ? formatAppendedTerm(formatExpression(Rpre.xTotal, Rpre.uTotal), flippedItem) : formatExpression(Rpre.xTotal, Rpre.uTotal);
 
         state[targetSide].push(flippedItem);
-        const explicitEq = explicitLeft + " = " + explicitRight;
-        const desc = "Cruza '=': " + getShortItemLabel(activeDrag.item) + " → " + getShortItemLabel(flippedItem) + " (" + explicitEq + ")";
+        const explicitEq = explicitLeft + " " + relSym + " " + explicitRight;
+        const desc = "Cruza '" + relSym + "': " + getShortItemLabel(activeDrag.item) + " → " + getShortItemLabel(flippedItem) + " (" + explicitEq + ")";
         activeDrag = null;
         renderAll();
         document.getElementById('eq-left').textContent = explicitLeft;
@@ -2432,10 +3330,8 @@ html_code = """<!DOCTYPE html>
     });
   });
 
-  /* Neutraliza pares opuestos idénticos (+1/2 y -1/2) y fusiona fracciones que completen 1 entero (ej: 1/2 + 1/2 = +1) */
   function checkZeroPairsAndCombine(side, desc) {
     const arr = state[side];
-    // 1. Buscar par opuesto exacto (mismo kind, den, num opuesto)
     for (let i = 0; i < arr.length; i++) {
       for (let j = i + 1; j < arr.length; j++) {
         if (arr[i].kind === arr[j].kind && arr[i].den === arr[j].den && arr[i].num === -arr[j].num) {
@@ -2456,7 +3352,6 @@ html_code = """<!DOCTYPE html>
       }
     }
 
-    // 3. Fusionar fracciones del mismo signo y denominador cuando suman un entero (ej. dos +1/2 -> +1, tres +1/3 -> +1)
     for (const kind of ['x', 'u']) {
       for (const sign of [1, -1]) {
         const fracs = arr.filter(it => it.kind === kind && it.den > 1 && Math.sign(it.num) === sign);
@@ -2507,6 +3402,7 @@ html_code = """<!DOCTYPE html>
   }
 
   function cancelMirrorPairs() {
+    if (currentMode === 'symbolic') { simplifySymbolicBothSides(); return; }
     for (const lItem of state.left) {
       const rItem = state.right.find(r => sameItemSignature(lItem, r));
       if (rItem) {
@@ -2537,32 +3433,6 @@ html_code = """<!DOCTYPE html>
     showToast("ℹ️ No hay ninguna ficha igual en ambos lados para simplificar", false, 2200);
   }
 
-  /* Transformación visual ficha por ficha al multiplicar TODAS las fichas por factor N */
-  function multiplySideItemsVisually(side, factorInt) {
-    const original = [...state[side]];
-    const expanded = [];
-    original.forEach(it => {
-      // Cada ficha existente se multiplica por factorInt:
-      // Si es fracción 1/d y factorInt es múltiplo de d, se convierte directamente en (factorInt/d) fichas enteras
-      // Si es entera, se clona factorInt veces (ej. +2 -> +1, +1, +1, +1)
-      const prod = mulFrac(makeFrac(it.num, it.den), makeFrac(factorInt, 1));
-      pushFracBoxes(expanded, prod, it.kind);
-    });
-    state[side] = expanded;
-  }
-
-  /* Transformación visual ficha por ficha al dividir TODAS las fichas entre divisor D */
-  function divideSideItemsVisually(side, divisorInt) {
-    const sign = divisorInt < 0 ? -1 : 1;
-    const absD = Math.abs(divisorInt);
-    const stats = getSideStats(side);
-    const newX = divFrac(stats.xTotal, makeFrac(divisorInt, 1));
-    const newU = divFrac(stats.uTotal, makeFrac(divisorInt, 1));
-    state[side] = [];
-    pushFracBoxes(state[side], newX, 'x');
-    pushFracBoxes(state[side], newU, 'u');
-  }
-
   function animateScalePulse(color) {
     const sr = document.getElementById('stage').getBoundingClientRect();
     ['pan-left', 'pan-right'].forEach(pid => {
@@ -2578,7 +3448,7 @@ html_code = """<!DOCTYPE html>
   /* =========================================================
      DIÁLOGO DE OPERACIÓN MANUAL (Dividir / Multiplicar libre)
      ========================================================= */
-  let currentOpMode = 'div'; // 'div' o 'mul'
+  let currentOpMode = 'div';
 
   function parseUserScalar(rawStr) {
     const clean = (rawStr || '').trim().replace(',', '.');
@@ -2590,7 +3460,6 @@ html_code = """<!DOCTYPE html>
       const val = parseFloat(clean);
       if (isNaN(val) || val === 0) return null;
       if (Number.isInteger(val)) return makeFrac(val, 1);
-      // Convertir decimal simple a fracción irreducible (ej. 0.5 -> 1/2, 1.5 -> 3/2)
       const decimals = clean.split('.')[1].length;
       const scale = Math.pow(10, Math.min(4, decimals));
       return makeFrac(Math.round(val * scale), scale);
@@ -2610,7 +3479,7 @@ html_code = """<!DOCTYPE html>
   function openOperationDialog(mode) {
     const L = getSideStats('left'), R = getSideStats('right');
     const isBalanced = Math.abs(fracToFloat(subFrac(R.totalMass, L.totalMass))) < 0.0001;
-    if (!isBalanced) {
+    if (!isBalanced && !currentIneqOp) {
       showToast("⚠️ Equilibra primero ambos platillos antes de dividir o multiplicar");
       return;
     }
@@ -2623,19 +3492,26 @@ html_code = """<!DOCTYPE html>
     const inputEl = document.getElementById('op-dialog-input');
     const presetsEl = document.getElementById('op-dialog-presets');
     const fbEl = document.getElementById('op-dialog-feedback');
+    const relSym = currentIneqOp ? formatIneqOp(currentIneqOp) : "=";
 
-    eqEl.textContent = formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal);
+    eqEl.textContent = formatExpression(L.xTotal, L.uTotal) + " " + relSym + " " + formatExpression(R.xTotal, R.uTotal);
     inputEl.value = '';
     fbEl.textContent = '';
+    const prevEl = document.getElementById('op-dialog-preview');
+    if (prevEl) { prevEl.style.display = 'none'; prevEl.textContent = ''; }
 
     if (mode === 'div') {
       titleEl.textContent = "➗ Dividir ambos lados";
-      descEl.textContent = "Tú decides entre qué número dividir ambos platillos (ej. 2, 3, -1, -2):";
+      descEl.textContent = currentIneqOp
+        ? "Elige entre qué número dividir ambos lados (si divides entre un negativo, se invierte " + relSym + "):"
+        : "Tú decides entre qué número dividir ambos platillos (ej. 2, 3, -1, -2):";
       symEl.textContent = "÷";
       inputEl.placeholder = "ej: 2";
     } else {
       titleEl.textContent = "✖️ Multiplicar ambos lados";
-      descEl.textContent = "Tú decides por qué número multiplicar ambos platillos (ej. 2, 3, -1):";
+      descEl.textContent = currentIneqOp
+        ? "Elige por qué número multiplicar ambos lados (si multiplicas por un negativo, se invierte " + relSym + "):"
+        : "Tú decides por qué número multiplicar ambos platillos (ej. 2, 3, -1):";
       symEl.textContent = "×";
       inputEl.placeholder = "ej: 2";
     }
@@ -2649,6 +3525,7 @@ html_code = """<!DOCTYPE html>
       b.addEventListener('click', () => {
         inputEl.value = String(num);
         fbEl.textContent = '';
+        updateBalanceOpLivePreview();
         inputEl.focus();
       });
       presetsEl.appendChild(b);
@@ -2680,6 +3557,30 @@ html_code = """<!DOCTYPE html>
       return "Prueba con un factor pequeño como 2, 3 o -1.";
     }
   }
+
+  function updateBalanceOpLivePreview() {
+    const inputEl = document.getElementById('op-dialog-input');
+    const prevEl = document.getElementById('op-dialog-preview');
+    const fbEl = document.getElementById('op-dialog-feedback');
+    if (!inputEl || !prevEl) return;
+    const scalar = parseUserScalar(inputEl.value);
+    if (!scalar || scalar.num === 0) {
+      prevEl.style.display = 'none';
+      return;
+    }
+    const L = getSideStats('left'), R = getSideStats('right');
+    const nxL = currentOpMode === 'div' ? divFrac(L.xTotal, scalar) : mulFrac(L.xTotal, scalar);
+    const nuL = currentOpMode === 'div' ? divFrac(L.uTotal, scalar) : mulFrac(L.uTotal, scalar);
+    const nxR = currentOpMode === 'div' ? divFrac(R.xTotal, scalar) : mulFrac(R.xTotal, scalar);
+    const nuR = currentOpMode === 'div' ? divFrac(R.uTotal, scalar) : mulFrac(R.uTotal, scalar);
+    const sym = currentOpMode === 'div' ? '÷' : '×';
+    const nextRel = currentIneqOp ? formatIneqOp(scalar.num < 0 ? flipIneqOp(currentIneqOp) : currentIneqOp) : "=";
+    const flipTag = (currentIneqOp && scalar.num < 0) ? "  [invierte a " + nextRel + "]" : "";
+    prevEl.textContent = "Vista previa (" + sym + " " + formatFrac(scalar) + "):  " + formatExpression(nxL, nuL) + " " + nextRel + " " + formatExpression(nxR, nuR) + flipTag;
+    prevEl.style.display = 'block';
+    fbEl.textContent = '';
+  }
+  document.getElementById('op-dialog-input').addEventListener('input', updateBalanceOpLivePreview);
 
   function confirmOperationDialog() {
     const inputEl = document.getElementById('op-dialog-input');
@@ -2718,6 +3619,8 @@ html_code = """<!DOCTYPE html>
     movesMade++;
     applyScalarToSideVisually('left', currentOpMode, scalar);
     applyScalarToSideVisually('right', currentOpMode, scalar);
+    const turnedNeg = scalar.num < 0 && currentIneqOp;
+    if (turnedNeg) currentIneqOp = flipIneqOp(currentIneqOp);
     document.getElementById('op-dialog-overlay').style.display = 'none';
 
     sfx.flip();
@@ -2726,12 +3629,14 @@ html_code = """<!DOCTYPE html>
 
     const opSym = currentOpMode === 'div' ? '÷' : '×';
     const opWord = currentOpMode === 'div' ? 'Dividimos' : 'Multiplicamos';
-    const stepMsg = opWord + " ambos lados (" + opSym + " " + formatFrac(scalar) + ")";
+    const negNote = turnedNeg ? " · invierte signo a " + formatIneqOp(currentIneqOp) : "";
+    const stepMsg = opWord + " ambos lados (" + opSym + " " + formatFrac(scalar) + ")" + negNote;
     showToast((currentOpMode === 'div' ? "➗ " : "✖️ ") + stepMsg, true, 3200);
     recordStep(stepMsg);
   }
 
   function flipAllSigns() {
+    if (currentMode === 'symbolic') { flipSymbolicAllSigns(); return; }
     if (state.left.length === 0 && state.right.length === 0) return;
     saveUndoSnapshot();
     movesMade++;
@@ -2744,17 +3649,20 @@ html_code = """<!DOCTYPE html>
     setTimeout(() => {
       state.left = state.left.map(it => ({ ...it, num: -it.num }));
       state.right = state.right.map(it => ({ ...it, num: -it.num }));
+      if (currentIneqOp) currentIneqOp = flipIneqOp(currentIneqOp);
       animateScalePulse('#fb7185');
       renderAll();
       const L = getSideStats('left'), R = getSideStats('right');
-      const eqNow = formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal);
-      showToast("🔄 ¡Signos invertidos! (" + eqNow + ")", true, 2600);
-      recordStep("Cambio de signo global (× -1)");
+      const signSym = currentIneqOp ? formatIneqOp(currentIneqOp) : '=';
+      const eqNow = formatExpression(L.xTotal, L.uTotal) + " " + signSym + " " + formatExpression(R.xTotal, R.uTotal);
+      const flipNote = currentIneqOp ? " · Desigualdad invertida a " + signSym : "";
+      showToast("🔄 ¡Signos invertidos! (" + eqNow + ")" + flipNote, true, 2800);
+      recordStep("Cambio de signo global (× -1)" + (currentIneqOp ? " · gira a " + signSym : ""));
     }, 280);
   }
 
-  function divideBothSides() { openOperationDialog('div'); }
-  function clearDenominators() { openOperationDialog('mul'); }
+  function divideBothSides() { if (currentMode === 'symbolic') { openSymbolicInlineOp('div'); return; } openOperationDialog('div'); }
+  function clearDenominators() { if (currentMode === 'symbolic') { openSymbolicInlineOp('mul'); return; } openOperationDialog('mul'); }
 
   /* =========================================================
      VERIFICACIÓN MANUAL DEL VALOR DE X POR PANTALLA
@@ -2762,36 +3670,76 @@ html_code = """<!DOCTYPE html>
   function syncSolvePromptBar(isIsolated = false, focusInput = false) {
     const bar = document.getElementById('solve-prompt-bar');
     const label = document.getElementById('solve-prompt-label');
+    const prefix = document.getElementById('solve-prompt-prefix');
     const input = document.getElementById('solve-x-input');
     bar.style.display = 'flex';
-    if (isIsolated) {
-      bar.classList.add('isolated');
-      label.style.color = '#a7f3d0';
-      label.textContent = "🎯 ¡X aislada! Escribe su valor:";
+
+    if (currentIneqOp) {
+      if (prefix) prefix.style.display = 'none';
+      input.style.width = '132px';
+      input.placeholder = 'ej: x > 3, x <= -2';
+      if (isIsolated) {
+        bar.classList.add('isolated');
+        label.style.color = '#a7f3d0';
+        label.textContent = "🎯 ¡X aislada! Escribe la inecuación:";
+      } else {
+        bar.classList.remove('isolated');
+        label.style.color = '#fde047';
+        label.textContent = "🎯 Solución (ej. x > 3, x <= -2):";
+      }
     } else {
-      bar.classList.remove('isolated');
-      label.style.color = '#bae6fd';
-      label.textContent = "🎯 ¿Cuánto vale x?";
+      if (prefix) {
+        prefix.style.display = 'inline';
+        prefix.textContent = 'x =';
+      }
+      input.style.width = '105px';
+      input.placeholder = 'ej: 4 o 3/2';
+      if (isIsolated) {
+        bar.classList.add('isolated');
+        label.style.color = '#a7f3d0';
+        label.textContent = "🎯 ¡X aislada! Escribe su valor:";
+      } else {
+        bar.classList.remove('isolated');
+        label.style.color = '#bae6fd';
+        label.textContent = "🎯 ¿Cuánto vale x?";
+      }
     }
+
     if (focusInput && document.activeElement !== input) {
       setTimeout(() => input.focus(), 50);
     }
   }
 
-  function triggerVictoryCelebration(solFrac) {
+  function triggerVictoryCelebration(solFrac, ineqOp = null) {
     if (alreadyScored) return;
     alreadyScored = true;
     clearInterval(timerIntervalId);
+    const untimed = isUntimedLearningMode();
     const elapsedSec = getElapsedSeconds();
-    const timeScore = Math.max(10, 60 - elapsedSec);
+    const earnedXP = untimed ? 60 : Math.max(10, 60 - elapsedSec);
 
     document.getElementById('solve-prompt-bar').style.display = 'none';
     profile.solved++; profile.streak++;
 
-    document.getElementById('victory-kicker').textContent = "¡Ecuación Equilibrada!";
-    const stars = timeScore >= 40 ? '⭐⭐⭐' : (timeScore >= 20 ? '⭐⭐' : '⭐');
+    const activeOp = ineqOp || currentIneqOp;
+    document.getElementById('victory-kicker').textContent = activeOp
+      ? "¡Inecuación Resuelta!"
+      : (untimed ? "¡Concepto Dominado!" : "¡Ecuación Equilibrada!");
+    const stars = untimed ? '⭐⭐⭐' : (earnedXP >= 40 ? '⭐⭐⭐' : (earnedXP >= 20 ? '⭐⭐' : '⭐'));
     document.getElementById('victory-stars').textContent = stars;
-    document.getElementById('victory-sol').textContent = "x = " + formatFrac(solFrac);
+    document.getElementById('victory-sol').textContent = activeOp
+      ? "x " + formatIneqOp(activeOp) + " " + formatFrac(solFrac)
+      : "x = " + formatFrac(solFrac);
+    const nlEl = document.getElementById('ineq-number-line');
+    if (nlEl) {
+      if (activeOp) {
+        nlEl.style.display = 'block';
+        nlEl.innerHTML = buildNumberLineSVG(activeOp, solFrac);
+      } else {
+        nlEl.style.display = 'none';
+        nlEl.innerHTML = '';
+      }
+    }
 
     const decEl = document.getElementById('victory-dec');
     if (solFrac.den > 1) {
@@ -2801,10 +3749,22 @@ html_code = """<!DOCTYPE html>
       decEl.style.display = 'none';
     }
 
-    document.getElementById('vic-time').textContent = elapsedSec + "s";
-    document.getElementById('vic-moves').textContent = String(movesMade);
-    document.getElementById('vic-xp').textContent = timeScore + " pts";
-    addXP(timeScore); sfx.win();
+    if (untimed) {
+      document.getElementById('vic-stat1-lbl').textContent = "Ritmo:";
+      document.getElementById('vic-time').textContent = "Sin reloj";
+      document.getElementById('vic-stat2-lbl').textContent = "Movimientos:";
+      document.getElementById('vic-moves').textContent = String(movesMade);
+      document.getElementById('vic-stat3-lbl').textContent = "Aprendizaje:";
+      document.getElementById('vic-xp').textContent = "+" + earnedXP + " XP";
+    } else {
+      document.getElementById('vic-stat1-lbl').textContent = "Tiempo:";
+      document.getElementById('vic-time').textContent = elapsedSec + "s";
+      document.getElementById('vic-stat2-lbl').textContent = "Movimientos:";
+      document.getElementById('vic-moves').textContent = String(movesMade);
+      document.getElementById('vic-stat3-lbl').textContent = "Puntuación:";
+      document.getElementById('vic-xp').textContent = earnedXP + " pts";
+    }
+    addXP(earnedXP); sfx.win();
     const w = fxCanvas.width, h = fxCanvas.height, pal = ['#fbbf24', '#34d399', '#38bdf8', '#f472b6', '#a78bfa'];
     spawnParticles(w * 0.3, h * 0.35, pal, 45, 9); spawnParticles(w * 0.7, h * 0.35, pal, 45, 9);
     setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 350);
@@ -2852,7 +3812,6 @@ html_code = """<!DOCTYPE html>
       { label: "Sustituimos x = " + solText + ":", expr: subEq }
     ];
 
-    // Línea intermedia con el producto ya operado si alguno de los lados tenía tanto término en x como unidades
     const hasInterLeft = eq.lx.num !== 0 && eq.lu.num !== 0;
     const hasInterRight = eq.rx.num !== 0 && eq.ru.num !== 0;
     if (hasInterLeft || hasInterRight) {
@@ -2869,12 +3828,86 @@ html_code = """<!DOCTYPE html>
     recordStep("Comprobación (x = " + solText + ")", finalEq, lines, true);
   }
 
+  function parseInequalityAnswer(rawStr) {
+    let s = (rawStr || '').trim().replace(',', '.').replace(/\s+/g, '');
+    s = s.replace('≤', '<=').replace('≥', '>=');
+    // Admite tanto formato "x > 3" como "3 < x"
+    const mLeft = s.match(/^x(<=|>=|<|>|=)(.+)$/i);
+    if (mLeft) {
+      const opRaw = mLeft[1];
+      const valStr = mLeft[2];
+      const valFrac = (valStr === '0' || valStr === '-0' || valStr === '+0') ? makeFrac(0, 1) : parseUserScalar(valStr);
+      if (!valFrac) return { error: "⚠️ Número o fracción no válida en '" + valStr + "'" };
+      return { op: opRaw === '=' ? null : opRaw, val: valFrac };
+    }
+    const mRight = s.match(/^(.+?)(<=|>=|<|>|=)x$/i);
+    if (mRight) {
+      const valStr = mRight[1];
+      const opRaw = mRight[2];
+      const valFrac = (valStr === '0' || valStr === '-0' || valStr === '+0') ? makeFrac(0, 1) : parseUserScalar(valStr);
+      if (!valFrac) return { error: "⚠️ Número o fracción no válida en '" + valStr + "'" };
+      return { op: opRaw === '=' ? null : flipIneqOp(opRaw), val: valFrac };
+    }
+    return { error: "⚠️ Escribe la desigualdad completa con x (ej: x > 3, x <= -2 o x >= 1/2)" };
+  }
+
+  function recordInequalityTestSteps(op, boundFrac) {
+    const eq = currentEquation;
+    const sym = formatIneqOp(op);
+    const stepUp = (op === '>' || op === '>=') ? makeFrac(1, 1) : makeFrac(-1, 1);
+    const insideX = addFrac(boundFrac, stepUp);
+    const outsideX = subFrac(boundFrac, stepUp);
+
+    const evalSide = (xc, uc, xVal) => addFrac(mulFrac(xc, xVal), uc);
+    const inL = evalSide(eq.lx, eq.lu, insideX);
+    const inR = evalSide(eq.rx, eq.ru, insideX);
+    const inOk = evalIneqOp(op, inL, inR);
+
+    const outL = evalSide(eq.lx, eq.lu, outsideX);
+    const outR = evalSide(eq.rx, eq.ru, outsideX);
+    const outOk = evalIneqOp(op, outL, outR);
+
+    const lines = [
+      {
+        label: "Dentro (x = " + formatFrac(insideX) + "):",
+        expr: formatFrac(inL) + " " + sym + " " + formatFrac(inR) + (inOk ? " ✔" : " ✘")
+      },
+      {
+        label: "Fuera (x = " + formatFrac(outsideX) + "):",
+        expr: formatFrac(outL) + " " + sym + " " + formatFrac(outR) + (outOk ? " ✘ (no cumple)" : " ✘")
+      }
+    ];
+    recordStep("Comprobación con valores de prueba", "x " + sym + " " + formatFrac(boundFrac), lines, true);
+  }
+
   function checkUserSubmittedX() {
     const raw = (document.getElementById('solve-x-input').value || '').trim().replace(',', '.');
     if (!raw) {
-      showToast("⚠️ Escribe un número o fracción (ej: 4, -2 o 3/2)");
+      showToast(currentIneqOp ? "⚠️ Escribe una desigualdad (ej: x > 3 o x <= -2)" : "⚠️ Escribe un número o fracción (ej: 4, -2 o 3/2)");
       return;
     }
+
+    if (currentIneqOp) {
+      const parsed = parseInequalityAnswer(raw);
+      if (parsed.error) { showToast(parsed.error); return; }
+      const expected = state.xValue;
+      if (!parsed.op) {
+        showToast("⚠️ Es una inecuación: usa <, >, ≤ o ≥ (ej: x " + formatIneqOp(currentIneqOp) + " " + formatFrac(expected) + ")");
+        return;
+      }
+      if (parsed.op === currentIneqOp && eqFrac(parsed.val, expected)) {
+        recordInequalityTestSteps(currentIneqOp, expected);
+        triggerVictoryCelebration(expected, currentIneqOp);
+        return;
+      }
+      sfx.boom();
+      profile.streak = 0;
+      saveProfileToStorage();
+      updateProfileHUD();
+      showToast("❌ Revisa el sentido (" + formatIneqOp(currentIneqOp) + ") o el valor (" + formatFrac(expected) + ")", false, 3000);
+      return;
+    }
+
     let userFrac = null;
     if (raw === '0' || raw === '-0' || raw === '+0') {
       userFrac = makeFrac(0, 1);
@@ -2893,8 +3926,27 @@ html_code = """<!DOCTYPE html>
     } else {
       sfx.boom();
       profile.streak = 0;
+      saveProfileToStorage();
       updateProfileHUD();
-      showToast("❌ x = " + formatFrac(userFrac) + " no equilibra la ecuación. ¡Revisa los platillos!", false, 3000);
+      const L = currentMode === 'symbolic' ? getSymbolicSideTotals('left') : getSideStats('left');
+      const R = currentMode === 'symbolic' ? getSymbolicSideTotals('right') : getSideStats('right');
+      const oneX = makeFrac(1, 1), zero = makeFrac(0, 1);
+      const isIsolated = (eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero)) ||
+                         (eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero));
+      let nextStepHint = "";
+      if (!isIsolated) {
+        if (L.xTotal.num !== 0 && R.xTotal.num !== 0) {
+          nextStepHint = " (Sugerencia: agrupa primero todas las x en un mismo lado)";
+        } else if ((L.xTotal.num !== 0 && L.uTotal.num !== 0) || (R.xTotal.num !== 0 && R.uTotal.num !== 0)) {
+          nextStepHint = " (Sugerencia: pasa primero las unidades al otro lado para dejar la x sola)";
+        } else if (!eqFrac(L.xTotal, oneX) && !eqFrac(R.xTotal, oneX)) {
+          const coef = L.xTotal.num !== 0 ? L.xTotal : R.xTotal;
+          nextStepHint = coef.den > 1
+            ? " (Sugerencia: multiplica ambos lados para quitar el denominador)"
+            : " (Sugerencia: divide ambos lados entre " + formatFrac(coef) + ")";
+        }
+      }
+      showToast("❌ x = " + formatFrac(userFrac) + " no equilibra la ecuación" + nextStepHint, false, 3400);
       const inp = document.getElementById('solve-x-input');
       inp.style.borderColor = '#fb7185';
       setTimeout(() => { inp.style.borderColor = '#34d399'; }, 900);
@@ -2908,6 +3960,7 @@ html_code = """<!DOCTYPE html>
     const elapsedSec = getElapsedSeconds();
 
     profile.streak = 0;
+    saveProfileToStorage();
     updateProfileHUD();
     document.getElementById('solve-prompt-bar').style.display = 'none';
 
@@ -2917,12 +3970,13 @@ html_code = """<!DOCTYPE html>
     let lu = makeFrac(eq.lu.num, eq.lu.den);
     let rx = makeFrac(eq.rx.num, eq.rx.den);
     let ru = makeFrac(eq.ru.num, eq.ru.den);
+    let opNow = eq.op || null;
 
-    // Reiniciar historial para mostrar claramente la guía paso a paso desde la ecuación original
+    const rel = () => (opNow ? formatIneqOp(opNow) : "=");
+
     stepHistory = [];
-    recordStep("Ecuación original", formatExpression(lx, lu) + " = " + formatExpression(rx, ru));
+    recordStep(opNow ? "Inecuación original" : "Ecuación original", formatExpression(lx, lu) + " " + rel() + " " + formatExpression(rx, ru));
 
-    // Paso 1: Si hay denominadores, multiplicar por el MCM
     const dens = [lx.den, lu.den, rx.den, ru.den].filter(d => d > 1);
     if (dens.length > 0) {
       const mcm = dens.reduce((acc, d) => lcm(acc, d), 1);
@@ -2933,62 +3987,57 @@ html_code = """<!DOCTYPE html>
       ru = mulFrac(ru, mcmFrac);
       recordStep(
         "Paso: Multiplicar ambos lados × " + mcm + " (quitar denominadores)",
-        formatExpression(lx, lu) + " = " + formatExpression(rx, ru)
+        formatExpression(lx, lu) + " " + rel() + " " + formatExpression(rx, ru)
       );
     }
 
-    // Decidir en qué lado agrupar las x (donde haya coeficiente mayor, o izquierda en empate)
     const keepLeft = fracToFloat(lx) >= fracToFloat(rx);
 
     if (keepLeft) {
-      // Paso 2: Pasar las x de la derecha a la izquierda cambiando signo
       if (rx.num !== 0) {
         const movedTerm = formatXTerm(negFrac(rx), true);
         lx = subFrac(lx, rx);
         rx = makeFrac(0, 1);
         recordStep(
           "Paso: Pasar " + formatXTerm(makeFrac(eq.rx.num, eq.rx.den), true) + " al otro lado (" + movedTerm + ")",
-          formatExpression(lx, lu) + " = " + formatExpression(rx, ru)
+          formatExpression(lx, lu) + " " + rel() + " " + formatExpression(rx, ru)
         );
       }
-      // Paso 3: Pasar las unidades de la izquierda a la derecha cambiando signo
       if (lu.num !== 0) {
         const movedUnit = formatFrac(negFrac(lu), true);
         ru = subFrac(ru, lu);
         lu = makeFrac(0, 1);
         recordStep(
           "Paso: Pasar las unidades al otro platillo (" + movedUnit + ")",
-          formatExpression(lx, lu) + " = " + formatExpression(rx, ru)
+          formatExpression(lx, lu) + " " + rel() + " " + formatExpression(rx, ru)
         );
       }
-      // Paso 4: Si el coeficiente de x es negativo, invertir signos
       if (lx.num < 0) {
         lx = negFrac(lx);
         ru = negFrac(ru);
+        if (opNow) opNow = flipIneqOp(opNow);
         recordStep(
-          "Paso: Cambiar signos en ambos lados (× -1)",
-          formatExpression(lx, lu) + " = " + formatExpression(rx, ru)
+          "Paso: Cambiar signos en ambos lados (× -1)" + (opNow ? " · invierte a " + rel() : ""),
+          formatExpression(lx, lu) + " " + rel() + " " + formatExpression(rx, ru)
         );
       }
-      // Paso 5: Despejar x dividiendo entre su coeficiente si no es 1
       if (!eqFrac(lx, makeFrac(1, 1))) {
         const coefStr = formatFrac(lx);
         ru = divFrac(ru, lx);
         lx = makeFrac(1, 1);
         recordStep(
           "Paso: Dividir ambos lados entre " + coefStr,
-          "x = " + formatFrac(ru)
+          "x " + rel() + " " + formatFrac(ru)
         );
       }
     } else {
-      // Agrupar x a la derecha
       if (lx.num !== 0) {
         const movedTerm = formatXTerm(negFrac(lx), true);
         rx = subFrac(rx, lx);
         lx = makeFrac(0, 1);
         recordStep(
           "Paso: Pasar las x a la derecha (" + movedTerm + ")",
-          formatExpression(lx, lu) + " = " + formatExpression(rx, ru)
+          formatExpression(lx, lu) + " " + rel() + " " + formatExpression(rx, ru)
         );
       }
       if (ru.num !== 0) {
@@ -2997,15 +4046,16 @@ html_code = """<!DOCTYPE html>
         ru = makeFrac(0, 1);
         recordStep(
           "Paso: Pasar las unidades a la izquierda (" + movedUnit + ")",
-          formatExpression(lx, lu) + " = " + formatExpression(rx, ru)
+          formatExpression(lx, lu) + " " + rel() + " " + formatExpression(rx, ru)
         );
       }
       if (rx.num < 0) {
         rx = negFrac(rx);
         lu = negFrac(lu);
+        if (opNow) opNow = flipIneqOp(opNow);
         recordStep(
-          "Paso: Cambiar signos en ambos lados (× -1)",
-          formatExpression(lx, lu) + " = " + formatExpression(rx, ru)
+          "Paso: Cambiar signos en ambos lados (× -1)" + (opNow ? " · invierte a " + rel() : ""),
+          formatExpression(lx, lu) + " " + rel() + " " + formatExpression(rx, ru)
         );
       }
       if (!eqFrac(rx, makeFrac(1, 1))) {
@@ -3014,12 +4064,13 @@ html_code = """<!DOCTYPE html>
         rx = makeFrac(1, 1);
         recordStep(
           "Paso: Dividir ambos lados entre " + coefStr,
-          formatFrac(lu) + " = x"
+          formatFrac(lu) + " " + rel() + " x"
         );
       }
+      if (opNow) opNow = flipIneqOp(opNow);
     }
 
-    // Colocar la balanza visualmente en estado resuelto (x = solución)
+    currentIneqOp = opNow;
     state.left = [];
     state.right = [];
     if (keepLeft) {
@@ -3031,8 +4082,11 @@ html_code = """<!DOCTYPE html>
     }
     renderAll();
 
-    // Añadir comprobación final en el cuaderno y abrir cuaderno en móvil para ver los pasos
-    recordVerificationSteps(sol);
+    if (opNow) {
+      recordInequalityTestSteps(opNow, sol);
+    } else {
+      recordVerificationSteps(sol);
+    }
     if (window.innerWidth <= 900) {
       document.getElementById('notebook-panel').classList.add('open');
     }
@@ -3040,10 +4094,22 @@ html_code = """<!DOCTYPE html>
     sfx.flip();
     showToast("🏳️ Solución revelada paso a paso en el cuaderno", true, 3200);
 
-    // Mostrar modal resumen con 0 pts por rendirse
     document.getElementById('victory-stars').textContent = '🏳️';
     document.getElementById('victory-kicker').textContent = "Solución Paso a Paso (Revisa el Cuaderno)";
-    document.getElementById('victory-sol').textContent = "x = " + formatFrac(sol);
+    document.getElementById('victory-sol').textContent = opNow
+      ? "x " + formatIneqOp(opNow) + " " + formatFrac(sol)
+      : "x = " + formatFrac(sol);
+
+    const nlEl = document.getElementById('ineq-number-line');
+    if (nlEl) {
+      if (opNow) {
+        nlEl.style.display = 'block';
+        nlEl.innerHTML = buildNumberLineSVG(opNow, sol);
+      } else {
+        nlEl.style.display = 'none';
+        nlEl.innerHTML = '';
+      }
+    }
 
     const decEl = document.getElementById('victory-dec');
     if (sol.den > 1) {
@@ -3053,13 +4119,17 @@ html_code = """<!DOCTYPE html>
       decEl.style.display = 'none';
     }
 
-    document.getElementById('vic-time').textContent = elapsedSec + "s";
+    document.getElementById('vic-stat1-lbl').textContent = isUntimedLearningMode() ? "Ritmo:" : "Tiempo:";
+    document.getElementById('vic-time').textContent = isUntimedLearningMode() ? "Sin reloj" : (elapsedSec + "s");
+    document.getElementById('vic-stat2-lbl').textContent = "Movimientos:";
     document.getElementById('vic-moves').textContent = String(movesMade);
+    document.getElementById('vic-stat3-lbl').textContent = "Puntuación:";
     document.getElementById('vic-xp').textContent = "0 pts";
     setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 550);
   }
 
   function showSmartHint() {
+    if (currentMode === 'symbolic') { showSymbolicHint(); return; }
     document.querySelectorAll('.box').forEach(b => b.classList.remove('hint-glow'));
     for (const l of state.left) {
       const r = state.right.find(it => sameItemSignature(l, it));
@@ -3070,23 +4140,26 @@ html_code = """<!DOCTYPE html>
       }
     }
     const L = getSideStats('left'), R = getSideStats('right');
+    const relSym = currentIneqOp ? formatIneqOp(currentIneqOp) : "=";
     if ((eqFrac(L.xTotal, makeFrac(1, 1)) && L.uTotal.num === 0 && R.xTotal.num === 0) ||
         (eqFrac(R.xTotal, makeFrac(1, 1)) && R.uTotal.num === 0 && L.xTotal.num === 0)) {
       syncSolvePromptBar(true, true);
-      showToast("💡 ¡Ya has aislado la X! Escribe su valor abajo y pulsa Comprobar ✓");
+      showToast(currentIneqOp
+        ? "💡 ¡Ya has aislado la X! Escribe la inecuación abajo (ej: x " + relSym + " " + formatFrac(state.xValue) + ")"
+        : "💡 ¡Ya has aislado la X! Escribe su valor abajo y pulsa Comprobar ✓");
       return;
     }
     if (L.xTotal.num !== 0 && L.uTotal.num === 0 && R.xTotal.num === 0 && !eqFrac(L.xTotal, makeFrac(1, 1))) {
       const hintMsg = L.xTotal.den > 1
-        ? "💡 Tienes " + formatExpression(L.xTotal, makeFrac(0)) + " = " + formatFrac(R.uTotal) + ". Pulsa ✖️ Multiplicar y elige por qué número multiplicar!"
-        : "💡 Tienes " + formatExpression(L.xTotal, makeFrac(0)) + " = " + formatFrac(R.uTotal) + ". Pulsa ➗ Dividir y elige el divisor!";
+        ? "💡 Tienes " + formatExpression(L.xTotal, makeFrac(0)) + " " + relSym + " " + formatFrac(R.uTotal) + ". Pulsa ✖️ Multiplicar y elige por qué número multiplicar!"
+        : "💡 Tienes " + formatExpression(L.xTotal, makeFrac(0)) + " " + relSym + " " + formatFrac(R.uTotal) + ". Pulsa ➗ Dividir y elige el divisor!";
       showToast(hintMsg);
       return;
     }
     if (R.xTotal.num !== 0 && R.uTotal.num === 0 && L.xTotal.num === 0 && !eqFrac(R.xTotal, makeFrac(1, 1))) {
       const hintMsg = R.xTotal.den > 1
-        ? "💡 Tienes " + formatFrac(L.uTotal) + " = " + formatExpression(R.xTotal, makeFrac(0)) + ". Pulsa ✖️ Multiplicar y elige por qué número multiplicar!"
-        : "💡 Tienes " + formatFrac(L.uTotal) + " = " + formatExpression(R.xTotal, makeFrac(0)) + ". Pulsa ➗ Dividir y elige el divisor!";
+        ? "💡 Tienes " + formatFrac(L.uTotal) + " " + relSym + " " + formatExpression(R.xTotal, makeFrac(0)) + ". Pulsa ✖️ Multiplicar y elige por qué número multiplicar!"
+        : "💡 Tienes " + formatFrac(L.uTotal) + " " + relSym + " " + formatExpression(R.xTotal, makeFrac(0)) + ". Pulsa ➗ Dividir y elige el divisor!";
       showToast(hintMsg);
       return;
     }
@@ -3162,7 +4235,6 @@ html_code = """<!DOCTYPE html>
       const absN = Math.abs(item.num);
 
       if (item.kind === 'x' && item.num > 0) {
-        // Área base de +x = baseW * baseH; área de Nx = absN * (baseW * baseH)
         const baseW = isMob ? 56 : 76;
         const baseH = isMob ? 38 : 48;
         const totalArea = baseW * baseH * absN;
@@ -3172,7 +4244,6 @@ html_code = """<!DOCTYPE html>
         el.style.height = h + "px";
         el.style.fontSize = (isMob ? 1.15 : 1.48) * Math.min(1.55, 1 + (absN - 1) * 0.14) + "rem";
       } else if (item.kind === 'u' && item.num > 0) {
-        // Área base de +1 = base * base; área de +N = absN * (base * base)
         const base = isMob ? 34 : 44;
         const totalArea = base * base * absN;
         const w = Math.min(maxInnerW, Math.round(base * Math.sqrt(absN)));
@@ -3181,7 +4252,6 @@ html_code = """<!DOCTYPE html>
         el.style.height = h + "px";
         el.style.fontSize = (isMob ? 0.86 : 1.05) * Math.min(1.6, 1 + (absN - 1) * 0.16) + "rem";
       } else if (item.kind === 'u' && item.num < 0) {
-        // Globo -N: área visual exactamente absN veces el globo -1 (escala lineal = sqrt(absN))
         const baseW = isMob ? 34 : 44;
         const baseH = isMob ? 37 : 48;
         const scale = Math.min(maxInnerW / baseW, Math.sqrt(absN));
@@ -3189,7 +4259,6 @@ html_code = """<!DOCTYPE html>
         el.style.height = Math.round(baseH * scale) + "px";
         el.style.fontSize = (isMob ? 0.86 : 1.05) * Math.min(1.6, 1 + (absN - 1) * 0.16) + "rem";
       } else if (item.kind === 'x' && item.num < 0) {
-        // Globo -Nx: área visual exactamente absN veces el globo -x (escala lineal = sqrt(absN))
         const baseW = isMob ? 48 : 66;
         const baseH = isMob ? 50 : 68;
         const scale = Math.min(maxInnerW / baseW, Math.sqrt(absN));
@@ -3246,79 +4315,106 @@ html_code = """<!DOCTYPE html>
     balloonsContainer.innerHTML = '';
     weightsContainer.innerHTML = '';
 
-    const sorted = [...state[side]].sort((a, b) => {
-      const score = it => (it.num < 0 ? 0 : 10) + (it.kind === 'x' ? 0 : 2) + (it.den > 1 ? 1 : 0);
-      return score(a) - score(b);
-    });
+    const balloons = state[side].filter(i => isBalloon(i));
+    const weights = state[side].filter(i => !isBalloon(i));
 
-    sorted.forEach(item => {
-      const el = createBoxElement(item, side);
-      if (isBalloon(item)) balloonsContainer.appendChild(el);
-      else weightsContainer.appendChild(el);
-    });
+    balloonsContainer.style.display = balloons.length > 0 ? 'flex' : 'none';
+    balloons.forEach(item => balloonsContainer.appendChild(createBoxElement(item, side)));
+
+    weights.sort((a, b) => (a.kind === b.kind ? 0 : (a.kind === 'x' ? -1 : 1)));
+    weights.forEach(item => weightsContainer.appendChild(createBoxElement(item, side)));
   }
 
   function renderAll() {
     renderSideItems('left');
     renderSideItems('right');
+    updateProfileHUD();
 
     const L = getSideStats('left'), R = getSideStats('right');
-    document.getElementById('eq-left').textContent = formatExpression(L.xTotal, L.uTotal);
-    document.getElementById('eq-right').textContent = formatExpression(R.xTotal, R.uTotal);
-
     const diff = fracToFloat(subFrac(R.totalMass, L.totalMass));
     const isBalanced = Math.abs(diff) < 0.0001;
-    targetAngle = isBalanced ? 0 : Math.max(-20, Math.min(20, diff * 2.5));
+    const eqSign = document.getElementById('eq-sign');
+    const pivotCore = document.getElementById('pivot-core');
+    const beamNeedle = document.getElementById('beam-needle');
 
-    const eqSign = document.getElementById('eq-sign'), pivotCore = document.getElementById('pivot-core'), beamNeedle = document.getElementById('beam-needle');
-    const oneX = makeFrac(1, 1);
-    const zero = makeFrac(0, 1);
-    const isSolved = isBalanced && (
-      (eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero)) ||
-      (eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero))
-    );
-
-    if (isSolved) {
-      eqSign.textContent = '='; eqSign.className = 'eq-operator op-eq';
-      pivotCore.setAttribute('fill', '#34d399'); beamNeedle.setAttribute('fill', '#34d399');
-      if (!alreadyScored) {
-        syncSolvePromptBar(true, true);
-      }
-    } else if (isBalanced) {
-      eqSign.textContent = '='; eqSign.className = 'eq-operator op-eq';
-      pivotCore.setAttribute('fill', '#38bdf8'); beamNeedle.setAttribute('fill', '#38bdf8');
-      if (!alreadyScored) syncSolvePromptBar(false, false);
-    } else {
-      eqSign.textContent = diff > 0 ? '<' : '>'; eqSign.className = 'eq-operator op-neq';
-      pivotCore.setAttribute('fill', '#fb7185'); beamNeedle.setAttribute('fill', '#fb7185');
-      if (!alreadyScored) syncSolvePromptBar(false, false);
+    if (!explicitEqTimer) {
+      document.getElementById('eq-left').textContent = formatExpression(L.xTotal, L.uTotal);
+      document.getElementById('eq-right').textContent = formatExpression(R.xTotal, R.uTotal);
     }
 
-    document.getElementById('btn-mirror').disabled = false;
-    document.getElementById('btn-mirror').style.opacity = hasMirrorPairs() ? '1' : '0.68';
+    if (currentIneqOp) {
+      const sym = formatIneqOp(currentIneqOp);
+      eqSign.textContent = sym;
+      eqSign.className = 'eq-operator op-ineq';
+      const isWeakIneq = currentIneqOp === '<=' || currentIneqOp === '>=';
+      // En inecuaciones mostramos inclinación real entre platillos (el más pesado baja, el más ligero sube)
+      targetAngle = isBalanced
+        ? getInequalityVisualTilt(currentIneqOp, false)
+        : Math.max(-20, Math.min(20, diff * 2.5));
 
-    // Dividir y Multiplicar siempre disponibles cuando la balanza está equilibrada para que el usuario decida la operación
-    const btnDiv = document.getElementById('btn-divide');
-    const btnMult = document.getElementById('btn-mult');
-    btnDiv.disabled = !isBalanced;
-    btnMult.disabled = !isBalanced;
-    btnDiv.querySelector('.btn-text-hide').textContent = "Dividir";
-    btnMult.querySelector('.btn-text-hide').textContent = "Multiplicar";
+      if (isWeakIneq && isBalanced) {
+        pivotCore.setAttribute('fill', '#fbbf24');
+        beamNeedle.setAttribute('fill', '#fbbf24');
+        portalPill.classList.add('threshold-hit');
+        portalPill.textContent = "📳 Límite exacto (=) alcanzado · En " + sym + " este borde SÍ cuenta";
+        if (lastIneqThresholdState !== 'hit') {
+          lastIneqThresholdState = 'hit';
+          triggerBoundaryVibration(true);
+        }
+      } else {
+        lastIneqThresholdState = 'away';
+        portalPill.classList.remove('threshold-hit');
+        portalPill.textContent = getDefaultPortalText();
+        pivotCore.setAttribute('fill', '#fbbf24');
+        beamNeedle.setAttribute('fill', '#fbbf24');
+      }
+    } else {
+      lastIneqThresholdState = null;
+      portalPill.classList.remove('threshold-hit');
+      portalPill.textContent = getDefaultPortalText();
+      targetAngle = isBalanced ? 0 : Math.max(-20, Math.min(20, diff * 2.5));
+
+      if (isBalanced) {
+        eqSign.textContent = '=';
+        eqSign.className = 'eq-operator op-eq';
+        pivotCore.setAttribute('fill', '#38bdf8');
+        beamNeedle.setAttribute('fill', '#38bdf8');
+      } else {
+        eqSign.textContent = diff > 0 ? '<' : '>';
+        eqSign.className = 'eq-operator op-neq';
+        pivotCore.setAttribute('fill', '#fb7185');
+        beamNeedle.setAttribute('fill', '#fb7185');
+      }
+    }
+
+    document.getElementById('btn-mirror').disabled = !hasMirrorPairs();
+    document.getElementById('btn-flip-all').disabled = (state.left.length === 0 && state.right.length === 0);
+
+    const canScaleOp = Boolean(currentIneqOp) || isBalanced;
+    document.getElementById('btn-divide').disabled = !canScaleOp;
+    document.getElementById('btn-mult').disabled = !canScaleOp;
+
+    const oneX = makeFrac(1, 1);
+    const zero = makeFrac(0, 1);
+    const hasLeftX = eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero);
+    const hasRightX = eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero);
+    const isIsolated = (hasLeftX || hasRightX) && !alreadyScored;
+    if (!alreadyScored) {
+      syncSolvePromptBar(isIsolated, isIsolated);
+    }
   }
 
-  document.getElementById('btn-solve-x').addEventListener('click', () => {
-    const L = getSideStats('left'), R = getSideStats('right');
-    const oneX = makeFrac(1, 1), zero = makeFrac(0, 1);
-    const isolated = (eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero)) ||
-                     (eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero));
-    syncSolvePromptBar(isolated, true);
-  });
   document.getElementById('btn-submit-x').addEventListener('click', checkUserSubmittedX);
   document.getElementById('solve-x-input').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); checkUserSubmittedX(); }
-    else if (e.key === 'Escape') {
-      e.target.blur();
-    }
+  });
+  document.getElementById('btn-solve-x').addEventListener('click', () => {
+    const inp = document.getElementById('solve-x-input');
+    inp.focus();
+    inp.select();
+    showToast(currentIneqOp
+      ? "🎯 Escribe la solución con x abajo (ej: x > 3, x <= -2) y pulsa Comprobar ✓"
+      : "🎯 Escribe el valor de x abajo y pulsa Comprobar ✓");
   });
 
   document.getElementById('btn-confirm-op').addEventListener('click', confirmOperationDialog);
@@ -3327,103 +4423,687 @@ html_code = """<!DOCTYPE html>
   });
   document.getElementById('op-dialog-input').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); confirmOperationDialog(); }
-    else if (e.key === 'Escape') { document.getElementById('op-dialog-overlay').style.display = 'none'; }
+    if (e.key === 'Escape') { e.preventDefault(); document.getElementById('op-dialog-overlay').style.display = 'none'; }
   });
 
-  window.addEventListener('keydown', e => {
-    if (document.getElementById('custom-modal').style.display === 'flex') {
-      if (e.key === 'Enter' && !document.getElementById('btn-apply-custom').disabled) {
-        document.getElementById('btn-apply-custom').click();
-      } else if (e.key === 'Escape') {
-        document.getElementById('custom-modal').style.display = 'none';
-      }
-      return;
-    }
-    if (document.getElementById('op-dialog-overlay').style.display === 'flex') return;
-    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLastAction(); }
-    else if (e.key.toLowerCase() === 'h') showSmartHint();
-    else if (e.key.toLowerCase() === 's') cancelMirrorPairs();
-    else if (e.key.toLowerCase() === 'i') flipAllSigns();
-    else if (e.key.toLowerCase() === 'd' && !document.getElementById('btn-divide').disabled) divideBothSides();
-    else if (e.key.toLowerCase() === 'm' && !document.getElementById('btn-mult').disabled) clearDenominators();
-    else if (e.key.toLowerCase() === 'r') resetCurrentEquation();
-  });
-
-  function animateLoop() {
+  function updatePhysicsFrame() {
+    const force = (targetAngle - currentAngle) * 0.085;
+    angularVelocity = (angularVelocity + force) * 0.80;
+    currentAngle += angularVelocity;
     const stage = document.getElementById('stage');
-    const w = stage.clientWidth || window.innerWidth;
-    const h = stage.clientHeight || (window.innerHeight - 160);
-    const isMobile = w < 620;
+    const w = stage.clientWidth, h = stage.clientHeight;
     if (fxCanvas.width !== w || fxCanvas.height !== h) { fxCanvas.width = w; fxCanvas.height = h; }
     updateParticles();
+    if (w === 0 || h === 0) { requestAnimationFrame(updatePhysicsFrame); return; }
 
-    angularVelocity = (angularVelocity + (targetAngle - currentAngle) * 0.085) * 0.78;
-    currentAngle += angularVelocity;
+    const cx = w / 2, baseY = h - 92, pivotY = Math.max(150, h * 0.45);
+    const beamHalf = Math.min(265, Math.max(105, w * 0.25));
+    const panW = w < 620 ? Math.min(188, w * 0.44) : 320;
+    const rad = (currentAngle * Math.PI) / 180;
+    const lx = cx - beamHalf * Math.cos(rad), ly = pivotY - beamHalf * Math.sin(rad);
+    const rx = cx + beamHalf * Math.cos(rad), ry = pivotY + beamHalf * Math.sin(rad);
 
-    const cx = w / 2, pivotY = isMobile ? h * 0.74 : h * 0.69;
-    const beamHalfLen = isMobile ? Math.max(85, w * 0.245) : Math.min(w * 0.29, 285);
-    const panWidth = isMobile ? Math.min(188, w * 0.44) : 320;
-    const stemHeight = isMobile ? 34 : 44;
+    document.getElementById('pillar-rod').setAttribute('x', cx - 9);
+    document.getElementById('pillar-rod').setAttribute('y', pivotY);
+    document.getElementById('pillar-rod').setAttribute('height', Math.max(20, baseY - pivotY - 22));
+    document.getElementById('pillar-neck').setAttribute('d', `M ${cx - 24} ${baseY - 22} L ${cx + 24} ${baseY - 22} L ${cx + 34} ${baseY - 12} L ${cx - 34} ${baseY - 12} Z`);
+    document.getElementById('pillar-base-top').setAttribute('d', `M ${cx - 90} ${baseY - 12} L ${cx + 90} ${baseY - 12} L ${cx + 105} ${baseY} L ${cx - 105} ${baseY} Z`);
+    document.getElementById('pillar-base-bottom').setAttribute('x', cx - 110);
+    document.getElementById('pillar-base-bottom').setAttribute('y', baseY);
+    document.getElementById('pillar-base-bottom').setAttribute('width', 220);
 
-    const rod = document.getElementById('pillar-rod');
-    rod.setAttribute('x', cx - 9); rod.setAttribute('y', pivotY); rod.setAttribute('height', Math.max(10, (h - 24) - pivotY));
-    document.getElementById('pillar-neck').setAttribute('d', "M " + (cx - 22) + " " + (h - 24) + " L " + (cx + 22) + " " + (h - 24) + " L " + (cx + 13) + " " + (h - 40) + " L " + (cx - 13) + " " + (h - 40) + " Z");
-    document.getElementById('pillar-base-top').setAttribute('d', "M " + (cx - 82) + " " + (h - 12) + " L " + (cx + 82) + " " + (h - 12) + " L " + (cx + 55) + " " + (h - 26) + " L " + (cx - 55) + " " + (h - 26) + " Z");
-    const baseBot = document.getElementById('pillar-base-bottom');
-    baseBot.setAttribute('x', cx - 90); baseBot.setAttribute('y', h - 12); baseBot.setAttribute('width', 180);
+    document.getElementById('beam-group').setAttribute('transform', `translate(${cx}, ${pivotY}) rotate(${currentAngle})`);
+    document.getElementById('beam-bar').setAttribute('x', -beamHalf - 12);
+    document.getElementById('beam-bar').setAttribute('y', -7);
+    document.getElementById('beam-bar').setAttribute('width', (beamHalf + 12) * 2);
+    document.getElementById('beam-needle').setAttribute('points', `0,-26 -6,-8 6,-8`);
+    document.getElementById('left-rivet').setAttribute('cx', -beamHalf);
+    document.getElementById('right-rivet').setAttribute('cx', beamHalf);
 
-    const arcRadius = isMobile ? 52 : 70;
-    document.getElementById('angle-arc').setAttribute('d', "M " + (cx - arcRadius) + " " + pivotY + " A " + arcRadius + " " + arcRadius + " 0 0 1 " + (cx + arcRadius) + " " + pivotY);
-    const plumb = document.getElementById('center-plumb');
-    plumb.setAttribute('x1', cx); plumb.setAttribute('y1', pivotY - (isMobile ? 65 : 90)); plumb.setAttribute('x2', cx); plumb.setAttribute('y2', pivotY);
-
-    const rad = (currentAngle * Math.PI) / 180, cos = Math.cos(rad), sin = Math.sin(rad);
-    const leftTipX = cx - beamHalfLen * cos, leftTipY = pivotY - beamHalfLen * sin;
-    const rightTipX = cx + beamHalfLen * cos, rightTipY = pivotY + beamHalfLen * sin;
-    const leftPanX = leftTipX, leftPanY = leftTipY - stemHeight;
-    const rightPanX = rightTipX, rightPanY = rightTipY - stemHeight;
-
-    const beamBar = document.getElementById('beam-bar');
-    beamBar.setAttribute('x', cx - beamHalfLen - 14); beamBar.setAttribute('y', pivotY - 7);
-    beamBar.setAttribute('width', (beamHalfLen + 14) * 2);
-    beamBar.setAttribute('transform', "rotate(" + currentAngle + ", " + cx + ", " + pivotY + ")");
-
-    const needleLen = isMobile ? 48 : 64;
-    const needleTipX = cx + needleLen * sin, needleTipY = pivotY - needleLen * cos;
-    document.getElementById('beam-needle').setAttribute('points', needleTipX + "," + needleTipY + " " + (cx - 6 * cos) + "," + (pivotY - 6 * sin) + " " + (cx + 6 * cos) + "," + (pivotY + 6 * sin));
-
-    document.getElementById('left-rivet').setAttribute('cx', leftTipX); document.getElementById('left-rivet').setAttribute('cy', leftTipY);
-    document.getElementById('right-rivet').setAttribute('cx', rightTipX); document.getElementById('right-rivet').setAttribute('cy', rightTipY);
-
-    ['left', 'right'].forEach(side => {
-      const tx = side === 'left' ? leftTipX : rightTipX, ty = side === 'left' ? leftTipY : rightTipY;
-      const px = side === 'left' ? leftPanX : rightPanX, py = side === 'left' ? leftPanY : rightPanY;
-      document.getElementById(side + '-stem-outer').setAttribute('x1', tx); document.getElementById(side + '-stem-outer').setAttribute('y1', ty);
-      document.getElementById(side + '-stem-outer').setAttribute('x2', px); document.getElementById(side + '-stem-outer').setAttribute('y2', py);
-      document.getElementById(side + '-stem-inner').setAttribute('x1', tx); document.getElementById(side + '-stem-inner').setAttribute('y1', ty);
-      document.getElementById(side + '-stem-inner').setAttribute('x2', px); document.getElementById(side + '-stem-inner').setAttribute('y2', py);
-    });
+    const stemH = 26;
+    document.getElementById('left-stem-outer').setAttribute('x1', lx); document.getElementById('left-stem-outer').setAttribute('y1', ly);
+    document.getElementById('left-stem-outer').setAttribute('x2', lx); document.getElementById('left-stem-outer').setAttribute('y2', ly - stemH);
+    document.getElementById('left-stem-inner').setAttribute('x1', lx); document.getElementById('left-stem-inner').setAttribute('y1', ly);
+    document.getElementById('left-stem-inner').setAttribute('x2', lx); document.getElementById('left-stem-inner').setAttribute('y2', ly - stemH);
+    document.getElementById('right-stem-outer').setAttribute('x1', rx); document.getElementById('right-stem-outer').setAttribute('y1', ry);
+    document.getElementById('right-stem-outer').setAttribute('x2', rx); document.getElementById('right-stem-outer').setAttribute('y2', ry - stemH);
+    document.getElementById('right-stem-inner').setAttribute('x1', rx); document.getElementById('right-stem-inner').setAttribute('y1', ry);
+    document.getElementById('right-stem-inner').setAttribute('x2', rx); document.getElementById('right-stem-inner').setAttribute('y2', ry - stemH);
 
     document.getElementById('pivot-ring').setAttribute('cx', cx); document.getElementById('pivot-ring').setAttribute('cy', pivotY);
     document.getElementById('pivot-core').setAttribute('cx', cx); document.getElementById('pivot-core').setAttribute('cy', pivotY);
 
-    const panL = document.getElementById('pan-left');
-    panL.style.width = panWidth + "px"; panL.style.left = leftPanX + "px"; panL.style.top = leftPanY + "px";
-    const panR = document.getElementById('pan-right');
-    panR.style.width = panWidth + "px"; panR.style.left = rightPanX + "px"; panR.style.top = rightPanY + "px";
-
-    requestAnimationFrame(animateLoop);
+    const panL = document.getElementById('pan-left'), panR = document.getElementById('pan-right');
+    panL.style.width = panW + "px"; panR.style.width = panW + "px";
+    panL.style.left = lx + "px"; panL.style.top = (ly - stemH - 6) + "px";
+    panR.style.left = rx + "px"; panR.style.top = (ry - stemH - 6) + "px";
+    requestAnimationFrame(updatePhysicsFrame);
   }
+
+  /* =========================================================
+     MOTOR DEL TALLER SIMBÓLICO (SIN BALANZA)
+     ========================================================= */
+  let symbolicDifficulty = 1;
+  let symState = { xValue: makeFrac(1), left: [], right: [] };
+  let symUndoStack = [];
+  let symDrag = null;
+  let symOpMode = 'div';
+  const symGhost = document.getElementById('sym-ghost-pill');
+
+  function formatSymbolicChipText(term, isFirstOnSide) {
+    const f = makeFrac(term.num, term.den);
+    if (term.kind === 'x') {
+      const core = formatXTerm(f, true);
+      if (!isFirstOnSide && f.num > 0) return '+ ' + core;
+      if (!isFirstOnSide && f.num < 0) return '- ' + formatXTerm(negFrac(f), false);
+      return core;
+    } else {
+      if (isFirstOnSide) return formatFrac(f, false);
+      return f.num > 0 ? '+ ' + formatFrac(f, false) : '- ' + formatFrac(negFrac(f), false);
+    }
+  }
+
+  function getSymbolicSideTotals(side) {
+    let xTotal = makeFrac(0, 1);
+    let uTotal = makeFrac(0, 1);
+    symState[side].forEach(t => {
+      const f = makeFrac(t.num, t.den);
+      if (t.kind === 'x') xTotal = addFrac(xTotal, f);
+      else uTotal = addFrac(uTotal, f);
+    });
+    return { xTotal, uTotal };
+  }
+
+  function getSymbolicEquationText() {
+    const L = getSymbolicSideTotals('left');
+    const R = getSymbolicSideTotals('right');
+    return formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal);
+  }
+
+  function saveSymbolicUndo() {
+    symUndoStack.push({
+      left: JSON.parse(JSON.stringify(symState.left)),
+      right: JSON.parse(JSON.stringify(symState.right)),
+      stepHistory: JSON.parse(JSON.stringify(stepHistory)),
+      movesMade
+    });
+    document.getElementById('btn-undo').disabled = false;
+  }
+
+  function undoSymbolicAction() {
+    if (symUndoStack.length === 0) return;
+    const prev = symUndoStack.pop();
+    symState.left = prev.left;
+    symState.right = prev.right;
+    stepHistory = prev.stepHistory;
+    movesMade = prev.movesMade;
+    document.getElementById('btn-undo').disabled = symUndoStack.length === 0;
+    renderHistory();
+    renderSymbolicBoard();
+    sfx.pop();
+  }
+
+  function buildSymbolicEquation(lvl) {
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    let x_val, lx, lu, rx, ru;
+
+    if (lvl === 1) {
+      x_val = makeFrac(randInt(-6, 8) || 3, 1);
+      lx = makeFrac(randInt(2, 5), 1);
+      rx = makeFrac(0, 1);
+      lu = makeFrac(randInt(-7, 7) || 2, 1);
+      ru = addFrac(mulFrac(lx, x_val), lu);
+    } else if (lvl === 2) {
+      x_val = makeFrac(randInt(-6, 7) || 4, 1);
+      lx = makeFrac(randInt(2, 6), 1);
+      rx = makeFrac(randInt(-3, 4) || 1, 1);
+      if (eqFrac(lx, rx)) lx = addFrac(lx, makeFrac(1, 1));
+      lu = makeFrac(randInt(-8, 8) || -3, 1);
+      ru = addFrac(mulFrac(subFrac(lx, rx), x_val), lu);
+    } else if (lvl === 3) {
+      const den = [2, 3, 4][randInt(0, 2)];
+      x_val = makeFrac(randInt(-5, 7) || 3, den);
+      const cDen = [2, 3][randInt(0, 1)];
+      lx = makeFrac(randInt(1, 4), cDen);
+      rx = makeFrac(Math.random() < 0.5 ? 0 : randInt(-2, 2), cDen);
+      if (eqFrac(lx, rx)) lx = addFrac(lx, makeFrac(1, cDen));
+      lu = makeFrac(randInt(-4, 4), 2);
+      ru = addFrac(mulFrac(subFrac(lx, rx), x_val), lu);
+    } else {
+      const trap = TRAP_EQUATIONS[Math.floor(Math.random() * TRAP_EQUATIONS.length)];
+      return {
+        title: trap.title,
+        skill: trap.skill,
+        x_val: makeFrac(trap.x_val.num, trap.x_val.den),
+        lx: makeFrac(trap.lx.num, trap.lx.den),
+        lu: makeFrac(trap.lu.num, trap.lu.den),
+        rx: makeFrac(trap.rx.num, trap.rx.den),
+        ru: makeFrac(trap.ru.num, trap.ru.den)
+      };
+    }
+
+    return {
+      title: lvl === 3 ? "Taller Simbólico · Fracciones" : "Taller Simbólico · Nivel " + lvl,
+      skill: lvl === 3 ? "Fracciones simbólicas" : ("Nivel simbólico " + lvl),
+      x_val, lx, lu, rx, ru
+    };
+  }
+
+  function applySymbolicEquation(eq) {
+    currentEquation = eq;
+    currentIneqOp = null;
+    markEquationUsed(eq);
+    alreadyScored = false;
+    symState.xValue = makeFrac(eq.x_val.num, eq.x_val.den);
+    symState.left = [];
+    symState.right = [];
+    symUndoStack = [];
+    stepHistory = [];
+    movesMade = 0;
+    nextId = 1;
+
+    if (eq.lx.num !== 0) symState.left.push({ id: nextId++, kind: 'x', num: eq.lx.num, den: eq.lx.den });
+    if (eq.lu.num !== 0) symState.left.push({ id: nextId++, kind: 'u', num: eq.lu.num, den: eq.lu.den });
+    if (eq.rx.num !== 0) symState.right.push({ id: nextId++, kind: 'x', num: eq.rx.num, den: eq.rx.den });
+    if (eq.ru.num !== 0) symState.right.push({ id: nextId++, kind: 'u', num: eq.ru.num, den: eq.ru.den });
+
+    document.getElementById('btn-undo').disabled = true;
+    document.getElementById('victory-overlay').style.display = 'none';
+    document.getElementById('sym-inline-op-box').classList.remove('open');
+    document.getElementById('solve-x-input').value = '';
+    syncSolvePromptBar(false, false);
+
+    startEquationTimer();
+    updateProfileHUD();
+    recordStep('Ecuación inicial', getSymbolicEquationText());
+    renderSymbolicBoard();
+  }
+
+  function loadNextSymbolicEquation() {
+    applySymbolicEquation(buildSymbolicEquation(symbolicDifficulty));
+  }
+
+  function transposeSymbolicTerm(termId, fromSide, animateVisual = false) {
+    const idx = symState[fromSide].findIndex(t => t.id === termId);
+    if (idx === -1) return;
+    const term = symState[fromSide][idx];
+    const toSide = fromSide === 'left' ? 'right' : 'left';
+    const flipped = { id: term.id, kind: term.kind, num: -term.num, den: term.den };
+
+    const doApply = () => {
+      saveSymbolicUndo();
+      movesMade++;
+      symState[fromSide].splice(idx, 1);
+      symState[toSide].push(flipped);
+
+      const oldStr = term.kind === 'x' ? formatXTerm(term, true) : formatFrac(term, true);
+      const newStr = flipped.kind === 'x' ? formatXTerm(flipped, true) : formatFrac(flipped, true);
+      const msg = "Cruza '=': " + oldStr + " → " + newStr;
+
+      sfx.flip();
+      showToast("⚡ " + msg, false, 2000);
+      renderSymbolicBoard();
+      recordStep(msg, getSymbolicEquationText());
+    };
+
+    if (animateVisual) {
+      const chipEl = document.querySelector('.sym-term-chip[data-id="' + termId + '"]');
+      const targetZone = document.getElementById(toSide === 'left' ? 'sym-left-zone' : 'sym-right-zone');
+      if (chipEl && targetZone) {
+        const r1 = chipEl.getBoundingClientRect();
+        const r2 = targetZone.getBoundingClientRect();
+        const dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2);
+        const dy = (r2.top + r2.height / 2) - (r1.top + r1.height / 2);
+        chipEl.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
+        chipEl.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(1.12)';
+        chipEl.style.opacity = '0.35';
+        setTimeout(doApply, 220);
+        return;
+      }
+    }
+    doApply();
+  }
+
+  function simplifySymbolicBothSides() {
+    const before = getSymbolicEquationText();
+    let changed = false;
+
+    ['left', 'right'].forEach(side => {
+      const xTerms = symState[side].filter(t => t.kind === 'x');
+      const uTerms = symState[side].filter(t => t.kind === 'u');
+      if (xTerms.length > 1 || uTerms.length > 1) changed = true;
+    });
+
+    if (!changed) {
+      showToast("ℹ️ Cada lado ya tiene sus términos agrupados", false, 2000);
+      return;
+    }
+
+    document.querySelectorAll('.sym-term-chip').forEach(c => c.classList.add('merging-glow'));
+    sfx.boom();
+
+    setTimeout(() => {
+      saveSymbolicUndo();
+      movesMade++;
+      ['left', 'right'].forEach(side => {
+        const totals = getSymbolicSideTotals(side);
+        symState[side] = [];
+        if (totals.xTotal.num !== 0) symState[side].push({ id: nextId++, kind: 'x', num: totals.xTotal.num, den: totals.xTotal.den });
+        if (totals.uTotal.num !== 0) symState[side].push({ id: nextId++, kind: 'u', num: totals.uTotal.num, den: totals.uTotal.den });
+      });
+
+      const after = getSymbolicEquationText();
+      showToast("➕ Agrupado: " + before + "  ⇒  " + after, true, 2400);
+      renderSymbolicBoard();
+      recordStep("Agrupar términos semejantes", after);
+    }, 220);
+  }
+
+  function flipSymbolicAllSigns() {
+    if (symState.left.length === 0 && symState.right.length === 0) return;
+    saveSymbolicUndo();
+    movesMade++;
+    symState.left = symState.left.map(t => ({ ...t, num: -t.num }));
+    symState.right = symState.right.map(t => ({ ...t, num: -t.num }));
+    sfx.flip();
+    const after = getSymbolicEquationText();
+    showToast("🔄 Signos invertidos (× -1): " + after, true, 2400);
+    renderSymbolicBoard();
+    recordStep("Cambio de signo global (× -1)", after);
+  }
+
+  function getSymbolicInlineSuggestion(L, R, mode) {
+    const activeX = L.xTotal.num !== 0 ? L.xTotal : R.xTotal;
+    if (mode === 'div') {
+      if (activeX.num !== 0 && activeX.den === 1 && Math.abs(activeX.num) > 1) {
+        return "Prueba dividir entre " + activeX.num + " para aislar la x.";
+      }
+      if (activeX.num < 0 && activeX.den === 1) {
+        return "Prueba dividir entre -1 para cambiar el signo.";
+      }
+      return "Prueba con un divisor sencillo como 2, 3, -1 o -2.";
+    } else {
+      const dens = [L.xTotal.den, L.uTotal.den, R.xTotal.den, R.uTotal.den].filter(d => d > 1);
+      if (dens.length > 0) {
+        const mcm = dens.reduce((acc, d) => lcm(acc, d), 1);
+        return "Prueba multiplicar por " + mcm + " (MCM de los denominadores).";
+      }
+      return "Prueba multiplicar por 2, 3 o -1.";
+    }
+  }
+
+  function updateSymbolicInlineLivePreview() {
+    const input = document.getElementById('sym-inline-op-input');
+    const prevEl = document.getElementById('sym-inline-preview');
+    const fb = document.getElementById('sym-inline-feedback');
+    if (!input || !prevEl) return;
+    const scalar = parseUserScalar(input.value);
+    if (!scalar || scalar.num === 0) {
+      prevEl.style.display = 'none';
+      return;
+    }
+    const L = getSymbolicSideTotals('left');
+    const R = getSymbolicSideTotals('right');
+    const nxL = symOpMode === 'div' ? divFrac(L.xTotal, scalar) : mulFrac(L.xTotal, scalar);
+    const nuL = symOpMode === 'div' ? divFrac(L.uTotal, scalar) : mulFrac(L.uTotal, scalar);
+    const nxR = symOpMode === 'div' ? divFrac(R.xTotal, scalar) : mulFrac(R.xTotal, scalar);
+    const nuR = symOpMode === 'div' ? divFrac(R.uTotal, scalar) : mulFrac(R.uTotal, scalar);
+    const sym = symOpMode === 'div' ? '÷' : '×';
+    prevEl.textContent = "Vista previa (" + sym + " " + formatFrac(scalar) + "):  " + formatExpression(nxL, nuL) + " = " + formatExpression(nxR, nuR);
+    prevEl.style.display = 'block';
+    fb.textContent = '';
+  }
+  document.getElementById('sym-inline-op-input').addEventListener('input', updateSymbolicInlineLivePreview);
+
+  function openSymbolicInlineOp(mode) {
+    symOpMode = mode;
+    const box = document.getElementById('sym-inline-op-box');
+    const title = document.getElementById('sym-inline-op-title');
+    const sym = document.getElementById('sym-inline-op-sym');
+    const input = document.getElementById('sym-inline-op-input');
+    const presets = document.getElementById('sym-inline-presets');
+    const fb = document.getElementById('sym-inline-feedback');
+    const prevEl = document.getElementById('sym-inline-preview');
+
+    title.textContent = mode === 'div'
+      ? "➗ Dividir ambos lados entre (ej. 2, -1, 3):"
+      : "✖️ Multiplicar ambos lados por (ej. 2, 3, -1):";
+    sym.textContent = mode === 'div' ? "÷" : "×";
+    input.value = '';
+    fb.textContent = '';
+    if (prevEl) { prevEl.style.display = 'none'; prevEl.textContent = ''; }
+    presets.innerHTML = '';
+
+    const L = getSymbolicSideTotals('left'), R = getSymbolicSideTotals('right');
+    const dens = [L.xTotal.den, L.uTotal.den, R.xTotal.den, R.uTotal.den].filter(d => d > 1);
+    const smartMcm = dens.length > 0 ? dens.reduce((a, b) => lcm(a, b), 1) : null;
+    const presetList = mode === 'mul' && smartMcm && ![2, 3, 4].includes(smartMcm)
+      ? [-1, 2, 3, smartMcm]
+      : [-1, 2, 3, 4];
+
+    presetList.forEach(n => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'op-preset-btn';
+      b.textContent = (mode === 'div' ? '÷ ' : '× ') + n;
+      b.addEventListener('click', () => {
+        input.value = String(n);
+        fb.textContent = '';
+        updateSymbolicInlineLivePreview();
+        input.focus();
+      });
+      presets.appendChild(b);
+    });
+
+    box.classList.add('open');
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function applySymbolicInlineOp() {
+    const input = document.getElementById('sym-inline-op-input');
+    const fb = document.getElementById('sym-inline-feedback');
+    const L = getSymbolicSideTotals('left');
+    const R = getSymbolicSideTotals('right');
+    const scalar = parseUserScalar(input.value);
+    if (!scalar || scalar.num === 0) {
+      fb.textContent = "⚠️ Escribe un número distinto de cero (ej. 2, -1, 3 o 1/2).";
+      return;
+    }
+    if (Math.abs(fracToFloat(scalar)) > 24 || scalar.den > 12) {
+      fb.textContent = "⚠️ Ese número crea coeficientes demasiado grandes o fracciones muy pequeñas. " + getSymbolicInlineSuggestion(L, R, symOpMode);
+      return;
+    }
+
+    saveSymbolicUndo();
+    movesMade++;
+    ['left', 'right'].forEach(side => {
+      symState[side] = symState[side].map(t => {
+        const orig = makeFrac(t.num, t.den);
+        const res = symOpMode === 'div' ? divFrac(orig, scalar) : mulFrac(orig, scalar);
+        return { id: t.id, kind: t.kind, num: res.num, den: res.den };
+      });
+    });
+
+    document.getElementById('sym-inline-op-box').classList.remove('open');
+    sfx.flip();
+    const opSym = symOpMode === 'div' ? '÷' : '×';
+    const opWord = symOpMode === 'div' ? 'Dividimos' : 'Multiplicamos';
+    const after = getSymbolicEquationText();
+    showToast((symOpMode === 'div' ? "➗ " : "✖️ ") + opWord + " ambos lados (" + opSym + " " + formatFrac(scalar) + ")", true, 2400);
+    renderSymbolicBoard();
+    recordStep(opWord + " ambos lados (" + opSym + " " + formatFrac(scalar) + ")", after);
+  }
+
+  function renderSymbolicBoard() {
+    updateProfileHUD();
+    const leftZone = document.getElementById('sym-left-zone');
+    const rightZone = document.getElementById('sym-right-zone');
+    leftZone.innerHTML = '';
+    rightZone.innerHTML = '';
+
+    ['left', 'right'].forEach(side => {
+      const zone = side === 'left' ? leftZone : rightZone;
+      const terms = symState[side];
+      if (terms.length === 0) {
+        const zChip = document.createElement('div');
+        zChip.className = 'sym-term-chip term-zero';
+        zChip.textContent = '0';
+        zone.appendChild(zChip);
+        return;
+      }
+
+      terms.forEach((term, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'sym-term-chip ' + (term.kind === 'x' ? 'term-x' : 'term-u');
+        chip.dataset.id = term.id;
+
+        const txt = document.createElement('span');
+        txt.textContent = formatSymbolicChipText(term, idx === 0);
+        chip.appendChild(txt);
+
+        const arrow = document.createElement('span');
+        arrow.className = 'sym-move-arrow';
+        arrow.textContent = side === 'left' ? '➔ =' : '= ⬅';
+        chip.appendChild(arrow);
+
+        chip.title = "Toca o arrastra al otro lado del '=' (cambiará de signo)";
+
+        chip.addEventListener('pointerdown', e => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          symDrag = {
+            termId: term.id,
+            fromSide: side,
+            term: { ...term },
+            startX: e.clientX,
+            startY: e.clientY,
+            moved: false,
+            chipEl: chip
+          };
+        });
+
+        zone.appendChild(chip);
+      });
+    });
+
+    const L = getSymbolicSideTotals('left');
+    const R = getSymbolicSideTotals('right');
+
+    const fracBar = document.getElementById('sym-frac-breakdown');
+    const fracDetail = document.getElementById('sym-frac-detail');
+    const applyMcmBtn = document.getElementById('sym-btn-apply-mcm');
+    const allDens = [...symState.left, ...symState.right].map(t => t.den).filter(d => d > 1);
+    if (fracBar && fracDetail && applyMcmBtn) {
+      if (allDens.length > 0) {
+        const uniqueDens = [...new Set(allDens)];
+        const mcmVal = uniqueDens.reduce((acc, d) => lcm(acc, d), 1);
+        fracDetail.textContent = "🧩 Denominadores: {" + uniqueDens.join(", ") + "} → MCM = " + mcmVal;
+        applyMcmBtn.textContent = "✖️ Multiplicar × " + mcmVal;
+        applyMcmBtn.dataset.mcm = String(mcmVal);
+        fracBar.classList.add('visible');
+      } else {
+        fracBar.classList.remove('visible');
+      }
+    }
+
+    const oneX = makeFrac(1, 1);
+    const zero = makeFrac(0, 1);
+    const isIsolated = (eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero)) ||
+                       (eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero));
+
+    if (!alreadyScored) {
+      syncSolvePromptBar(isIsolated, isIsolated);
+    }
+  }
+
+  window.addEventListener('pointermove', e => {
+    if (!symDrag) return;
+    const dx = e.clientX - symDrag.startX;
+    const dy = e.clientY - symDrag.startY;
+    if (!symDrag.moved && Math.hypot(dx, dy) > 8) {
+      symDrag.moved = true;
+      symDrag.chipEl.style.opacity = '0.3';
+      symGhost.style.display = 'block';
+    }
+    if (!symDrag.moved) return;
+
+    symGhost.style.left = e.clientX + 'px';
+    symGhost.style.top = e.clientY + 'px';
+
+    const eqStage = document.getElementById('sym-equation-stage').getBoundingClientRect();
+    const midX = eqStage.left + eqStage.width / 2;
+    const crossed = (symDrag.fromSide === 'left' && e.clientX > midX) ||
+                    (symDrag.fromSide === 'right' && e.clientX < midX);
+
+    const origStr = symDrag.term.kind === 'x' ? formatXTerm(symDrag.term, true) : formatFrac(symDrag.term, true);
+    const flipped = { ...symDrag.term, num: -symDrag.term.num };
+    const flipStr = flipped.kind === 'x' ? formatXTerm(flipped, true) : formatFrac(flipped, true);
+
+    if (crossed) {
+      symGhost.classList.add('flipped');
+      symGhost.textContent = origStr + "  ⚡  " + flipStr;
+    } else {
+      symGhost.classList.remove('flipped');
+      symGhost.textContent = origStr;
+    }
+
+    const targetEl = document.getElementById(symDrag.fromSide === 'left' ? 'sym-right-zone' : 'sym-left-zone');
+    targetEl.classList.toggle('drop-target', crossed);
+  }, { passive: false });
+
+  window.addEventListener('pointerup', e => {
+    if (!symDrag) return;
+    const { termId, fromSide, moved, chipEl } = symDrag;
+    symDrag = null;
+    symGhost.style.display = 'none';
+    document.getElementById('sym-left-zone').classList.remove('drop-target');
+    document.getElementById('sym-right-zone').classList.remove('drop-target');
+    if (chipEl) chipEl.style.opacity = '1';
+
+    if (!moved) {
+      transposeSymbolicTerm(termId, fromSide, true);
+      return;
+    }
+
+    const eqStage = document.getElementById('sym-equation-stage').getBoundingClientRect();
+    const midX = eqStage.left + eqStage.width / 2;
+    const crossed = (fromSide === 'left' && e.clientX > midX) ||
+                    (fromSide === 'right' && e.clientX < midX);
+    if (crossed) {
+      transposeSymbolicTerm(termId, fromSide);
+    }
+  });
+
+  function showSymbolicHint() {
+    const L = getSymbolicSideTotals('left');
+    const R = getSymbolicSideTotals('right');
+    const oneX = makeFrac(1, 1);
+    const zero = makeFrac(0, 1);
+
+    if ((eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero)) ||
+        (eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero))) {
+      syncSolvePromptBar(true, true);
+      showToast("💡 ¡Ya tienes la x despejada! Escribe su valor abajo y pulsa Comprobar ✓");
+      return;
+    }
+    if (symState.left.length > 2 || symState.right.length > 2 ||
+        symState.left.filter(t => t.kind === 'x').length > 1 ||
+        symState.left.filter(t => t.kind === 'u').length > 1 ||
+        symState.right.filter(t => t.kind === 'x').length > 1 ||
+        symState.right.filter(t => t.kind === 'u').length > 1) {
+      showToast("💡 Pulsa ➕ Agrupar términos semejantes para reducir cada lado");
+      return;
+    }
+    if (L.xTotal.num !== 0 && R.xTotal.num !== 0) {
+      showToast("💡 Toca o arrastra el término con 'x' de un lado para pasarlo al otro cambiando su signo");
+      return;
+    }
+    if ((L.xTotal.num !== 0 && L.uTotal.num !== 0) || (R.xTotal.num !== 0 && R.uTotal.num !== 0)) {
+      showToast("💡 Toca el número independiente (azul) que acompaña a la x para pasarlo al otro lado cambiando su signo");
+      return;
+    }
+    const activeX = L.xTotal.num !== 0 ? L.xTotal : R.xTotal;
+    if (activeX.den > 1) {
+      showToast("💡 Pulsa ✖️ Multiplicar ambos lados por " + activeX.den + " para quitar el denominador");
+    } else {
+      showToast("💡 Pulsa ➗ Dividir ambos lados entre " + formatFrac(activeX) + " para dejar la x sola");
+    }
+  }
+
+  document.querySelectorAll('.sym-lvl-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sym-lvl-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      symbolicDifficulty = parseInt(btn.dataset.symlvl, 10) || 1;
+      loadNextSymbolicEquation();
+    });
+  });
+
+  document.getElementById('sym-btn-apply-mcm').addEventListener('click', e => {
+    const mcmVal = parseInt(e.currentTarget.dataset.mcm || '1', 10);
+    if (mcmVal <= 1) return;
+    saveSymbolicUndo();
+    movesMade++;
+    const scalar = makeFrac(mcmVal, 1);
+    ['left', 'right'].forEach(side => {
+      symState[side] = symState[side].map(t => {
+        const res = mulFrac(makeFrac(t.num, t.den), scalar);
+        return { id: t.id, kind: t.kind, num: res.num, den: res.den };
+      });
+    });
+    sfx.flip();
+    const after = getSymbolicEquationText();
+    showToast("✖️ Multiplicamos ambos lados × " + mcmVal + " (denominadores eliminados)", true, 2500);
+    renderSymbolicBoard();
+    recordStep("Multiplicar ambos lados por MCM (" + mcmVal + ")", after);
+  });
+
+  document.getElementById('sym-btn-simplify').addEventListener('click', simplifySymbolicBothSides);
+  document.getElementById('sym-btn-sign').addEventListener('click', flipSymbolicAllSigns);
+  document.getElementById('sym-btn-div').addEventListener('click', () => openSymbolicInlineOp('div'));
+  document.getElementById('sym-btn-mul').addEventListener('click', () => openSymbolicInlineOp('mul'));
+  document.getElementById('sym-inline-op-apply').addEventListener('click', applySymbolicInlineOp);
+  document.getElementById('sym-inline-op-cancel').addEventListener('click', () => {
+    document.getElementById('sym-inline-op-box').classList.remove('open');
+  });
+  document.getElementById('sym-inline-op-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); applySymbolicInlineOp(); }
+    if (e.key === 'Escape') { e.preventDefault(); document.getElementById('sym-inline-op-box').classList.remove('open'); }
+  });
+
+  /* =========================================================
+     ATAJOS DE TECLADO RÁPIDOS (Escritorio / Teclado Físico)
+     ========================================================= */
+  window.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
+
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undoLastAction();
+      return;
+    }
+
+    if (isTyping) return;
+    if (!document.getElementById('splash-screen').classList.contains('hidden')) return;
+    if (document.getElementById('custom-modal').style.display === 'flex') return;
+    if (document.getElementById('op-dialog-overlay').style.display === 'flex') return;
+
+    const k = e.key.toLowerCase();
+    if (k === 's') { e.preventDefault(); cancelMirrorPairs(); }
+    else if (k === 'i') { e.preventDefault(); flipAllSigns(); }
+    else if (k === 'd') { e.preventDefault(); divideBothSides(); }
+    else if (k === 'm') { e.preventDefault(); clearDenominators(); }
+    else if (k === 'h') { e.preventDefault(); showSmartHint(); }
+    else if (k === 'r') { e.preventDefault(); resetCurrentEquation(); }
+    else if (k === 'n') { e.preventDefault(); loadNextEquation(); }
+    else if (currentMode === 'symbolic' && (k === 'x' || k === 'u')) {
+      const targetKind = k;
+      const rightTerm = symState.right.find(t => t.kind === targetKind);
+      const leftTerm = symState.left.find(t => t.kind === targetKind);
+      if (targetKind === 'x' && rightTerm) {
+        e.preventDefault();
+        transposeSymbolicTerm(rightTerm.id, 'right', true);
+      } else if (targetKind === 'u' && leftTerm) {
+        e.preventDefault();
+        transposeSymbolicTerm(leftTerm.id, 'left', true);
+      } else if (rightTerm) {
+        e.preventDefault();
+        transposeSymbolicTerm(rightTerm.id, 'right', true);
+      } else if (leftTerm) {
+        e.preventDefault();
+        transposeSymbolicTerm(leftTerm.id, 'left', true);
+      }
+    }
+  });
 
   updateProfileHUD();
   applyEquationToBoard(generateUniqueCampaignEquation());
-  requestAnimationFrame(animateLoop);
+  requestAnimationFrame(updatePhysicsFrame);
 })();
 </script>
 </body>
 </html>
 """
 
-components.html(html_code, height=0, scrolling=False)
+components.html(html_code, height=900, scrolling=False)
