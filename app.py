@@ -186,13 +186,25 @@ html_code = """<!DOCTYPE html>
     line-height: 1.4;
   }
 
-  .mode-cards {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(170px, 215px));
+  .mode-cards-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 14px;
     width: 100%;
-    max-width: 900px;
+    max-width: 940px;
+  }
+  .mode-row {
+    display: grid;
+    gap: 14px;
+    width: 100%;
     justify-content: center;
+  }
+  .mode-row-top {
+    grid-template-columns: repeat(4, minmax(175px, 220px));
+  }
+  .mode-row-bottom {
+    grid-template-columns: repeat(3, minmax(175px, 220px));
   }
   .mode-card {
     position: relative;
@@ -459,7 +471,6 @@ html_code = """<!DOCTYPE html>
     animation: scaleFlip3D 0.62s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Vibración suave al tocar el límite exacto (=) en inecuaciones con <= o >= */
   @keyframes boundaryVibrate {
     0%, 100% { transform: translate(0, 0); }
     15% { transform: translate(-2.5px, -1px); }
@@ -1057,26 +1068,8 @@ html_code = """<!DOCTYPE html>
     font-size: 1.05rem; font-weight: 800; text-align: center; outline: none;
   }
 
-  .achievements-modal {
-    position: fixed; inset: 0; background: rgba(6, 9, 19, 0.8);
-    display: none; align-items: center; justify-content: center; z-index: 150; padding: 16px;
-  }
-  .ach-card { background: #0f172a; border: 1px solid #334155; border-radius: 20px; padding: 20px; width: 420px; max-width: 100%; }
-  .ach-item {
-    display: flex; align-items: center; gap: 12px; padding: 9px; border-radius: 12px;
-    background: rgba(30, 41, 59, 0.45); margin-bottom: 8px; opacity: 0.45;
-  }
-  .ach-item.unlocked { opacity: 1; border: 1px solid rgba(251, 191, 36, 0.45); background: rgba(245, 158, 11, 0.1); }
-
   #fx-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
 
-  /* =========================================================
-     NUEVA SECCIÓN: TALLER SIMBÓLICO (SIN BALANZA)
-     ========================================================= */
-  .mode-cards {
-    grid-template-columns: repeat(5, minmax(150px, 195px));
-    max-width: 1030px;
-  }
   .mode-card.mode-symbolic {
     border-color: rgba(16, 185, 129, 0.5);
     background: linear-gradient(160deg, rgba(6, 78, 59, 0.55) 0%, rgba(23, 33, 56, 0.88) 100%);
@@ -1398,7 +1391,8 @@ html_code = """<!DOCTYPE html>
   }
 
   @media (max-width: 900px) {
-    .mode-cards { grid-template-columns: 1fr; max-width: 370px; gap: 10px; }
+    .mode-cards-layout { max-width: 370px; gap: 10px; }
+    .mode-row-top, .mode-row-bottom { grid-template-columns: 1fr; gap: 10px; }
     .mode-card { display: flex; align-items: center; text-align: left; gap: 14px; padding: 13px 16px; }
     .mode-card .icon { font-size: 1.8rem; margin-bottom: 0; }
     .app-logo-badge { width: 66px; height: 66px; font-size: 2.2rem; margin-bottom: 10px; }
@@ -1454,69 +1448,74 @@ html_code = """<!DOCTYPE html>
 <body>
   <div class="bg-grid"></div>
 
-  <!-- PANTALLA DE BIENVENIDA -->
   <div id="splash-screen">
     <div class="app-logo-badge">⚖️</div>
     <h1 class="app-title">EquilibraX</h1>
     <p class="app-subtitle">Domina las ecuaciones usando pesas que bajan el platillo y globos negativos que tiran hacia arriba.</p>
-    <div class="mode-cards">
-      <div class="mode-card" id="mode-campaign" role="button" tabindex="0">
-        <div class="icon">🚀</div>
-        <div>
-          <h3>Campaña Infinita</h3>
-          <p>Ecuaciones enteras únicas que suben de nivel mientras ganas XP.</p>
+    <div class="mode-cards-layout">
+      <!-- Fila superior (4 tarjetas — Progresión principal) -->
+      <div class="mode-row mode-row-top">
+        <div class="mode-card" id="mode-academy" role="button" tabindex="0">
+          <div class="icon">🎓</div>
+          <div>
+            <h3>Academia Guiada</h3>
+            <p>Aprendizaje inicial paso a paso, desde nivel básico hasta globos negativos.</p>
+          </div>
+        </div>
+        <div class="mode-card" id="mode-campaign" role="button" tabindex="0">
+          <div class="icon">🚀</div>
+          <div>
+            <h3>Campaña Infinita</h3>
+            <p>Práctica libre progresiva con ecuaciones enteras únicas mientras ganas XP.</p>
+          </div>
+        </div>
+        <div class="mode-card mode-fractions" id="mode-fractions" role="button" tabindex="0">
+          <span class="new-pill">NUEVO</span>
+          <div class="icon">🧩</div>
+          <div>
+            <h3>Laboratorio Fracciones</h3>
+            <p>Ampliación con medias pesas (1/2), tercios (1/3) y soluciones exactas a/b.</p>
+          </div>
+        </div>
+        <div class="mode-card mode-symbolic" id="mode-symbolic" role="button" tabindex="0">
+          <span class="new-pill" style="background:linear-gradient(135deg,#059669,#10b981);">SIN BALANZA</span>
+          <div class="icon">✍️</div>
+          <div>
+            <h3>Taller Simbólico</h3>
+            <p>Transición al álgebra escrita sin balanza: mueve términos y despeja paso a paso.</p>
+          </div>
         </div>
       </div>
-      <div class="mode-card" id="mode-academy" role="button" tabindex="0">
-        <div class="icon">🎓</div>
-        <div>
-          <h3>Academia Guiada</h3>
-          <p>10 retos diseñados paso a paso, desde nivel básico hasta globos negativos.</p>
+
+      <!-- Fila inferior (3 tarjetas centradas — Retos avanzados y creación libre) -->
+      <div class="mode-row mode-row-bottom">
+        <div class="mode-card mode-traps" id="mode-traps" role="button" tabindex="0">
+          <span class="new-pill" style="background:linear-gradient(135deg,#e11d48,#f43f5e);">TRAMPAS</span>
+          <div class="icon">🪤</div>
+          <div>
+            <h3>Errores Frecuentes</h3>
+            <p>Retos trampa habituales: -2x = 8, x a la derecha, restas negativas y fracciones.</p>
+          </div>
         </div>
-      </div>
-      <div class="mode-card mode-fractions" id="mode-fractions" role="button" tabindex="0">
-        <span class="new-pill">NUEVO</span>
-        <div class="icon">🧩</div>
-        <div>
-          <h3>Laboratorio Fracciones</h3>
-          <p>Medias pesas (1/2), tercios (1/3), globos fraccionarios y soluciones exactas a/b.</p>
+        <div class="mode-card mode-ineq" id="mode-ineq" role="button" tabindex="0">
+          <span class="new-pill" style="background:linear-gradient(135deg,#d97706,#fbbf24);color:#1e1b04;">NUEVO</span>
+          <div class="icon">📐</div>
+          <div>
+            <h3>Inecuaciones</h3>
+            <p>Desigualdades (&lt;, &gt;, ≤, ≥), inversión de signo y recta real.</p>
+          </div>
         </div>
-      </div>
-      <div class="mode-card mode-symbolic" id="mode-symbolic" role="button" tabindex="0">
-        <span class="new-pill" style="background:linear-gradient(135deg,#059669,#10b981);">SIN BALANZA</span>
-        <div class="icon">✍️</div>
-        <div>
-          <h3>Taller Simbólico</h3>
-          <p>Sin balanza: mueve términos de lado cambiando signo, multiplica y divide paso a paso.</p>
-        </div>
-      </div>
-      <div class="mode-card" id="mode-custom" role="button" tabindex="0">
-        <div class="icon">🛠️</div>
-        <div>
-          <h3>Crear Ecuación</h3>
-          <p>Escribe tu ecuación (con enteros o fracciones como 1/2x + 1 = 5/2).</p>
-        </div>
-      </div>
-      <div class="mode-card mode-traps" id="mode-traps" role="button" tabindex="0">
-        <span class="new-pill" style="background:linear-gradient(135deg,#e11d48,#f43f5e);">TRAMPAS</span>
-        <div class="icon">🪤</div>
-        <div>
-          <h3>Errores Frecuentes</h3>
-          <p>Retos trampa: -2x = 8, x a la derecha, restas negativas y fracciones.</p>
-        </div>
-      </div>
-      <div class="mode-card mode-ineq" id="mode-ineq" role="button" tabindex="0">
-        <span class="new-pill" style="background:linear-gradient(135deg,#d97706,#fbbf24);color:#1e1b04;">NUEVO</span>
-        <div class="icon">📐</div>
-        <div>
-          <h3>Inecuaciones</h3>
-          <p>Desigualdades (&lt;, &gt;, ≤, ≥), giro por signo negativo y recta real.</p>
+        <div class="mode-card" id="mode-custom" role="button" tabindex="0">
+          <div class="icon">🛠️</div>
+          <div>
+            <h3>Crear Ecuación</h3>
+            <p>Editor libre de ecuaciones propias (con enteros o fracciones como 1/2x + 1 = 5/2).</p>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL CONSTRUCTOR DE ECUACIÓN PROPIA -->
   <div class="custom-modal" id="custom-modal">
     <div class="custom-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -1629,7 +1628,6 @@ html_code = """<!DOCTYPE html>
     <div class="stage" id="stage">
       <canvas id="fx-canvas"></canvas>
 
-      <!-- SECCIÓN NUEVA: TALLER SIMBÓLICO SIN BALANZA -->
       <div class="symbolic-arena" id="symbolic-arena">
         <div class="sym-header-bar">
           <div class="sym-badge" id="sym-topic-badge">✍️ Taller Simbólico · Paso a paso sin balanza</div>
@@ -1681,7 +1679,6 @@ html_code = """<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- Ecuación centrada en la pantalla con el '=' sobre la línea divisoria -->
       <div class="eq-board-center">
         <div class="eq-term-left" id="eq-left">2x + 3</div>
         <div class="eq-operator op-eq" id="eq-sign">=</div>
@@ -1692,7 +1689,6 @@ html_code = """<!DOCTYPE html>
       <div class="portal-pill" id="portal-pill">⚡ Cruzar '=' cambia pesa ↔ globo</div>
       <div class="floating-toast" id="floating-toast">Mensaje</div>
 
-      <!-- Barra interactiva permanente para introducir la solución en cualquier momento -->
       <div class="solve-prompt-bar" id="solve-prompt-bar">
         <span style="font-weight:800; font-size:0.83rem; color:#bae6fd;" id="solve-prompt-label">🎯 ¿Cuánto vale x?</span>
         <span id="solve-prompt-prefix" style="font-family:'JetBrains Mono',monospace; font-weight:900; font-size:1.08rem; color:#fff;">x =</span>
@@ -1700,7 +1696,6 @@ html_code = """<!DOCTYPE html>
         <button class="btn-continue" id="btn-submit-x" style="width:auto; padding:7px 13px; font-size:0.83rem; border-radius:10px;">Comprobar ✓</button>
       </div>
 
-      <!-- Modal para que el usuario decida la operación (Dividir o Multiplicar ambos lados) -->
       <div class="op-dialog-overlay" id="op-dialog-overlay">
         <div class="op-dialog-card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1821,9 +1816,6 @@ html_code = """<!DOCTYPE html>
 
 <script>
 (function() {
-  /* =========================================================
-     ARITMÉTICA RACIONAL EXACTA (Fracciones p/q irreducibles)
-     ========================================================= */
   function gcd(a, b) {
     a = Math.abs(Math.round(a));
     b = Math.abs(Math.round(b));
@@ -1963,7 +1955,7 @@ html_code = """<!DOCTYPE html>
     { title: "Nivel 10/10: Maestro del Álgebra", skill: "Síntesis integral entera", x_val: makeFrac(-3), lx: makeFrac(3), lu: makeFrac(-2), rx: makeFrac(1), ru: makeFrac(-8) }
   ];
 
-  let currentIneqOp = null; // null (ecuación '=') o '<' | '>' | '<=' | '>='
+  let currentIneqOp = null;
   let ineqIndex = 0;
   let lastIneqThresholdState = null;
 
@@ -1993,8 +1985,6 @@ html_code = """<!DOCTYPE html>
 
   function getInequalityVisualTilt(op, isBalanced) {
     if (isBalanced) return 0;
-    // En la balanza: ángulo negativo = platillo izquierdo más bajo (más pesado, L > R);
-    // ángulo positivo = platillo derecho más bajo (más pesado, L < R).
     if (op === '>' || op === '>=') return -12;
     if (op === '<' || op === '<=') return 12;
     return 0;
@@ -2271,9 +2261,6 @@ html_code = """<!DOCTYPE html>
     });
   }
 
-  /* =========================================================
-     PARSER & BUILDER DE ECUACIONES PROPIAS (Enteras + Fracciones)
-     ========================================================= */
   let draftCustom = { lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(4) };
   let parsedValidEq = { x_val: makeFrac(3, 2), lx: makeFrac(2), lu: makeFrac(1), rx: makeFrac(0), ru: makeFrac(4) };
 
@@ -2555,10 +2542,6 @@ html_code = """<!DOCTYPE html>
     document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
   });
 
-  /* =========================================================
-     ESTADO DEL TABLERO (FICHAS RACIONALES)
-     Item: { id, kind: 'x' | 'u', num: number, den: number }
-     ========================================================= */
   let currentEquation = null;
   let state = { xValue: makeFrac(1, 1), left: [], right: [] };
   let undoStack = [];
@@ -3445,9 +3428,6 @@ html_code = """<!DOCTYPE html>
     });
   }
 
-  /* =========================================================
-     DIÁLOGO DE OPERACIÓN MANUAL (Dividir / Multiplicar libre)
-     ========================================================= */
   let currentOpMode = 'div';
 
   function parseUserScalar(rawStr) {
@@ -3664,9 +3644,6 @@ html_code = """<!DOCTYPE html>
   function divideBothSides() { if (currentMode === 'symbolic') { openSymbolicInlineOp('div'); return; } openOperationDialog('div'); }
   function clearDenominators() { if (currentMode === 'symbolic') { openSymbolicInlineOp('mul'); return; } openOperationDialog('mul'); }
 
-  /* =========================================================
-     VERIFICACIÓN MANUAL DEL VALOR DE X POR PANTALLA
-     ========================================================= */
   function syncSolvePromptBar(isIsolated = false, focusInput = false) {
     const bar = document.getElementById('solve-prompt-bar');
     const label = document.getElementById('solve-prompt-label');
@@ -3831,7 +3808,6 @@ html_code = """<!DOCTYPE html>
   function parseInequalityAnswer(rawStr) {
     let s = (rawStr || '').trim().replace(',', '.').replace(/\s+/g, '');
     s = s.replace('≤', '<=').replace('≥', '>=');
-    // Admite tanto formato "x > 3" como "3 < x"
     const mLeft = s.match(/^x(<=|>=|<|>|=)(.+)$/i);
     if (mLeft) {
       const opRaw = mLeft[1];
@@ -4347,7 +4323,6 @@ html_code = """<!DOCTYPE html>
       eqSign.textContent = sym;
       eqSign.className = 'eq-operator op-ineq';
       const isWeakIneq = currentIneqOp === '<=' || currentIneqOp === '>=';
-      // En inecuaciones mostramos inclinación real entre platillos (el más pesado baja, el más ligero sube)
       targetAngle = isBalanced
         ? getInequalityVisualTilt(currentIneqOp, false)
         : Math.max(-20, Math.min(20, diff * 2.5));
@@ -4368,145 +4343,148 @@ html_code = """<!DOCTYPE html>
         pivotCore.setAttribute('fill', '#fbbf24');
         beamNeedle.setAttribute('fill', '#fbbf24');
       }
-    } else {
-      lastIneqThresholdState = null;
-      portalPill.classList.remove('threshold-hit');
-      portalPill.textContent = getDefaultPortalText();
-      targetAngle = isBalanced ? 0 : Math.max(-20, Math.min(20, diff * 2.5));
-
-      if (isBalanced) {
-        eqSign.textContent = '=';
-        eqSign.className = 'eq-operator op-eq';
-        pivotCore.setAttribute('fill', '#38bdf8');
-        beamNeedle.setAttribute('fill', '#38bdf8');
-      } else {
-        eqSign.textContent = diff > 0 ? '<' : '>';
-        eqSign.className = 'eq-operator op-neq';
-        pivotCore.setAttribute('fill', '#fb7185');
-        beamNeedle.setAttribute('fill', '#fb7185');
-      }
+      return;
     }
 
-    document.getElementById('btn-mirror').disabled = !hasMirrorPairs();
-    document.getElementById('btn-flip-all').disabled = (state.left.length === 0 && state.right.length === 0);
+    lastIneqThresholdState = null;
+    portalPill.classList.remove('threshold-hit');
+    portalPill.textContent = getDefaultPortalText();
+    targetAngle = isBalanced ? 0 : Math.max(-20, Math.min(20, diff * 2.5));
 
-    const canScaleOp = Boolean(currentIneqOp) || isBalanced;
-    document.getElementById('btn-divide').disabled = !canScaleOp;
-    document.getElementById('btn-mult').disabled = !canScaleOp;
+    if (isBalanced) {
+      eqSign.textContent = '=';
+      eqSign.className = 'eq-operator op-eq';
+      pivotCore.setAttribute('fill', '#38bdf8');
+      beamNeedle.setAttribute('fill', '#38bdf8');
+    } else {
+      eqSign.textContent = diff > 0 ? '<' : '>';
+      eqSign.className = 'eq-operator op-neq';
+      pivotCore.setAttribute('fill', '#fb7185');
+      beamNeedle.setAttribute('fill', '#fb7185');
+    }
 
-    const oneX = makeFrac(1, 1);
-    const zero = makeFrac(0, 1);
-    const hasLeftX = eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero);
-    const hasRightX = eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero);
-    const isIsolated = (hasLeftX || hasRightX) && !alreadyScored;
-    if (!alreadyScored) {
-      syncSolvePromptBar(isIsolated, isIsolated);
+    const oneX = makeFrac(1, 1), zero = makeFrac(0, 1);
+    const isXIsolated = (eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero)) ||
+                        (eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero));
+    if (isXIsolated && !alreadyScored) {
+      syncSolvePromptBar(true, true);
     }
   }
 
-  document.getElementById('btn-submit-x').addEventListener('click', checkUserSubmittedX);
-  document.getElementById('solve-x-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); checkUserSubmittedX(); }
-  });
-  document.getElementById('btn-solve-x').addEventListener('click', () => {
-    const inp = document.getElementById('solve-x-input');
-    inp.focus();
-    inp.select();
-    showToast(currentIneqOp
-      ? "🎯 Escribe la solución con x abajo (ej: x > 3, x <= -2) y pulsa Comprobar ✓"
-      : "🎯 Escribe el valor de x abajo y pulsa Comprobar ✓");
-  });
-
-  document.getElementById('btn-confirm-op').addEventListener('click', confirmOperationDialog);
-  document.getElementById('btn-close-op-dialog').addEventListener('click', () => {
-    document.getElementById('op-dialog-overlay').style.display = 'none';
-  });
-  document.getElementById('op-dialog-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); confirmOperationDialog(); }
-    if (e.key === 'Escape') { e.preventDefault(); document.getElementById('op-dialog-overlay').style.display = 'none'; }
-  });
-
-  function updatePhysicsFrame() {
-    const force = (targetAngle - currentAngle) * 0.085;
-    angularVelocity = (angularVelocity + force) * 0.80;
-    currentAngle += angularVelocity;
+  function layoutScaleGeometry() {
     const stage = document.getElementById('stage');
     const w = stage.clientWidth, h = stage.clientHeight;
-    if (fxCanvas.width !== w || fxCanvas.height !== h) { fxCanvas.width = w; fxCanvas.height = h; }
-    updateParticles();
-    if (w === 0 || h === 0) { requestAnimationFrame(updatePhysicsFrame); return; }
+    if (w <= 0 || h <= 0) return;
+    fxCanvas.width = w; fxCanvas.height = h;
 
-    const cx = w / 2, baseY = h - 92, pivotY = Math.max(150, h * 0.45);
-    const beamHalf = Math.min(265, Math.max(105, w * 0.25));
-    const panW = w < 620 ? Math.min(188, w * 0.44) : 320;
+    const isMob = w <= 900;
+    const dockH = document.querySelector('.dock-bar')?.clientHeight || (isMob ? 78 : 96);
+    const solveH = isMob ? 56 : 64;
+    const usableH = Math.max(240, h - dockH - solveH);
+
+    const cx = w / 2;
+    const baseBottomY = Math.min(h - dockH - solveH - 6, Math.round(h * 0.77));
+    const pivotY = Math.max(145, Math.min(baseBottomY - 125, Math.round(usableH * 0.56) + 52));
+    const beamLen = w < 620 ? Math.min(w * 0.78, 360) : Math.min(w * 0.56, 560);
+    const halfBeam = beamLen / 2;
     const rad = (currentAngle * Math.PI) / 180;
-    const lx = cx - beamHalf * Math.cos(rad), ly = pivotY - beamHalf * Math.sin(rad);
-    const rx = cx + beamHalf * Math.cos(rad), ry = pivotY + beamHalf * Math.sin(rad);
 
+    const rodTopY = pivotY + 12;
+    const rodH = Math.max(40, baseBottomY - 18 - rodTopY);
     document.getElementById('pillar-rod').setAttribute('x', cx - 9);
-    document.getElementById('pillar-rod').setAttribute('y', pivotY);
-    document.getElementById('pillar-rod').setAttribute('height', Math.max(20, baseY - pivotY - 22));
-    document.getElementById('pillar-neck').setAttribute('d', `M ${cx - 24} ${baseY - 22} L ${cx + 24} ${baseY - 22} L ${cx + 34} ${baseY - 12} L ${cx - 34} ${baseY - 12} Z`);
-    document.getElementById('pillar-base-top').setAttribute('d', `M ${cx - 90} ${baseY - 12} L ${cx + 90} ${baseY - 12} L ${cx + 105} ${baseY} L ${cx - 105} ${baseY} Z`);
-    document.getElementById('pillar-base-bottom').setAttribute('x', cx - 110);
-    document.getElementById('pillar-base-bottom').setAttribute('y', baseY);
-    document.getElementById('pillar-base-bottom').setAttribute('width', 220);
+    document.getElementById('pillar-rod').setAttribute('y', rodTopY);
+    document.getElementById('pillar-rod').setAttribute('height', rodH);
 
-    document.getElementById('beam-group').setAttribute('transform', `translate(${cx}, ${pivotY}) rotate(${currentAngle})`);
-    document.getElementById('beam-bar').setAttribute('x', -beamHalf - 12);
+    const neckY = rodTopY + rodH;
+    document.getElementById('pillar-neck').setAttribute('d', "M " + (cx - 18) + " " + (neckY + 8) + " Q " + (cx - 10) + " " + neckY + " " + (cx - 9) + " " + (neckY - 4) + " L " + (cx + 9) + " " + (neckY - 4) + " Q " + (cx + 10) + " " + neckY + " " + (cx + 18) + " " + (neckY + 8) + " Z");
+    document.getElementById('pillar-base-top').setAttribute('d', "M " + (cx - 64) + " " + (baseBottomY - 8) + " Q " + (cx - 58) + " " + (baseBottomY - 16) + " " + (cx - 18) + " " + (baseBottomY - 10) + " L " + (cx + 18) + " " + (baseBottomY - 10) + " Q " + (cx + 58) + " " + (baseBottomY - 16) + " " + (cx + 64) + " " + (baseBottomY - 8) + " Z");
+    document.getElementById('pillar-base-bottom').setAttribute('x', cx - 72);
+    document.getElementById('pillar-base-bottom').setAttribute('y', baseBottomY - 8);
+    document.getElementById('pillar-base-bottom').setAttribute('width', 144);
+
+    document.getElementById('center-plumb').setAttribute('x1', cx);
+    document.getElementById('center-plumb').setAttribute('y1', pivotY - 45);
+    document.getElementById('center-plumb').setAttribute('x2', cx);
+    document.getElementById('center-plumb').setAttribute('y2', baseBottomY - 12);
+
+    const arcR = 34, a1 = (-115 * Math.PI) / 180, a2 = (-65 * Math.PI) / 180;
+    document.getElementById('angle-arc').setAttribute('d', "M " + (cx + arcR * Math.cos(a1)) + " " + (pivotY + arcR * Math.sin(a1)) + " A " + arcR + " " + arcR + " 0 0 1 " + (cx + arcR * Math.cos(a2)) + " " + (pivotY + arcR * Math.sin(a2)));
+
+    const lx = cx - halfBeam * Math.cos(rad), ly = pivotY - halfBeam * Math.sin(rad);
+    const rx = cx + halfBeam * Math.cos(rad), ry = pivotY + halfBeam * Math.sin(rad);
+
+    document.getElementById('beam-group').setAttribute('transform', "translate(" + cx + ", " + pivotY + ") rotate(" + currentAngle + ")");
+    document.getElementById('beam-bar').setAttribute('x', -halfBeam);
     document.getElementById('beam-bar').setAttribute('y', -7);
-    document.getElementById('beam-bar').setAttribute('width', (beamHalf + 12) * 2);
-    document.getElementById('beam-needle').setAttribute('points', `0,-26 -6,-8 6,-8`);
-    document.getElementById('left-rivet').setAttribute('cx', -beamHalf);
-    document.getElementById('right-rivet').setAttribute('cx', beamHalf);
+    document.getElementById('beam-bar').setAttribute('width', beamLen);
+    document.getElementById('beam-needle').setAttribute('points', "0,-16 -7,-5 7,-5");
+    document.getElementById('left-rivet').setAttribute('cx', -halfBeam + 10);
+    document.getElementById('left-rivet').setAttribute('cy', 0);
+    document.getElementById('right-rivet').setAttribute('cx', halfBeam - 10);
+    document.getElementById('right-rivet').setAttribute('cy', 0);
 
-    const stemH = 26;
-    document.getElementById('left-stem-outer').setAttribute('x1', lx); document.getElementById('left-stem-outer').setAttribute('y1', ly);
-    document.getElementById('left-stem-outer').setAttribute('x2', lx); document.getElementById('left-stem-outer').setAttribute('y2', ly - stemH);
-    document.getElementById('left-stem-inner').setAttribute('x1', lx); document.getElementById('left-stem-inner').setAttribute('y1', ly);
-    document.getElementById('left-stem-inner').setAttribute('x2', lx); document.getElementById('left-stem-inner').setAttribute('y2', ly - stemH);
-    document.getElementById('right-stem-outer').setAttribute('x1', rx); document.getElementById('right-stem-outer').setAttribute('y1', ry);
-    document.getElementById('right-stem-outer').setAttribute('x2', rx); document.getElementById('right-stem-outer').setAttribute('y2', ry - stemH);
-    document.getElementById('right-stem-inner').setAttribute('x1', rx); document.getElementById('right-stem-inner').setAttribute('y1', ry);
-    document.getElementById('right-stem-inner').setAttribute('x2', rx); document.getElementById('right-stem-inner').setAttribute('y2', ry - stemH);
+    document.getElementById('pivot-ring').setAttribute('cx', cx);
+    document.getElementById('pivot-ring').setAttribute('cy', pivotY);
+    document.getElementById('pivot-core').setAttribute('cx', cx);
+    document.getElementById('pivot-core').setAttribute('cy', pivotY);
 
-    document.getElementById('pivot-ring').setAttribute('cx', cx); document.getElementById('pivot-ring').setAttribute('cy', pivotY);
-    document.getElementById('pivot-core').setAttribute('cx', cx); document.getElementById('pivot-core').setAttribute('cy', pivotY);
+    const panZone = document.getElementById('pan-left');
+    const panH = panZone ? Math.max(120, panZone.offsetHeight) : (isMob ? 130 : 165);
+    const stemLen = Math.max(46, Math.min(isMob ? 74 : 108, baseBottomY - pivotY - panH - 12));
 
-    const panL = document.getElementById('pan-left'), panR = document.getElementById('pan-right');
-    panL.style.width = panW + "px"; panR.style.width = panW + "px";
-    panL.style.left = lx + "px"; panL.style.top = (ly - stemH - 6) + "px";
-    panR.style.left = rx + "px"; panR.style.top = (ry - stemH - 6) + "px";
-    requestAnimationFrame(updatePhysicsFrame);
+    const lPanX = lx, lPanY = ly + stemLen;
+    const rPanX = rx, rPanY = ry + stemLen;
+
+    ['left-stem-outer', 'left-stem-inner'].forEach(id => {
+      const el = document.getElementById(id);
+      el.setAttribute('x1', lx); el.setAttribute('y1', ly); el.setAttribute('x2', lPanX); el.setAttribute('y2', lPanY);
+    });
+    ['right-stem-outer', 'right-stem-inner'].forEach(id => {
+      const el = document.getElementById(id);
+      el.setAttribute('x1', rx); el.setAttribute('y1', ry); el.setAttribute('x2', rPanX); el.setAttribute('y2', rPanY);
+    });
+
+    const panW = w < 620 ? Math.min(188, w * 0.44) : 320;
+    const panLeftEl = document.getElementById('pan-left'), panRightEl = document.getElementById('pan-right');
+    panLeftEl.style.width = panW + "px"; panLeftEl.style.left = lPanX + "px"; panLeftEl.style.top = lPanY + "px";
+    panRightEl.style.width = panW + "px"; panRightEl.style.left = rPanX + "px"; panRightEl.style.top = rPanY + "px";
   }
 
-  /* =========================================================
-     MOTOR DEL TALLER SIMBÓLICO (SIN BALANZA)
-     ========================================================= */
-  let symbolicDifficulty = 1;
-  let symState = { xValue: makeFrac(1), left: [], right: [] };
-  let symUndoStack = [];
-  let symDrag = null;
-  let symOpMode = 'div';
-  const symGhost = document.getElementById('sym-ghost-pill');
+  function physicsLoop() {
+    const force = (targetAngle - currentAngle) * 0.14;
+    angularVelocity = (angularVelocity + force) * 0.78;
+    currentAngle += angularVelocity;
+    layoutScaleGeometry();
+    updateParticles();
+    requestAnimationFrame(physicsLoop);
+  }
 
-  function formatSymbolicChipText(term, isFirstOnSide) {
-    const f = makeFrac(term.num, term.den);
-    if (term.kind === 'x') {
-      const core = formatXTerm(f, true);
-      if (!isFirstOnSide && f.num > 0) return '+ ' + core;
-      if (!isFirstOnSide && f.num < 0) return '- ' + formatXTerm(negFrac(f), false);
-      return core;
-    } else {
-      if (isFirstOnSide) return formatFrac(f, false);
-      return f.num > 0 ? '+ ' + formatFrac(f, false) : '- ' + formatFrac(negFrac(f), false);
+  let symbolicDifficulty = 1;
+  let symTerms = { left: [], right: [] };
+  let symNextId = 1;
+  let symInlineMode = null;
+  let symDrag = null;
+  const symGhostPill = document.getElementById('sym-ghost-pill');
+
+  function formatSymbolicTermChip(t) {
+    const f = makeFrac(t.num, t.den);
+    if (f.num === 0) return '0';
+    if (t.kind === 'x') {
+      const sign = f.num < 0 ? '-' : '';
+      const absN = Math.abs(f.num);
+      if (f.den === 1) {
+        return sign + (absN === 1 ? 'x' : absN + 'x');
+      }
+      if (absN === 1) return sign + 'x/' + f.den;
+      return sign + '(' + absN + '/' + f.den + ')x';
     }
+    return formatFrac(f, false);
   }
 
   function getSymbolicSideTotals(side) {
     let xTotal = makeFrac(0, 1);
     let uTotal = makeFrac(0, 1);
-    symState[side].forEach(t => {
+    (symTerms[side] || []).forEach(t => {
       const f = makeFrac(t.num, t.den);
       if (t.kind === 'x') xTotal = addFrac(xTotal, f);
       else uTotal = addFrac(uTotal, f);
@@ -4514,79 +4492,46 @@ html_code = """<!DOCTYPE html>
     return { xTotal, uTotal };
   }
 
-  function getSymbolicEquationText() {
-    const L = getSymbolicSideTotals('left');
-    const R = getSymbolicSideTotals('right');
-    return formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal);
-  }
-
-  function saveSymbolicUndo() {
-    symUndoStack.push({
-      left: JSON.parse(JSON.stringify(symState.left)),
-      right: JSON.parse(JSON.stringify(symState.right)),
-      stepHistory: JSON.parse(JSON.stringify(stepHistory)),
-      movesMade
-    });
-    document.getElementById('btn-undo').disabled = false;
-  }
-
-  function undoSymbolicAction() {
-    if (symUndoStack.length === 0) return;
-    const prev = symUndoStack.pop();
-    symState.left = prev.left;
-    symState.right = prev.right;
-    stepHistory = prev.stepHistory;
-    movesMade = prev.movesMade;
-    document.getElementById('btn-undo').disabled = symUndoStack.length === 0;
-    renderHistory();
-    renderSymbolicBoard();
-    sfx.pop();
-  }
-
-  function buildSymbolicEquation(lvl) {
+  function generateSymbolicEquation(diffLevel) {
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-    let x_val, lx, lu, rx, ru;
-
-    if (lvl === 1) {
-      x_val = makeFrac(randInt(-6, 8) || 3, 1);
-      lx = makeFrac(randInt(2, 5), 1);
-      rx = makeFrac(0, 1);
-      lu = makeFrac(randInt(-7, 7) || 2, 1);
-      ru = addFrac(mulFrac(lx, x_val), lu);
-    } else if (lvl === 2) {
-      x_val = makeFrac(randInt(-6, 7) || 4, 1);
-      lx = makeFrac(randInt(2, 6), 1);
-      rx = makeFrac(randInt(-3, 4) || 1, 1);
-      if (eqFrac(lx, rx)) lx = addFrac(lx, makeFrac(1, 1));
-      lu = makeFrac(randInt(-8, 8) || -3, 1);
-      ru = addFrac(mulFrac(subFrac(lx, rx), x_val), lu);
-    } else if (lvl === 3) {
-      const den = [2, 3, 4][randInt(0, 2)];
-      x_val = makeFrac(randInt(-5, 7) || 3, den);
-      const cDen = [2, 3][randInt(0, 1)];
-      lx = makeFrac(randInt(1, 4), cDen);
-      rx = makeFrac(Math.random() < 0.5 ? 0 : randInt(-2, 2), cDen);
-      if (eqFrac(lx, rx)) lx = addFrac(lx, makeFrac(1, cDen));
-      lu = makeFrac(randInt(-4, 4), 2);
-      ru = addFrac(mulFrac(subFrac(lx, rx), x_val), lu);
-    } else {
-      const trap = TRAP_EQUATIONS[Math.floor(Math.random() * TRAP_EQUATIONS.length)];
-      return {
-        title: trap.title,
-        skill: trap.skill,
-        x_val: makeFrac(trap.x_val.num, trap.x_val.den),
-        lx: makeFrac(trap.lx.num, trap.lx.den),
-        lu: makeFrac(trap.lu.num, trap.lu.den),
-        rx: makeFrac(trap.rx.num, trap.rx.den),
-        ru: makeFrac(trap.ru.num, trap.ru.den)
-      };
+    for (const strictSol of [true, false]) {
+      let attempts = 0;
+      while (attempts < 600) {
+        attempts++;
+        let eq = null;
+        if (diffLevel === 1) {
+          const x_val = randInt(1, 8);
+          const a = randInt(1, 3);
+          const b = randInt(-6, 6);
+          const c = a * x_val + b;
+          if (b === 0) continue;
+          eq = { title: "Taller Simbólico · Ecuación básica", x_val: makeFrac(x_val), lx: makeFrac(a), lu: makeFrac(b), rx: makeFrac(0), ru: makeFrac(c) };
+        } else if (diffLevel === 2) {
+          const x_val = randInt(-7, 8); if (x_val === 0) continue;
+          const lx = randInt(2, 5);
+          const rx = randInt(1, 4); if (lx === rx) continue;
+          const lu = randInt(-7, 7);
+          const ru = (lx - rx) * x_val + lu;
+          if (Math.abs(ru) > 12) continue;
+          eq = { title: "Taller Simbólico · Incógnitas a ambos lados", x_val: makeFrac(x_val), lx: makeFrac(lx), lu: makeFrac(lu), rx: makeFrac(rx), ru: makeFrac(ru) };
+        } else if (diffLevel === 3) {
+          const den = [2, 3, 4][randInt(0, 2)];
+          const xNum = randInt(-6, 7) || 2;
+          const sol = makeFrac(xNum, den);
+          const lx = makeFrac(randInt(1, 3), 1);
+          const rx = makeFrac(randInt(0, 1), 1);
+          const lu = makeFrac(randInt(-3, 3), Math.random() < 0.6 ? den : 1);
+          const ru = addFrac(mulFrac(subFrac(lx, rx), sol), lu);
+          if (Math.abs(fracToFloat(ru)) > 10 || ru.den > 6) continue;
+          eq = { title: "Taller Simbólico · Fracciones y MCM", x_val: sol, lx, lu, rx, ru };
+        } else {
+          const trap = TRAP_EQUATIONS[randInt(0, TRAP_EQUATIONS.length - 1)];
+          eq = { ...trap, title: "Taller Simbólico · " + trap.title };
+        }
+        if (eq && !isEquationOrSolutionRepeated(eq, strictSol)) return eq;
+      }
     }
-
-    return {
-      title: lvl === 3 ? "Taller Simbólico · Fracciones" : "Taller Simbólico · Nivel " + lvl,
-      skill: lvl === 3 ? "Fracciones simbólicas" : ("Nivel simbólico " + lvl),
-      x_val, lx, lu, rx, ru
-    };
+    return { title: "Taller Simbólico", x_val: makeFrac(3), lx: makeFrac(2), lu: makeFrac(4), rx: makeFrac(0), ru: makeFrac(10) };
   }
 
   function applySymbolicEquation(eq) {
@@ -4594,149 +4539,141 @@ html_code = """<!DOCTYPE html>
     currentIneqOp = null;
     markEquationUsed(eq);
     alreadyScored = false;
-    symState.xValue = makeFrac(eq.x_val.num, eq.x_val.den);
-    symState.left = [];
-    symState.right = [];
-    symUndoStack = [];
+    state.xValue = makeFrac(eq.x_val.num, eq.x_val.den);
+    undoStack = [];
     stepHistory = [];
     movesMade = 0;
-    nextId = 1;
-
-    if (eq.lx.num !== 0) symState.left.push({ id: nextId++, kind: 'x', num: eq.lx.num, den: eq.lx.den });
-    if (eq.lu.num !== 0) symState.left.push({ id: nextId++, kind: 'u', num: eq.lu.num, den: eq.lu.den });
-    if (eq.rx.num !== 0) symState.right.push({ id: nextId++, kind: 'x', num: eq.rx.num, den: eq.rx.den });
-    if (eq.ru.num !== 0) symState.right.push({ id: nextId++, kind: 'u', num: eq.ru.num, den: eq.ru.den });
-
+    symNextId = 1;
+    symInlineMode = null;
+    document.getElementById('sym-inline-op-box').classList.remove('open');
     document.getElementById('btn-undo').disabled = true;
     document.getElementById('victory-overlay').style.display = 'none';
-    document.getElementById('sym-inline-op-box').classList.remove('open');
     document.getElementById('solve-x-input').value = '';
     syncSolvePromptBar(false, false);
 
+    symTerms = { left: [], right: [] };
+    if (eq.lx.num !== 0) symTerms.left.push({ id: symNextId++, kind: 'x', num: eq.lx.num, den: eq.lx.den });
+    if (eq.lu.num !== 0) symTerms.left.push({ id: symNextId++, kind: 'u', num: eq.lu.num, den: eq.lu.den });
+    if (eq.rx.num !== 0) symTerms.right.push({ id: symNextId++, kind: 'x', num: eq.rx.num, den: eq.rx.den });
+    if (eq.ru.num !== 0) symTerms.right.push({ id: symNextId++, kind: 'u', num: eq.ru.num, den: eq.ru.den });
+
     startEquationTimer();
     updateProfileHUD();
-    recordStep('Ecuación inicial', getSymbolicEquationText());
+    const L = getSymbolicSideTotals('left');
+    const R = getSymbolicSideTotals('right');
+    recordStep("Ecuación inicial (taller simbólico)", formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal));
     renderSymbolicBoard();
   }
 
   function loadNextSymbolicEquation() {
-    applySymbolicEquation(buildSymbolicEquation(symbolicDifficulty));
+    applySymbolicEquation(generateSymbolicEquation(symbolicDifficulty));
   }
 
-  function transposeSymbolicTerm(termId, fromSide, animateVisual = false) {
-    const idx = symState[fromSide].findIndex(t => t.id === termId);
+  function saveSymbolicUndo() {
+    undoStack.push({
+      symTerms: JSON.parse(JSON.stringify(symTerms)),
+      stepHistory: JSON.parse(JSON.stringify(stepHistory)),
+      movesMade
+    });
+    document.getElementById('btn-undo').disabled = false;
+  }
+
+  function undoSymbolicAction() {
+    if (undoStack.length === 0) return;
+    const prev = undoStack.pop();
+    symTerms = prev.symTerms;
+    stepHistory = prev.stepHistory;
+    movesMade = prev.movesMade;
+    document.getElementById('btn-undo').disabled = undoStack.length === 0;
+    renderHistory();
+    renderSymbolicBoard();
+    sfx.pop();
+  }
+
+  function moveSymbolicTermToSide(termId, fromSide, toSide) {
+    if (fromSide === toSide) return;
+    const idx = (symTerms[fromSide] || []).findIndex(t => t.id === termId);
     if (idx === -1) return;
-    const term = symState[fromSide][idx];
-    const toSide = fromSide === 'left' ? 'right' : 'left';
-    const flipped = { id: term.id, kind: term.kind, num: -term.num, den: term.den };
-
-    const doApply = () => {
-      saveSymbolicUndo();
-      movesMade++;
-      symState[fromSide].splice(idx, 1);
-      symState[toSide].push(flipped);
-
-      const oldStr = term.kind === 'x' ? formatXTerm(term, true) : formatFrac(term, true);
-      const newStr = flipped.kind === 'x' ? formatXTerm(flipped, true) : formatFrac(flipped, true);
-      const msg = "Cruza '=': " + oldStr + " → " + newStr;
-
-      sfx.flip();
-      showToast("⚡ " + msg, false, 2000);
-      renderSymbolicBoard();
-      recordStep(msg, getSymbolicEquationText());
-    };
-
-    if (animateVisual) {
-      const chipEl = document.querySelector('.sym-term-chip[data-id="' + termId + '"]');
-      const targetZone = document.getElementById(toSide === 'left' ? 'sym-left-zone' : 'sym-right-zone');
-      if (chipEl && targetZone) {
-        const r1 = chipEl.getBoundingClientRect();
-        const r2 = targetZone.getBoundingClientRect();
-        const dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2);
-        const dy = (r2.top + r2.height / 2) - (r1.top + r1.height / 2);
-        chipEl.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease';
-        chipEl.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(1.12)';
-        chipEl.style.opacity = '0.35';
-        setTimeout(doApply, 220);
-        return;
-      }
-    }
-    doApply();
+    saveSymbolicUndo();
+    movesMade++;
+    const [removed] = symTerms[fromSide].splice(idx, 1);
+    const flipped = { ...removed, num: -removed.num };
+    symTerms[toSide].push(flipped);
+    sfx.flip();
+    const L = getSymbolicSideTotals('left');
+    const R = getSymbolicSideTotals('right');
+    const movedLabel = formatSymbolicTermChip(removed) + " → " + (flipped.num > 0 && flipped.kind === 'u' ? "+" + formatSymbolicTermChip(flipped) : formatSymbolicTermChip(flipped));
+    showToast("↔️ Cruza '=' cambiando signo: " + movedLabel, false, 2000);
+    recordStep("Cruza '=': " + movedLabel, formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal));
+    renderSymbolicBoard();
   }
 
   function simplifySymbolicBothSides() {
-    const before = getSymbolicEquationText();
     let changed = false;
-
-    ['left', 'right'].forEach(side => {
-      const xTerms = symState[side].filter(t => t.kind === 'x');
-      const uTerms = symState[side].filter(t => t.kind === 'u');
-      if (xTerms.length > 1 || uTerms.length > 1) changed = true;
-    });
-
+    saveSymbolicUndo();
+    const mergePairs = [];
+    for (const side of ['left', 'right']) {
+      const xList = symTerms[side].filter(t => t.kind === 'x');
+      const uList = symTerms[side].filter(t => t.kind === 'u');
+      const nextArr = [];
+      if (xList.length > 1) {
+        const sumX = xList.reduce((acc, t) => addFrac(acc, makeFrac(t.num, t.den)), makeFrac(0, 1));
+        if (sumX.num !== 0) nextArr.push({ id: symNextId++, kind: 'x', num: sumX.num, den: sumX.den });
+        mergePairs.push({ side, kind: 'x', count: xList.length });
+        changed = true;
+      } else {
+        nextArr.push(...xList);
+      }
+      if (uList.length > 1) {
+        const sumU = uList.reduce((acc, t) => addFrac(acc, makeFrac(t.num, t.den)), makeFrac(0, 1));
+        if (sumU.num !== 0) nextArr.push({ id: symNextId++, kind: 'u', num: sumU.num, den: sumU.den });
+        mergePairs.push({ side, kind: 'u', count: uList.length });
+        changed = true;
+      } else {
+        nextArr.push(...uList);
+      }
+      symTerms[side] = nextArr;
+    }
     if (!changed) {
-      showToast("ℹ️ Cada lado ya tiene sus términos agrupados", false, 2000);
+      undoStack.pop();
+      document.getElementById('btn-undo').disabled = undoStack.length === 0;
+      showToast("ℹ️ Ya están agrupados los términos semejantes en cada lado", false, 2000);
       return;
     }
-
-    document.querySelectorAll('.sym-term-chip').forEach(c => c.classList.add('merging-glow'));
+    movesMade++;
     sfx.boom();
-
-    setTimeout(() => {
-      saveSymbolicUndo();
-      movesMade++;
-      ['left', 'right'].forEach(side => {
-        const totals = getSymbolicSideTotals(side);
-        symState[side] = [];
-        if (totals.xTotal.num !== 0) symState[side].push({ id: nextId++, kind: 'x', num: totals.xTotal.num, den: totals.xTotal.den });
-        if (totals.uTotal.num !== 0) symState[side].push({ id: nextId++, kind: 'u', num: totals.uTotal.num, den: totals.uTotal.den });
+    const L = getSymbolicSideTotals('left');
+    const R = getSymbolicSideTotals('right');
+    showToast("➕ Términos semejantes agrupados", true, 2000);
+    recordStep("Agrupar términos semejantes", formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal));
+    renderSymbolicBoard();
+    mergePairs.forEach(mp => {
+      document.querySelectorAll('#sym-' + mp.side + '-zone .sym-term-chip.term-' + mp.kind).forEach(el => {
+        el.classList.add('merging-glow');
+        setTimeout(() => el.classList.remove('merging-glow'), 550);
       });
-
-      const after = getSymbolicEquationText();
-      showToast("➕ Agrupado: " + before + "  ⇒  " + after, true, 2400);
-      renderSymbolicBoard();
-      recordStep("Agrupar términos semejantes", after);
-    }, 220);
+    });
   }
 
   function flipSymbolicAllSigns() {
-    if (symState.left.length === 0 && symState.right.length === 0) return;
     saveSymbolicUndo();
     movesMade++;
-    symState.left = symState.left.map(t => ({ ...t, num: -t.num }));
-    symState.right = symState.right.map(t => ({ ...t, num: -t.num }));
+    ['left', 'right'].forEach(side => {
+      symTerms[side] = symTerms[side].map(t => ({ ...t, num: -t.num }));
+    });
     sfx.flip();
-    const after = getSymbolicEquationText();
-    showToast("🔄 Signos invertidos (× -1): " + after, true, 2400);
+    const L = getSymbolicSideTotals('left');
+    const R = getSymbolicSideTotals('right');
+    showToast("🔄 Signos de toda la ecuación invertidos (× -1)", true, 2200);
+    recordStep("Cambiar signo global (× -1)", formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal));
     renderSymbolicBoard();
-    recordStep("Cambio de signo global (× -1)", after);
   }
 
-  function getSymbolicInlineSuggestion(L, R, mode) {
-    const activeX = L.xTotal.num !== 0 ? L.xTotal : R.xTotal;
-    if (mode === 'div') {
-      if (activeX.num !== 0 && activeX.den === 1 && Math.abs(activeX.num) > 1) {
-        return "Prueba dividir entre " + activeX.num + " para aislar la x.";
-      }
-      if (activeX.num < 0 && activeX.den === 1) {
-        return "Prueba dividir entre -1 para cambiar el signo.";
-      }
-      return "Prueba con un divisor sencillo como 2, 3, -1 o -2.";
-    } else {
-      const dens = [L.xTotal.den, L.uTotal.den, R.xTotal.den, R.uTotal.den].filter(d => d > 1);
-      if (dens.length > 0) {
-        const mcm = dens.reduce((acc, d) => lcm(acc, d), 1);
-        return "Prueba multiplicar por " + mcm + " (MCM de los denominadores).";
-      }
-      return "Prueba multiplicar por 2, 3 o -1.";
-    }
-  }
-
-  function updateSymbolicInlineLivePreview() {
+  function updateSymbolicInlinePreview() {
     const input = document.getElementById('sym-inline-op-input');
     const prevEl = document.getElementById('sym-inline-preview');
     const fb = document.getElementById('sym-inline-feedback');
-    if (!input || !prevEl) return;
+    if (!input || !prevEl || !symInlineMode) return;
     const scalar = parseUserScalar(input.value);
     if (!scalar || scalar.num === 0) {
       prevEl.style.display = 'none';
@@ -4744,19 +4681,18 @@ html_code = """<!DOCTYPE html>
     }
     const L = getSymbolicSideTotals('left');
     const R = getSymbolicSideTotals('right');
-    const nxL = symOpMode === 'div' ? divFrac(L.xTotal, scalar) : mulFrac(L.xTotal, scalar);
-    const nuL = symOpMode === 'div' ? divFrac(L.uTotal, scalar) : mulFrac(L.uTotal, scalar);
-    const nxR = symOpMode === 'div' ? divFrac(R.xTotal, scalar) : mulFrac(R.xTotal, scalar);
-    const nuR = symOpMode === 'div' ? divFrac(R.uTotal, scalar) : mulFrac(R.uTotal, scalar);
-    const sym = symOpMode === 'div' ? '÷' : '×';
+    const nxL = symInlineMode === 'div' ? divFrac(L.xTotal, scalar) : mulFrac(L.xTotal, scalar);
+    const nuL = symInlineMode === 'div' ? divFrac(L.uTotal, scalar) : mulFrac(L.uTotal, scalar);
+    const nxR = symInlineMode === 'div' ? divFrac(R.xTotal, scalar) : mulFrac(R.xTotal, scalar);
+    const nuR = symInlineMode === 'div' ? divFrac(R.uTotal, scalar) : mulFrac(R.uTotal, scalar);
+    const sym = symInlineMode === 'div' ? '÷' : '×';
     prevEl.textContent = "Vista previa (" + sym + " " + formatFrac(scalar) + "):  " + formatExpression(nxL, nuL) + " = " + formatExpression(nxR, nuR);
     prevEl.style.display = 'block';
-    fb.textContent = '';
+    if (fb) fb.textContent = '';
   }
-  document.getElementById('sym-inline-op-input').addEventListener('input', updateSymbolicInlineLivePreview);
 
   function openSymbolicInlineOp(mode) {
-    symOpMode = mode;
+    symInlineMode = mode;
     const box = document.getElementById('sym-inline-op-box');
     const title = document.getElementById('sym-inline-op-title');
     const sym = document.getElementById('sym-inline-op-sym');
@@ -4764,24 +4700,13 @@ html_code = """<!DOCTYPE html>
     const presets = document.getElementById('sym-inline-presets');
     const fb = document.getElementById('sym-inline-feedback');
     const prevEl = document.getElementById('sym-inline-preview');
-
-    title.textContent = mode === 'div'
-      ? "➗ Dividir ambos lados entre (ej. 2, -1, 3):"
-      : "✖️ Multiplicar ambos lados por (ej. 2, 3, -1):";
-    sym.textContent = mode === 'div' ? "÷" : "×";
-    input.value = '';
     fb.textContent = '';
     if (prevEl) { prevEl.style.display = 'none'; prevEl.textContent = ''; }
+    input.value = '';
+    title.textContent = mode === 'div' ? "➗ Dividir ambos lados entre:" : "✖️ Multiplicar ambos lados por:";
+    sym.textContent = mode === 'div' ? "÷" : "×";
     presets.innerHTML = '';
-
-    const L = getSymbolicSideTotals('left'), R = getSymbolicSideTotals('right');
-    const dens = [L.xTotal.den, L.uTotal.den, R.xTotal.den, R.uTotal.den].filter(d => d > 1);
-    const smartMcm = dens.length > 0 ? dens.reduce((a, b) => lcm(a, b), 1) : null;
-    const presetList = mode === 'mul' && smartMcm && ![2, 3, 4].includes(smartMcm)
-      ? [-1, 2, 3, smartMcm]
-      : [-1, 2, 3, 4];
-
-    presetList.forEach(n => {
+    [-2, -1, 2, 3, 4, 6].forEach(n => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'op-preset-btn';
@@ -4789,12 +4714,11 @@ html_code = """<!DOCTYPE html>
       b.addEventListener('click', () => {
         input.value = String(n);
         fb.textContent = '';
-        updateSymbolicInlineLivePreview();
+        updateSymbolicInlinePreview();
         input.focus();
       });
       presets.appendChild(b);
     });
-
     box.classList.add('open');
     setTimeout(() => input.focus(), 50);
   }
@@ -4802,304 +4726,272 @@ html_code = """<!DOCTYPE html>
   function applySymbolicInlineOp() {
     const input = document.getElementById('sym-inline-op-input');
     const fb = document.getElementById('sym-inline-feedback');
-    const L = getSymbolicSideTotals('left');
-    const R = getSymbolicSideTotals('right');
     const scalar = parseUserScalar(input.value);
     if (!scalar || scalar.num === 0) {
-      fb.textContent = "⚠️ Escribe un número distinto de cero (ej. 2, -1, 3 o 1/2).";
+      fb.textContent = "⚠️ Escribe un número distinto de cero (ej. 2, -2, 3 o 1/2)";
       return;
     }
-    if (Math.abs(fracToFloat(scalar)) > 24 || scalar.den > 12) {
-      fb.textContent = "⚠️ Ese número crea coeficientes demasiado grandes o fracciones muy pequeñas. " + getSymbolicInlineSuggestion(L, R, symOpMode);
-      return;
-    }
-
     saveSymbolicUndo();
     movesMade++;
     ['left', 'right'].forEach(side => {
-      symState[side] = symState[side].map(t => {
-        const orig = makeFrac(t.num, t.den);
-        const res = symOpMode === 'div' ? divFrac(orig, scalar) : mulFrac(orig, scalar);
-        return { id: t.id, kind: t.kind, num: res.num, den: res.den };
-      });
+      symTerms[side] = symTerms[side].map(t => {
+        const f = makeFrac(t.num, t.den);
+        const res = symInlineMode === 'div' ? divFrac(f, scalar) : mulFrac(f, scalar);
+        return { ...t, num: res.num, den: res.den };
+      }).filter(t => t.num !== 0);
     });
-
     document.getElementById('sym-inline-op-box').classList.remove('open');
     sfx.flip();
-    const opSym = symOpMode === 'div' ? '÷' : '×';
-    const opWord = symOpMode === 'div' ? 'Dividimos' : 'Multiplicamos';
-    const after = getSymbolicEquationText();
-    showToast((symOpMode === 'div' ? "➗ " : "✖️ ") + opWord + " ambos lados (" + opSym + " " + formatFrac(scalar) + ")", true, 2400);
-    renderSymbolicBoard();
-    recordStep(opWord + " ambos lados (" + opSym + " " + formatFrac(scalar) + ")", after);
-  }
-
-  function renderSymbolicBoard() {
-    updateProfileHUD();
-    const leftZone = document.getElementById('sym-left-zone');
-    const rightZone = document.getElementById('sym-right-zone');
-    leftZone.innerHTML = '';
-    rightZone.innerHTML = '';
-
-    ['left', 'right'].forEach(side => {
-      const zone = side === 'left' ? leftZone : rightZone;
-      const terms = symState[side];
-      if (terms.length === 0) {
-        const zChip = document.createElement('div');
-        zChip.className = 'sym-term-chip term-zero';
-        zChip.textContent = '0';
-        zone.appendChild(zChip);
-        return;
-      }
-
-      terms.forEach((term, idx) => {
-        const chip = document.createElement('div');
-        chip.className = 'sym-term-chip ' + (term.kind === 'x' ? 'term-x' : 'term-u');
-        chip.dataset.id = term.id;
-
-        const txt = document.createElement('span');
-        txt.textContent = formatSymbolicChipText(term, idx === 0);
-        chip.appendChild(txt);
-
-        const arrow = document.createElement('span');
-        arrow.className = 'sym-move-arrow';
-        arrow.textContent = side === 'left' ? '➔ =' : '= ⬅';
-        chip.appendChild(arrow);
-
-        chip.title = "Toca o arrastra al otro lado del '=' (cambiará de signo)";
-
-        chip.addEventListener('pointerdown', e => {
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          e.preventDefault();
-          symDrag = {
-            termId: term.id,
-            fromSide: side,
-            term: { ...term },
-            startX: e.clientX,
-            startY: e.clientY,
-            moved: false,
-            chipEl: chip
-          };
-        });
-
-        zone.appendChild(chip);
-      });
-    });
-
     const L = getSymbolicSideTotals('left');
     const R = getSymbolicSideTotals('right');
-
-    const fracBar = document.getElementById('sym-frac-breakdown');
-    const fracDetail = document.getElementById('sym-frac-detail');
-    const applyMcmBtn = document.getElementById('sym-btn-apply-mcm');
-    const allDens = [...symState.left, ...symState.right].map(t => t.den).filter(d => d > 1);
-    if (fracBar && fracDetail && applyMcmBtn) {
-      if (allDens.length > 0) {
-        const uniqueDens = [...new Set(allDens)];
-        const mcmVal = uniqueDens.reduce((acc, d) => lcm(acc, d), 1);
-        fracDetail.textContent = "🧩 Denominadores: {" + uniqueDens.join(", ") + "} → MCM = " + mcmVal;
-        applyMcmBtn.textContent = "✖️ Multiplicar × " + mcmVal;
-        applyMcmBtn.dataset.mcm = String(mcmVal);
-        fracBar.classList.add('visible');
-      } else {
-        fracBar.classList.remove('visible');
-      }
-    }
-
-    const oneX = makeFrac(1, 1);
-    const zero = makeFrac(0, 1);
-    const isIsolated = (eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero)) ||
-                       (eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero));
-
-    if (!alreadyScored) {
-      syncSolvePromptBar(isIsolated, isIsolated);
-    }
+    const opLabel = (symInlineMode === 'div' ? "Dividir entre " : "Multiplicar por ") + formatFrac(scalar);
+    showToast("✓ " + opLabel, true, 2200);
+    recordStep(opLabel, formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal));
+    renderSymbolicBoard();
   }
-
-  window.addEventListener('pointermove', e => {
-    if (!symDrag) return;
-    const dx = e.clientX - symDrag.startX;
-    const dy = e.clientY - symDrag.startY;
-    if (!symDrag.moved && Math.hypot(dx, dy) > 8) {
-      symDrag.moved = true;
-      symDrag.chipEl.style.opacity = '0.3';
-      symGhost.style.display = 'block';
-    }
-    if (!symDrag.moved) return;
-
-    symGhost.style.left = e.clientX + 'px';
-    symGhost.style.top = e.clientY + 'px';
-
-    const eqStage = document.getElementById('sym-equation-stage').getBoundingClientRect();
-    const midX = eqStage.left + eqStage.width / 2;
-    const crossed = (symDrag.fromSide === 'left' && e.clientX > midX) ||
-                    (symDrag.fromSide === 'right' && e.clientX < midX);
-
-    const origStr = symDrag.term.kind === 'x' ? formatXTerm(symDrag.term, true) : formatFrac(symDrag.term, true);
-    const flipped = { ...symDrag.term, num: -symDrag.term.num };
-    const flipStr = flipped.kind === 'x' ? formatXTerm(flipped, true) : formatFrac(flipped, true);
-
-    if (crossed) {
-      symGhost.classList.add('flipped');
-      symGhost.textContent = origStr + "  ⚡  " + flipStr;
-    } else {
-      symGhost.classList.remove('flipped');
-      symGhost.textContent = origStr;
-    }
-
-    const targetEl = document.getElementById(symDrag.fromSide === 'left' ? 'sym-right-zone' : 'sym-left-zone');
-    targetEl.classList.toggle('drop-target', crossed);
-  }, { passive: false });
-
-  window.addEventListener('pointerup', e => {
-    if (!symDrag) return;
-    const { termId, fromSide, moved, chipEl } = symDrag;
-    symDrag = null;
-    symGhost.style.display = 'none';
-    document.getElementById('sym-left-zone').classList.remove('drop-target');
-    document.getElementById('sym-right-zone').classList.remove('drop-target');
-    if (chipEl) chipEl.style.opacity = '1';
-
-    if (!moved) {
-      transposeSymbolicTerm(termId, fromSide, true);
-      return;
-    }
-
-    const eqStage = document.getElementById('sym-equation-stage').getBoundingClientRect();
-    const midX = eqStage.left + eqStage.width / 2;
-    const crossed = (fromSide === 'left' && e.clientX > midX) ||
-                    (fromSide === 'right' && e.clientX < midX);
-    if (crossed) {
-      transposeSymbolicTerm(termId, fromSide);
-    }
-  });
 
   function showSymbolicHint() {
     const L = getSymbolicSideTotals('left');
     const R = getSymbolicSideTotals('right');
-    const oneX = makeFrac(1, 1);
-    const zero = makeFrac(0, 1);
-
+    const oneX = makeFrac(1, 1), zero = makeFrac(0, 1);
     if ((eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero)) ||
         (eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero))) {
       syncSolvePromptBar(true, true);
-      showToast("💡 ¡Ya tienes la x despejada! Escribe su valor abajo y pulsa Comprobar ✓");
+      showToast("💡 ¡Ya has aislado x! Escribe su valor abajo y pulsa Comprobar ✓", true, 3000);
       return;
     }
-    if (symState.left.length > 2 || symState.right.length > 2 ||
-        symState.left.filter(t => t.kind === 'x').length > 1 ||
-        symState.left.filter(t => t.kind === 'u').length > 1 ||
-        symState.right.filter(t => t.kind === 'x').length > 1 ||
-        symState.right.filter(t => t.kind === 'u').length > 1) {
-      showToast("💡 Pulsa ➕ Agrupar términos semejantes para reducir cada lado");
+    const dens = [...symTerms.left, ...symTerms.right].map(t => t.den).filter(d => d > 1);
+    if (dens.length > 0) {
+      const mcm = dens.reduce((acc, d) => lcm(acc, d), 1);
+      showToast("💡 Tienes fracciones: multiplica ambos lados por el MCM (" + mcm + ") para quitar denominadores", false, 3200);
       return;
     }
     if (L.xTotal.num !== 0 && R.xTotal.num !== 0) {
-      showToast("💡 Toca o arrastra el término con 'x' de un lado para pasarlo al otro cambiando su signo");
+      showToast("💡 Tienes términos con x a ambos lados: arrastra o toca una x para pasarla al otro lado", false, 3000);
       return;
     }
-    if ((L.xTotal.num !== 0 && L.uTotal.num !== 0) || (R.xTotal.num !== 0 && R.uTotal.num !== 0)) {
-      showToast("💡 Toca el número independiente (azul) que acompaña a la x para pasarlo al otro lado cambiando su signo");
+    if (L.xTotal.num !== 0 && L.uTotal.num !== 0) {
+      showToast("💡 Pasa el número " + formatFrac(L.uTotal) + " al lado derecho (cambia de signo)", false, 3000);
+      return;
+    }
+    if (R.xTotal.num !== 0 && R.uTotal.num !== 0) {
+      showToast("💡 Pasa el número " + formatFrac(R.uTotal) + " al lado izquierdo (cambia de signo)", false, 3000);
       return;
     }
     const activeX = L.xTotal.num !== 0 ? L.xTotal : R.xTotal;
-    if (activeX.den > 1) {
-      showToast("💡 Pulsa ✖️ Multiplicar ambos lados por " + activeX.den + " para quitar el denominador");
-    } else {
-      showToast("💡 Pulsa ➗ Dividir ambos lados entre " + formatFrac(activeX) + " para dejar la x sola");
+    if (!eqFrac(activeX, oneX)) {
+      showToast("💡 Divide ambos lados entre " + formatFrac(activeX) + " para dejar x sola", false, 3000);
+    }
+  }
+
+  function startSymbolicTermDrag(e, term, side) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    const flippedNum = -term.num;
+    const flippedLabel = (flippedNum > 0 && term.kind === 'u' ? "+" : "") + formatSymbolicTermChip({ ...term, num: flippedNum });
+    symDrag = {
+      term,
+      fromSide: side,
+      targetSide: null,
+      el: e.currentTarget,
+      flippedLabel
+    };
+    e.currentTarget.style.opacity = '0.35';
+    symGhostPill.textContent = formatSymbolicTermChip(term) + " → " + flippedLabel;
+    symGhostPill.className = "sym-ghost-pill flipped";
+    symGhostPill.style.left = e.clientX + "px";
+    symGhostPill.style.top = e.clientY + "px";
+    symGhostPill.style.display = 'block';
+    sfx.pop();
+  }
+
+  window.addEventListener('pointermove', e => {
+    if (!symDrag) return;
+    symGhostPill.style.left = e.clientX + "px";
+    symGhostPill.style.top = e.clientY + "px";
+    const leftZ = document.getElementById('sym-left-zone');
+    const rightZ = document.getElementById('sym-right-zone');
+    const overL = isInside(e.clientX, e.clientY, leftZ);
+    const overR = isInside(e.clientX, e.clientY, rightZ);
+    leftZ.classList.toggle('drop-target', overL && symDrag.fromSide !== 'left');
+    rightZ.classList.toggle('drop-target', overR && symDrag.fromSide !== 'right');
+    symDrag.targetSide = overL ? 'left' : (overR ? 'right' : null);
+  }, { passive: false });
+
+  window.addEventListener('pointerup', e => {
+    if (!symDrag) return;
+    const d = symDrag;
+    symDrag = null;
+    symGhostPill.style.display = 'none';
+    if (d.el) d.el.style.opacity = '1';
+    document.getElementById('sym-left-zone').classList.remove('drop-target');
+    document.getElementById('sym-right-zone').classList.remove('drop-target');
+    if (d.targetSide && d.targetSide !== d.fromSide) {
+      moveSymbolicTermToSide(d.term.id, d.fromSide, d.targetSide);
+    }
+  });
+
+  function renderSymbolicSide(side) {
+    const zone = document.getElementById('sym-' + side + '-zone');
+    zone.innerHTML = '';
+    const list = symTerms[side] || [];
+    if (list.length === 0) {
+      const zeroChip = document.createElement('div');
+      zeroChip.className = 'sym-term-chip term-zero';
+      zeroChip.textContent = '0';
+      zone.appendChild(zeroChip);
+      return;
+    }
+    list.forEach((term, idx) => {
+      const chip = document.createElement('div');
+      const isNeg = term.num < 0;
+      const absStr = formatSymbolicTermChip({ ...term, num: Math.abs(term.num) });
+      let displayTxt = '';
+      if (idx === 0) {
+        displayTxt = isNeg ? '-' + absStr : absStr;
+      } else {
+        displayTxt = (isNeg ? '- ' : '+ ') + absStr;
+      }
+      chip.className = 'sym-term-chip ' + (term.kind === 'x' ? 'term-x' : 'term-u');
+      const arrowTxt = side === 'left' ? '→' : '←';
+      chip.innerHTML = '<span>' + displayTxt + '</span><span class="sym-move-arrow">' + arrowTxt + '</span>';
+      chip.title = "Arrastra o toca para pasar al otro lado cambiando signo";
+      chip.addEventListener('pointerdown', ev => startSymbolicTermDrag(ev, term, side));
+      chip.addEventListener('click', ev => {
+        if (ev.detail === 1) {
+          const dest = side === 'left' ? 'right' : 'left';
+          moveSymbolicTermToSide(term.id, side, dest);
+        }
+      });
+      zone.appendChild(chip);
+    });
+  }
+
+  function renderSymbolicBoard() {
+    renderSymbolicSide('left');
+    renderSymbolicSide('right');
+    updateProfileHUD();
+
+    const fracDens = [...(symTerms.left || []), ...(symTerms.right || [])]
+      .map(t => t.den)
+      .filter(d => d > 1);
+    const bar = document.getElementById('sym-frac-breakdown');
+    const detail = document.getElementById('sym-frac-detail');
+    const mcmBtn = document.getElementById('sym-btn-apply-mcm');
+    if (bar && detail && mcmBtn) {
+      if (fracDens.length > 0) {
+        const uniqueDens = [...new Set(fracDens)];
+        const mcmVal = uniqueDens.reduce((acc, d) => lcm(acc, d), 1);
+        detail.innerHTML = "🧩 Denominadores: <strong>" + uniqueDens.join(", ") + "</strong> · MCM = <strong>" + mcmVal + "</strong>";
+        mcmBtn.textContent = "✖️ Multiplicar × " + mcmVal;
+        mcmBtn.onclick = () => {
+          saveSymbolicUndo();
+          movesMade++;
+          const mcmFrac = makeFrac(mcmVal, 1);
+          ['left', 'right'].forEach(side => {
+            symTerms[side] = symTerms[side].map(t => {
+              const res = mulFrac(makeFrac(t.num, t.den), mcmFrac);
+              return { ...t, num: res.num, den: res.den };
+            }).filter(t => t.num !== 0);
+          });
+          sfx.flip();
+          const L = getSymbolicSideTotals('left');
+          const R = getSymbolicSideTotals('right');
+          showToast("🧩 Denominadores eliminados multiplicando × " + mcmVal, true, 2400);
+          recordStep("Multiplicar ambos lados × " + mcmVal + " (MCM)", formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal));
+          renderSymbolicBoard();
+        };
+        bar.classList.add('visible');
+      } else {
+        bar.classList.remove('visible');
+      }
+    }
+
+    const L = getSymbolicSideTotals('left');
+    const R = getSymbolicSideTotals('right');
+    const oneX = makeFrac(1, 1), zero = makeFrac(0, 1);
+    const isIsolated = (eqFrac(L.xTotal, oneX) && eqFrac(L.uTotal, zero) && eqFrac(R.xTotal, zero)) ||
+                       (eqFrac(R.xTotal, oneX) && eqFrac(R.uTotal, zero) && eqFrac(L.xTotal, zero));
+    if (isIsolated && !alreadyScored) {
+      syncSolvePromptBar(true, true);
     }
   }
 
   document.querySelectorAll('.sym-lvl-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.sym-lvl-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
       symbolicDifficulty = parseInt(btn.dataset.symlvl, 10) || 1;
+      document.querySelectorAll('.sym-lvl-btn').forEach(b => b.classList.toggle('active', b === btn));
       loadNextSymbolicEquation();
     });
   });
-
-  document.getElementById('sym-btn-apply-mcm').addEventListener('click', e => {
-    const mcmVal = parseInt(e.currentTarget.dataset.mcm || '1', 10);
-    if (mcmVal <= 1) return;
-    saveSymbolicUndo();
-    movesMade++;
-    const scalar = makeFrac(mcmVal, 1);
-    ['left', 'right'].forEach(side => {
-      symState[side] = symState[side].map(t => {
-        const res = mulFrac(makeFrac(t.num, t.den), scalar);
-        return { id: t.id, kind: t.kind, num: res.num, den: res.den };
-      });
-    });
-    sfx.flip();
-    const after = getSymbolicEquationText();
-    showToast("✖️ Multiplicamos ambos lados × " + mcmVal + " (denominadores eliminados)", true, 2500);
-    renderSymbolicBoard();
-    recordStep("Multiplicar ambos lados por MCM (" + mcmVal + ")", after);
-  });
-
   document.getElementById('sym-btn-simplify').addEventListener('click', simplifySymbolicBothSides);
   document.getElementById('sym-btn-sign').addEventListener('click', flipSymbolicAllSigns);
   document.getElementById('sym-btn-div').addEventListener('click', () => openSymbolicInlineOp('div'));
   document.getElementById('sym-btn-mul').addEventListener('click', () => openSymbolicInlineOp('mul'));
   document.getElementById('sym-inline-op-apply').addEventListener('click', applySymbolicInlineOp);
+  document.getElementById('sym-inline-op-input').addEventListener('input', updateSymbolicInlinePreview);
   document.getElementById('sym-inline-op-cancel').addEventListener('click', () => {
+    symInlineMode = null;
     document.getElementById('sym-inline-op-box').classList.remove('open');
   });
   document.getElementById('sym-inline-op-input').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); applySymbolicInlineOp(); }
-    if (e.key === 'Escape') { e.preventDefault(); document.getElementById('sym-inline-op-box').classList.remove('open'); }
+    else if (e.key === 'Escape') { symInlineMode = null; document.getElementById('sym-inline-op-box').classList.remove('open'); }
   });
 
-  /* =========================================================
-     ATAJOS DE TECLADO RÁPIDOS (Escritorio / Teclado Físico)
-     ========================================================= */
+  document.getElementById('btn-close-op-dialog').addEventListener('click', () => {
+    document.getElementById('op-dialog-overlay').style.display = 'none';
+  });
+  document.getElementById('btn-confirm-op').addEventListener('click', confirmOperationDialog);
+  document.getElementById('op-dialog-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); confirmOperationDialog(); }
+    else if (e.key === 'Escape') { document.getElementById('op-dialog-overlay').style.display = 'none'; }
+  });
+
+  document.getElementById('btn-solve-x').addEventListener('click', () => {
+    syncSolvePromptBar(false, true);
+  });
+  document.getElementById('btn-submit-x').addEventListener('click', checkUserSubmittedX);
+  document.getElementById('solve-x-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); checkUserSubmittedX(); }
+  });
+
   window.addEventListener('keydown', e => {
-    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
-    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA';
-
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-      e.preventDefault();
-      undoLastAction();
-      return;
-    }
-
+    const activeTag = document.activeElement?.tagName;
+    const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
     if (isTyping) return;
-    if (!document.getElementById('splash-screen').classList.contains('hidden')) return;
-    if (document.getElementById('custom-modal').style.display === 'flex') return;
-    if (document.getElementById('op-dialog-overlay').style.display === 'flex') return;
-
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLastAction(); return; }
     const k = e.key.toLowerCase();
-    if (k === 's') { e.preventDefault(); cancelMirrorPairs(); }
-    else if (k === 'i') { e.preventDefault(); flipAllSigns(); }
-    else if (k === 'd') { e.preventDefault(); divideBothSides(); }
-    else if (k === 'm') { e.preventDefault(); clearDenominators(); }
-    else if (k === 'h') { e.preventDefault(); showSmartHint(); }
-    else if (k === 'r') { e.preventDefault(); resetCurrentEquation(); }
-    else if (k === 'n') { e.preventDefault(); loadNextEquation(); }
-    else if (currentMode === 'symbolic' && (k === 'x' || k === 'u')) {
-      const targetKind = k;
-      const rightTerm = symState.right.find(t => t.kind === targetKind);
-      const leftTerm = symState.left.find(t => t.kind === targetKind);
-      if (targetKind === 'x' && rightTerm) {
-        e.preventDefault();
-        transposeSymbolicTerm(rightTerm.id, 'right', true);
-      } else if (targetKind === 'u' && leftTerm) {
-        e.preventDefault();
-        transposeSymbolicTerm(leftTerm.id, 'left', true);
-      } else if (rightTerm) {
-        e.preventDefault();
-        transposeSymbolicTerm(rightTerm.id, 'right', true);
-      } else if (leftTerm) {
-        e.preventDefault();
-        transposeSymbolicTerm(leftTerm.id, 'left', true);
+    if (k === 's') cancelMirrorPairs();
+    else if (k === 'i') flipAllSigns();
+    else if (k === 'd') divideBothSides();
+    else if (k === 'm') clearDenominators();
+    else if (k === 'h') showSmartHint();
+    else if (k === 'r') resetCurrentEquation();
+    else if (k === 'x' && currentMode === 'symbolic') {
+      const xTermLeft = symTerms.left.find(t => t.kind === 'x');
+      const xTermRight = symTerms.right.find(t => t.kind === 'x');
+      if (xTermLeft && xTermRight) {
+        const smallerSide = Math.abs(fracToFloat(makeFrac(xTermLeft.num, xTermLeft.den))) <= Math.abs(fracToFloat(makeFrac(xTermRight.num, xTermRight.den))) ? 'left' : 'right';
+        const targetT = smallerSide === 'left' ? xTermLeft : xTermRight;
+        moveSymbolicTermToSide(targetT.id, smallerSide, smallerSide === 'left' ? 'right' : 'left');
+      } else if (xTermRight && symTerms.left.length === 0) {
+        moveSymbolicTermToSide(xTermRight.id, 'right', 'left');
+      }
+    } else if (k === 'u' && currentMode === 'symbolic') {
+      const uTermLeft = symTerms.left.find(t => t.kind === 'u');
+      const uTermRight = symTerms.right.find(t => t.kind === 'u');
+      if (uTermLeft && symTerms.left.some(t => t.kind === 'x')) {
+        moveSymbolicTermToSide(uTermLeft.id, 'left', 'right');
+      } else if (uTermRight && symTerms.right.some(t => t.kind === 'x')) {
+        moveSymbolicTermToSide(uTermRight.id, 'right', 'left');
       }
     }
   });
 
   updateProfileHUD();
-  applyEquationToBoard(generateUniqueCampaignEquation());
-  requestAnimationFrame(updatePhysicsFrame);
+  applyEquationToBoard(ACADEMY_LEVELS[0]);
+  physicsLoop();
 })();
 </script>
 </body>
