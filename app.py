@@ -1401,13 +1401,14 @@ html_code = """<!DOCTYPE html>
   }
 
   @media (max-width: 900px) {
+    #splash-screen { justify-content: flex-start; padding: 16px 14px 28px 14px; }
     .mode-cards-layout { max-width: 370px; gap: 10px; }
     .mode-row-top, .mode-row-bottom { grid-template-columns: 1fr; gap: 10px; }
     .mode-card { display: flex; align-items: center; text-align: left; gap: 14px; padding: 13px 16px; }
-    .mode-card .icon { font-size: 1.8rem; margin-bottom: 0; }
-    .app-logo-badge { width: 66px; height: 66px; font-size: 2.2rem; margin-bottom: 10px; }
-    .app-title { font-size: 1.95rem; }
-    .app-subtitle { font-size: 0.86rem; margin-bottom: 16px; }
+    .mode-card .icon { font-size: 1.8rem; margin-bottom: 0; flex-shrink: 0; }
+    .app-logo-badge { width: 62px; height: 62px; font-size: 2rem; margin: 4px auto 8px auto; flex-shrink: 0; }
+    .app-title { font-size: 1.85rem; line-height: 1.15; text-align: center; max-width: 100%; }
+    .app-subtitle { font-size: 0.84rem; margin: 6px auto 14px auto; padding: 0 6px; }
 
     .hud-top { flex-wrap: wrap; padding: 6px 10px; gap: 6px; }
     .player-profile { order: 1; width: 100%; justify-content: space-between; gap: 6px; }
@@ -1461,7 +1462,7 @@ html_code = """<!DOCTYPE html>
   <div id="splash-screen">
     <div class="app-logo-badge">⚖️</div>
     <h1 class="app-title">EquilibraX</h1>
-    <p class="app-subtitle">Domina las ecuaciones usando pesas que bajan el platillo y globos negativos que tiran hacia arriba</p>
+    <p class="app-subtitle">Domina las ecuaciones usando pesas que bajan el platillo y globos negativos que tiran hacia arriba.</p>
     <div class="mode-cards-layout">
       <!-- Fila superior (3 tarjetas — Progresión principal) -->
       <div class="mode-row mode-row-top">
@@ -1469,14 +1470,14 @@ html_code = """<!DOCTYPE html>
           <div class="icon">🎓</div>
           <div>
             <h3>Academia Guiada</h3>
-            <p>Aprendizaje inicial paso a paso, desde nivel básico hasta globos negativos</p>
+            <p>Aprendizaje inicial paso a paso, desde nivel básico hasta globos negativos.</p>
           </div>
         </div>
         <div class="mode-card" id="mode-campaign" role="button" tabindex="0">
           <div class="icon">🚀</div>
           <div>
             <h3>Campaña Infinita</h3>
-            <p>Práctica libre progresiva con retos relámpago sorpresa</p>
+            <p>Práctica libre progresiva con retos relámpago sorpresa de 10s (100 pts) en cada nivel.</p>
           </div>
         </div>
         <div class="mode-card mode-fractions" id="mode-fractions" role="button" tabindex="0">
@@ -1484,7 +1485,7 @@ html_code = """<!DOCTYPE html>
           <div class="icon">🧩</div>
           <div>
             <h3>Laboratorio Fracciones</h3>
-            <p>Ampliación con fracciones a/b y soluciones exactas</p>
+            <p>Ampliación con medias pesas (1/2), tercios (1/3) y soluciones exactas a/b.</p>
           </div>
         </div>
       </div>
@@ -1496,7 +1497,7 @@ html_code = """<!DOCTYPE html>
           <div class="icon">✍️</div>
           <div>
             <h3>Taller Simbólico</h3>
-            <p>Transición al álgebra escrita sin balanza: mueve términos y despeja paso a paso</p>
+            <p>Transición al álgebra escrita sin balanza: mueve términos y despeja paso a paso.</p>
           </div>
         </div>
         <div class="mode-card mode-traps" id="mode-traps" role="button" tabindex="0">
@@ -1504,14 +1505,14 @@ html_code = """<!DOCTYPE html>
           <div class="icon">🪤</div>
           <div>
             <h3>Errores Frecuentes</h3>
-            <p>Retos trampa habituales: x a la derecha, restas negativas y fracciones</p>
+            <p>Retos trampa habituales: -2x = 8, x a la derecha, restas negativas y fracciones.</p>
           </div>
         </div>
         <div class="mode-card" id="mode-custom" role="button" tabindex="0">
           <div class="icon">🛠️</div>
           <div>
             <h3>Crear Ecuación</h3>
-            <p>Editor libre de ecuaciones propias (con enteros o fracciones como 1/2x + 1 = 5/2)</p>
+            <p>Editor libre de ecuaciones propias (con enteros o fracciones como 1/2x + 1 = 5/2).</p>
           </div>
         </div>
       </div>
@@ -1912,6 +1913,17 @@ html_code = """<!DOCTYPE html>
   let isSurpriseChallenge = false;
   let surpriseLevelDone = 0;
   let surpriseTimeoutHandled = false;
+  let levelGamesPlayed = {};
+  let surpriseTargetGameByLevel = {};
+  let surpriseTriggeredInLevel = {};
+
+  function getSurpriseTargetForLevel(lvl) {
+    if (!surpriseTargetGameByLevel[lvl]) {
+      // Aleatorio entre la 3.ª y la 6.ª partida de cada nivel (nunca antes de la 3.ª)
+      surpriseTargetGameByLevel[lvl] = Math.floor(Math.random() * 4) + 3;
+    }
+    return surpriseTargetGameByLevel[lvl];
+  }
   let customEqData = {
     x_val: makeFrac(3, 2),
     lx: makeFrac(2, 1),
@@ -2032,6 +2044,9 @@ html_code = """<!DOCTYPE html>
     profile = { xp: 0, level: 1, solved: 0, streak: 0 };
     surpriseLevelDone = 0;
     isSurpriseChallenge = false;
+    levelGamesPlayed = {};
+    surpriseTargetGameByLevel = {};
+    surpriseTriggeredInLevel = {};
     saveProfileToStorage();
     updateProfileHUD();
     if (currentMode === 'campaign') {
@@ -2812,10 +2827,14 @@ html_code = """<!DOCTYPE html>
       applyEquationToBoard(TRAP_EQUATIONS[trapIndex]);
     } else {
       if (currentMode === 'custom') currentMode = 'campaign';
-      const triggerSurprise = (surpriseLevelDone < profile.level) && (profile.xp >= 120 || surpriseLevelDone === 0);
+      const lvl = profile.level;
+      levelGamesPlayed[lvl] = (levelGamesPlayed[lvl] || 0) + 1;
+      const targetGame = getSurpriseTargetForLevel(lvl);
+      const triggerSurprise = !surpriseTriggeredInLevel[lvl] && levelGamesPlayed[lvl] >= targetGame;
       if (triggerSurprise) {
         isSurpriseChallenge = true;
-        surpriseLevelDone = profile.level;
+        surpriseTriggeredInLevel[lvl] = true;
+        surpriseLevelDone = lvl;
         const surpriseEq = generateUniqueCampaignEquation();
         surpriseEq.title = "⚡ ¡PARTIDA SORPRESA! Tienes 10s para resolverla y ganar 100 PTS";
         applyEquationToBoard(surpriseEq);
@@ -4149,11 +4168,19 @@ html_code = """<!DOCTYPE html>
     const usableH = Math.max(240, h - dockH - solveH);
 
     const cx = w / 2;
-    const baseBottomY = Math.min(h - dockH - solveH - 6, Math.round(h * 0.77));
-    const pivotY = Math.max(145, Math.min(baseBottomY - 125, Math.round(usableH * 0.56) + 52));
-    const beamLen = w < 620 ? Math.min(w * 0.78, 360) : Math.min(w * 0.56, 560);
-    const halfBeam = beamLen / 2;
+    const marginX = isMob ? 10 : 20;
+    const panW = w < 620
+      ? Math.min(176, Math.max(114, Math.floor((w - marginX * 2) * 0.43)))
+      : Math.min(320, Math.max(220, Math.floor(w * 0.24)));
+    const maxSafePanOffset = Math.max(52, (w / 2) - marginX - (panW / 2));
     const rad = (currentAngle * Math.PI) / 180;
+    const cosRad = Math.max(0.85, Math.cos(rad));
+    const desiredBeamLen = w < 620 ? Math.min(w * 0.68, 290) : Math.min(w * 0.56, 560);
+    const maxSafeHalfBeam = maxSafePanOffset / cosRad;
+    const halfBeam = Math.max(48, Math.min(desiredBeamLen / 2, maxSafeHalfBeam));
+    const beamLen = halfBeam * 2;
+    const baseBottomY = Math.min(h - dockH - solveH - 6, Math.round(h * 0.77));
+    const pivotY = Math.max(135, Math.min(baseBottomY - 115, Math.round(usableH * 0.54) + 48));
 
     const rodTopY = pivotY + 12;
     const rodH = Math.max(40, baseBottomY - 18 - rodTopY);
@@ -4210,7 +4237,7 @@ html_code = """<!DOCTYPE html>
       el.setAttribute('x1', rx); el.setAttribute('y1', ry); el.setAttribute('x2', rPanX); el.setAttribute('y2', rPanY);
     });
 
-    const panW = w < 620 ? Math.min(188, w * 0.44) : 320;
+
     const panLeftEl = document.getElementById('pan-left'), panRightEl = document.getElementById('pan-right');
     panLeftEl.style.width = panW + "px"; panLeftEl.style.left = lPanX + "px"; panLeftEl.style.top = lPanY + "px";
     panRightEl.style.width = panW + "px"; panRightEl.style.left = rPanX + "px"; panRightEl.style.top = rPanY + "px";
