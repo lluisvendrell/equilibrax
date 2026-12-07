@@ -176,17 +176,23 @@ html_code = """<!DOCTYPE html>
   }
 
   .app-logo-badge {
-    width: 78px;
-    height: 78px;
-    border-radius: 22px;
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    width: 82px;
+    height: 72px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
+    border: 2.5px solid #fef08a;
+    color: #1e1b04;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.6rem;
-    box-shadow: 0 18px 40px rgba(245, 158, 11, 0.35), inset 0 2px 4px rgba(255,255,255,0.5);
+    font-size: 2.85rem;
+    line-height: 1;
+    box-shadow: 0 18px 40px rgba(234, 179, 8, 0.38), inset 0 2px 4px rgba(255,255,255,0.55);
     margin-bottom: 12px;
     flex-shrink: 0;
+    user-select: none;
   }
 
   .app-title {
@@ -1261,6 +1267,61 @@ html_code = """<!DOCTYPE html>
     font-size: 1.05rem; font-weight: 800; text-align: center; outline: none;
   }
 
+
+  /* Cuenta atrás visual últimos 10 segundos */
+  @keyframes countdownPulse {
+    0% { transform: translate(-50%, -50%) scale(0.72); opacity: 0.92; }
+    65% { transform: translate(-50%, -50%) scale(1.06); opacity: 0.42; }
+    100% { transform: translate(-50%, -50%) scale(1.18); opacity: 0; }
+  }
+  .final-countdown-overlay {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 19;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .final-countdown-overlay.active {
+    display: flex;
+  }
+  .final-countdown-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(4.8rem, 15vw, 8.2rem);
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(251, 113, 133, 0.28);
+    text-shadow: 0 0 28px rgba(244, 63, 94, 0.35);
+    user-select: none;
+  }
+  .final-countdown-num.tick-anim {
+    animation: countdownPulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .final-countdown-sub {
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: rgba(253, 164, 175, 0.8);
+    background: rgba(136, 19, 55, 0.35);
+    border: 1px solid rgba(251, 113, 133, 0.38);
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-top: -6px;
+  }
+  .timer-pill.critical-pulse {
+    animation: timerPillShake 0.45s ease-in-out infinite alternate;
+    box-shadow: 0 0 16px rgba(244, 63, 94, 0.65);
+  }
+  @keyframes timerPillShake {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+  }
+
   #fx-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
 
   .mode-card.mode-symbolic {
@@ -1568,7 +1629,7 @@ html_code = """<!DOCTYPE html>
     .mode-row-top, .mode-row-bottom { grid-template-columns: 1fr; gap: 10px; }
     .mode-card { display: flex; align-items: center; text-align: left; gap: 14px; padding: 13px 16px; }
     .mode-card .icon { font-size: 1.8rem; margin-bottom: 0; flex-shrink: 0; }
-    .app-logo-badge { width: 62px; height: 62px; font-size: 2rem; margin: 4px auto 8px auto; flex-shrink: 0; }
+    .app-logo-badge { width: 68px; height: 58px; border-radius: 15px; font-size: 2.2rem; margin: 4px auto 8px auto; flex-shrink: 0; }
     .app-title { font-size: 1.85rem; line-height: 1.15; text-align: center; max-width: 100%; }
     .app-subtitle { font-size: 0.84rem; margin: 6px auto 14px auto; padding: 0 6px; }
 
@@ -1599,7 +1660,8 @@ html_code = """<!DOCTYPE html>
     }
     .notebook-panel.open { transform: translateX(0); }
 
-    .pan-zone { min-height: 140px; padding: 8px 6px 10px 6px; }
+    .pan-zone { min-height: 136px; padding: 7px 4px 9px 4px; }
+    .pan-plate { left: -6px; right: -6px; height: 10px; bottom: -10px; }
     .box { width: 34px; height: 34px; font-size: 0.86rem; border-radius: 8px; }
     .box-x { width: 56px; height: 38px; font-size: 1.15rem; }
     .box-frac-x { width: 28px; height: 38px; font-size: 0.68rem; }
@@ -1622,7 +1684,7 @@ html_code = """<!DOCTYPE html>
   <div class="bg-grid"></div>
 
   <div id="splash-screen">
-    <div class="app-logo-badge">⚖️</div>
+    <div class="app-logo-badge" aria-label="EquilibraX">x</div>
     <h1 class="app-title">EquilibraX</h1>
     <p class="app-subtitle">Aprende ecuaciones de primer grado equilibrando una balanza. Las pesas bajan el platillo, los globos lo suben. ¿Cuánto vale x?</p>
     <div class="mode-cards-layout">
@@ -1878,6 +1940,10 @@ html_code = """<!DOCTYPE html>
         </div>
       </div>
 
+      <div class="final-countdown-overlay" id="final-countdown-overlay" aria-hidden="true">
+        <div class="final-countdown-num" id="final-countdown-num">10</div>
+        <div class="final-countdown-sub">¡Últimos segundos!</div>
+      </div>
       <div class="eq-board-center">
         <div class="eq-term-left" id="eq-left">2x + 3</div>
         <div class="eq-operator op-eq" id="eq-sign">=</div>
@@ -2986,9 +3052,18 @@ html_code = """<!DOCTYPE html>
   let currentAngle = 0, targetAngle = 0, angularVelocity = 0;
   let equationStartTime = Date.now();
   let timerIntervalId = null;
+  let lastCountdownSecond = null;
 
   function getElapsedSeconds() {
     return Math.max(0, Math.floor((Date.now() - equationStartTime) / 1000));
+  }
+
+  function hideFinalCountdown() {
+    const ov = document.getElementById('final-countdown-overlay');
+    const pill = document.getElementById('timer-pill');
+    if (ov) ov.classList.remove('active');
+    if (pill) pill.classList.remove('critical-pulse');
+    lastCountdownSecond = null;
   }
 
   function handleSurpriseTimeExpired() {
@@ -2997,6 +3072,7 @@ html_code = """<!DOCTYPE html>
     alreadyScored = true;
     clearInterval(timerIntervalId);
     stopSurpriseRushMusic();
+    hideFinalCountdown();
     profile.streak = 0;
     saveProfileToStorage();
     updateProfileHUD();
@@ -3023,9 +3099,30 @@ html_code = """<!DOCTYPE html>
     const remaining = Math.max(0, totalLimit - elapsed);
     const pill = document.getElementById('timer-pill');
     const val = document.getElementById('timer-val');
+    const cdOverlay = document.getElementById('final-countdown-overlay');
+    const cdNum = document.getElementById('final-countdown-num');
     if (!pill || !val) return;
     val.textContent = remaining + "s";
-    pill.classList.remove('warn', 'danger', 'surprise-mode');
+    pill.classList.remove('warn', 'danger', 'surprise-mode', 'critical-pulse');
+
+    if (remaining <= 10 && remaining > 0 && !alreadyScored) {
+      pill.classList.add('critical-pulse');
+      if (cdOverlay && cdNum) {
+        cdOverlay.classList.add('active');
+        if (lastCountdownSecond !== remaining) {
+          lastCountdownSecond = remaining;
+          cdNum.textContent = String(remaining);
+          cdNum.classList.remove('tick-anim');
+          void cdNum.offsetWidth;
+          cdNum.classList.add('tick-anim');
+          const pitch = remaining <= 3 ? 987.77 : 740.0;
+          playTone(pitch, 'sine', 0.09, remaining <= 3 ? 0.12 : 0.075, 0);
+        }
+      }
+    } else {
+      hideFinalCountdown();
+    }
+
     if (isSurpriseChallenge) {
       pill.classList.add('surprise-mode');
       if (remaining <= 4) pill.classList.add('danger');
@@ -3033,14 +3130,15 @@ html_code = """<!DOCTYPE html>
         handleSurpriseTimeExpired();
       }
     } else {
-      if (remaining <= 15) pill.classList.add('danger');
-      else if (remaining <= 30) pill.classList.add('warn');
+      if (remaining <= 10) pill.classList.add('danger');
+      else if (remaining <= 25) pill.classList.add('warn');
     }
   }
 
   function startEquationTimer() {
     clearInterval(timerIntervalId);
     surpriseTimeoutHandled = false;
+    hideFinalCountdown();
     equationStartTime = Date.now();
     if (isUntimedLearningMode()) {
       stopSurpriseRushMusic();
@@ -3054,7 +3152,7 @@ html_code = """<!DOCTYPE html>
     }
     timerIntervalId = setInterval(() => {
       if (!alreadyScored && !isUntimedLearningMode()) updateTimerHUD();
-    }, 200);
+    }, 150);
   }
 
   const hasAnyFractionInState = () =>
@@ -4391,6 +4489,7 @@ html_code = """<!DOCTYPE html>
     alreadyScored = true;
     clearInterval(timerIntervalId);
     stopSurpriseRushMusic();
+    hideFinalCountdown();
     const untimed = isUntimedLearningMode();
     const exactElapsedMs = Date.now() - equationStartTime;
     const elapsedSec = getElapsedSeconds();
@@ -4573,6 +4672,7 @@ html_code = """<!DOCTYPE html>
     alreadyScored = true;
     clearInterval(timerIntervalId);
     stopSurpriseRushMusic();
+    hideFinalCountdown();
     const elapsedSec = getElapsedSeconds();
 
     profile.streak = 0;
@@ -5557,7 +5657,11 @@ html_code = """<!DOCTYPE html>
       const cx = w / 2;
       const baseY = h - (isMobile ? 68 : 22);
       const pivotY = Math.max(isMobile ? 255 : 290, baseY - (isMobile ? 195 : 275));
-      const armLen = Math.min(isMobile ? 145 : 275, w * (isMobile ? 0.30 : 0.25));
+      const safeEdgeMargin = isMobile ? 14 : 24;
+      const maxHalfSpan = Math.max(120, (w / 2) - safeEdgeMargin);
+      const armLen = isMobile
+        ? Math.min(165, maxHalfSpan * 0.51)
+        : Math.min(275, w * 0.25);
       const stemH = isMobile ? 54 : 74;
 
       document.getElementById('center-plumb').setAttribute('x1', cx);
@@ -5599,7 +5703,10 @@ html_code = """<!DOCTYPE html>
       document.getElementById('right-stem-inner').setAttribute('x1', rx); document.getElementById('right-stem-inner').setAttribute('y1', ry);
       document.getElementById('right-stem-inner').setAttribute('x2', rx); document.getElementById('right-stem-inner').setAttribute('y2', ry - stemH);
 
-      const panW = Math.min(isMobile ? 210 : 340, armLen * (isMobile ? 1.88 : 1.78));
+      const maxSafePanW = Math.max(104, (maxHalfSpan - armLen) * 2);
+      const panW = isMobile
+        ? Math.min(220, maxSafePanW)
+        : Math.min(340, armLen * 1.78);
       const panL = document.getElementById('pan-left'), panR = document.getElementById('pan-right');
       panL.style.width = panW + "px"; panR.style.width = panW + "px";
       panL.style.left = lx + "px"; panL.style.top = (ly - stemH) + "px";
