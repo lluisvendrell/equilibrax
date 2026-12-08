@@ -1055,7 +1055,8 @@ html_code = """<!DOCTYPE html>
   .annihilating { animation: vanish 0.34s forwards ease-out !important; pointer-events: none; }
 
   .notebook-panel {
-    width: 265px;
+    width: 285px;
+    flex-shrink: 0;
     background: rgba(10, 15, 28, 0.94);
     border-left: 1px solid var(--border-subtle);
     display: flex;
@@ -1077,8 +1078,8 @@ html_code = """<!DOCTYPE html>
     background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(15, 23, 42, 0.9));
   }
   .log-meta { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 2px; font-weight: 600; line-height: 1.3; }
-  .log-math { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 800; color: #fff; line-height: 1.4; }
-  .log-subline { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700; color: #6ee7b7; margin-top: 6px; line-height: 1.35; }
+  .log-math { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 800; color: #fff; line-height: 1.4; word-break: break-word; overflow-wrap: anywhere; }
+  .log-subline { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700; color: #6ee7b7; margin-top: 6px; line-height: 1.35; word-break: break-word; overflow-wrap: anywhere; }
   .log-subline-title { font-family: 'Outfit', sans-serif; font-size: 0.72rem; font-weight: 700; color: #94a3b8; display: block; margin-bottom: 1px; }
 
   .dock-bar {
@@ -1645,20 +1646,159 @@ html_code = """<!DOCTYPE html>
 
     .eq-board-center {
       top: 8px;
-      padding: 5px 14px;
-      min-width: 245px;
+      padding: 5px 10px;
+      min-width: 0;
+      width: auto;
+      max-width: calc(100vw - 16px);
     }
-    .eq-term-left { font-size: 1.2rem; padding-right: 10px; }
-    .eq-operator { font-size: 1.45rem; width: 26px; }
-    .eq-term-right { font-size: 1.2rem; padding-left: 10px; }
+    .eq-term-left { font-size: 1.08rem; padding-right: 7px; }
+    .eq-operator { font-size: 1.32rem; width: 22px; }
+    .eq-term-right { font-size: 1.08rem; padding-left: 7px; }
     .portal-pill { top: 52px; font-size: 0.65rem; padding: 3px 10px; }
     .floating-toast { top: 82px; font-size: 0.78rem; }
 
     .notebook-panel {
-      position: fixed; top: 0; right: 0; bottom: 0; width: 270px; max-width: 82vw;
-      transform: translateX(100%); z-index: 120;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      max-width: 100%;
+      transform: translateX(100%);
+      z-index: 240;
+      background: rgba(6, 9, 19, 0.98);
+      backdrop-filter: blur(10px);
     }
     .notebook-panel.open { transform: translateX(0); }
+    .notebook-header {
+      padding: 14px 16px;
+      padding-top: max(14px, env(safe-area-inset-top));
+      font-size: 0.86rem;
+      background: rgba(13, 19, 34, 0.98);
+    }
+    .notebook-list {
+      padding: 12px 14px 28px 14px;
+    }
+
+    /* Vista_movil_1.png: barra inferior "¿Cuánto vale x?" compacta para que no corte el placeholder ni se salga */
+    .solve-prompt-bar {
+      bottom: 8px;
+      padding: 6px 8px;
+      gap: 5px;
+      width: calc(100% - 14px);
+      max-width: calc(100% - 14px);
+      justify-content: space-between;
+      border-radius: 13px;
+    }
+    .solve-prompt-bar #solve-prompt-label {
+      font-size: 0.72rem !important;
+      line-height: 1.15;
+      white-space: normal;
+      max-width: 78px;
+      text-align: left;
+    }
+    .solve-prompt-bar #solve-prompt-prefix {
+      font-size: 0.92rem !important;
+      white-space: nowrap;
+    }
+    .solve-prompt-bar .solve-prompt-input {
+      width: 86px !important;
+      min-width: 74px;
+      flex: 1 1 auto;
+      max-width: 112px;
+      font-size: 0.88rem;
+      padding: 5px 6px;
+    }
+    .solve-prompt-bar #btn-submit-x {
+      padding: 6px 9px !important;
+      font-size: 0.76rem !important;
+      flex-shrink: 0;
+    }
+
+    /* taller_simbolos.png: evitar desbordes horizontales y apretar cajas en móvil */
+    .symbolic-arena {
+      padding: 10px 10px 76px 10px;
+    }
+    .sym-header-bar {
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .sym-badge {
+      font-size: 0.68rem;
+      padding: 4px 9px;
+      width: 100%;
+      text-align: center;
+    }
+    .sym-level-pills {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .sym-lvl-btn {
+      padding: 5px 3px;
+      font-size: 0.65rem;
+      text-align: center;
+    }
+    .sym-workspace-card {
+      padding: 12px 10px;
+      gap: 10px;
+      border-radius: 16px;
+    }
+    .sym-instruction {
+      font-size: 0.74rem;
+      line-height: 1.32;
+    }
+    .sym-frac-breakdown {
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      gap: 6px;
+    }
+    .sym-equation-stage {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 6px;
+      padding: 10px 6px;
+      min-height: 84px;
+      border-radius: 14px;
+    }
+    .sym-side-zone {
+      min-width: 0;
+      min-height: 54px;
+      padding: 6px 5px;
+      gap: 6px;
+      border-radius: 11px;
+    }
+    .sym-equals-pillar {
+      padding: 0 2px;
+    }
+    .sym-equals-sign {
+      font-size: 1.65rem;
+    }
+    .sym-equals-hint {
+      font-size: 0.52rem;
+    }
+    .sym-term-chip {
+      font-size: 0.96rem;
+      padding: 6px 8px;
+      gap: 4px;
+      border-radius: 9px;
+      max-width: 100%;
+      white-space: nowrap;
+    }
+    .sym-move-arrow {
+      font-size: 0.62rem;
+      padding: 1px 4px;
+    }
+    .sym-ops-toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .sym-op-btn {
+      padding: 8px 6px;
+      font-size: 0.72rem;
+      white-space: normal;
+      line-height: 1.18;
+      text-align: center;
+    }
 
     .pan-zone { min-height: 136px; padding: 7px 4px 9px 4px; }
     .pan-plate { left: -6px; right: -6px; height: 10px; bottom: -10px; }
@@ -3066,31 +3206,65 @@ html_code = """<!DOCTYPE html>
     lastCountdownSecond = null;
   }
 
-  function handleSurpriseTimeExpired() {
-    if (alreadyScored || surpriseTimeoutHandled || !isSurpriseChallenge) return;
+  let autoAdvanceTimeoutId = null;
+
+  function handleTimeExpired() {
+    if (alreadyScored || surpriseTimeoutHandled) return;
     surpriseTimeoutHandled = true;
     alreadyScored = true;
-    clearInterval(timerIntervalId);
+    clearInterval(timerIntervalId); clearTimeout(autoAdvanceTimeoutId);
+    clearTimeout(autoAdvanceTimeoutId);
     stopSurpriseRushMusic();
     hideFinalCountdown();
+
     profile.streak = 0;
     saveProfileToStorage();
     updateProfileHUD();
     sfx.boom();
+
+    const solStr = formatFrac(state.xValue);
     document.getElementById('solve-prompt-bar').style.display = 'none';
+    document.getElementById('op-dialog-overlay').style.display = 'none';
+    document.getElementById('notebook-panel').classList.remove('open');
+
+    // Mostrar la solución directamente en la balanza y en el cuaderno
+    state.left = [];
+    state.right = [];
+    pushFracBoxes(state.left, makeFrac(1, 1), 'x');
+    pushFracBoxes(state.right, state.xValue, 'u');
+    renderAll();
+    recordVerificationSteps(state.xValue);
+
     document.getElementById('victory-stars').textContent = '⏱️';
-    document.getElementById('victory-kicker').textContent = "¡Tiempo Agotado en la Partida Sorpresa!";
-    document.getElementById('victory-sol').textContent = "x = " + formatFrac(state.xValue);
+    document.getElementById('victory-kicker').textContent = isSurpriseChallenge
+      ? "¡Tiempo Agotado en la Partida Sorpresa!"
+      : "¡Se acabó el tiempo!";
+    document.getElementById('victory-sol').textContent = "Solución: x = " + solStr;
     const decEl = document.getElementById('victory-dec');
-    if (decEl) decEl.style.display = 'none';
+    if (decEl) {
+      decEl.style.display = 'block';
+      decEl.textContent = "Vamos a pasar a otra ecuación...";
+    }
     document.getElementById('vic-stat1-lbl').textContent = "Límite:";
-    document.getElementById('vic-time').textContent = "10s";
+    document.getElementById('vic-time').textContent = isSurpriseChallenge ? "10s" : "60s";
     document.getElementById('vic-stat2-lbl').textContent = "Movimientos:";
     document.getElementById('vic-moves').textContent = String(movesMade);
     document.getElementById('vic-stat3-lbl').textContent = "Puntuación:";
     document.getElementById('vic-xp').textContent = "0 pts";
-    showToast("⏱️ ¡Se acabaron los 10 segundos del reto sorpresa!", true, 2600);
-    setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 350);
+
+    const continueBtn = document.getElementById('btn-continue');
+    if (continueBtn) {
+      continueBtn.textContent = "Pasando a otra ecuación... ➔";
+    }
+
+    showToast("⏱️ ¡Se acabó el tiempo! La solución es x = " + solStr + ". Vamos a pasar a otra ecuación...", true, 3600);
+    document.getElementById('victory-overlay').style.display = 'flex';
+
+    autoAdvanceTimeoutId = setTimeout(() => {
+      autoAdvanceTimeoutId = null;
+      document.getElementById('victory-overlay').style.display = 'none';
+      loadNextEquation();
+    }, 3600);
   }
 
   function updateTimerHUD() {
@@ -3126,17 +3300,18 @@ html_code = """<!DOCTYPE html>
     if (isSurpriseChallenge) {
       pill.classList.add('surprise-mode');
       if (remaining <= 4) pill.classList.add('danger');
-      if (remaining === 0 && !alreadyScored) {
-        handleSurpriseTimeExpired();
-      }
     } else {
       if (remaining <= 10) pill.classList.add('danger');
       else if (remaining <= 25) pill.classList.add('warn');
     }
+
+    if (remaining === 0 && !alreadyScored && !isUntimedLearningMode()) {
+      handleTimeExpired();
+    }
   }
 
   function startEquationTimer() {
-    clearInterval(timerIntervalId);
+    clearInterval(timerIntervalId); clearTimeout(autoAdvanceTimeoutId);
     surpriseTimeoutHandled = false;
     hideFinalCountdown();
     equationStartTime = Date.now();
@@ -4458,12 +4633,13 @@ html_code = """<!DOCTYPE html>
     const submitBtn = document.getElementById('btn-submit-x');
     bar.style.display = 'flex';
 
+    const isMobPrompt = window.innerWidth <= 900;
     if (prefix) {
       prefix.style.display = 'inline';
       prefix.textContent = 'x =';
     }
-    input.style.width = '105px';
-    input.placeholder = 'ej: 4 o 3/2';
+    input.style.width = isMobPrompt ? '86px' : '105px';
+    input.placeholder = isMobPrompt ? '4 o 3/2' : 'ej: 4 o 3/2';
     if (submitBtn) {
       submitBtn.textContent = 'Comprobar ✓';
     }
@@ -4487,7 +4663,7 @@ html_code = """<!DOCTYPE html>
   function triggerVictoryCelebration(solFrac) {
     if (alreadyScored) return;
     alreadyScored = true;
-    clearInterval(timerIntervalId);
+    clearInterval(timerIntervalId); clearTimeout(autoAdvanceTimeoutId);
     stopSurpriseRushMusic();
     hideFinalCountdown();
     const untimed = isUntimedLearningMode();
@@ -4538,7 +4714,7 @@ html_code = """<!DOCTYPE html>
     addXP(earnedXP); sfx.win();
     const w = fxCanvas.width, h = fxCanvas.height, pal = ['#fbbf24', '#34d399', '#38bdf8', '#f472b6', '#a78bfa'];
     spawnParticles(w * 0.3, h * 0.35, pal, 45, 9); spawnParticles(w * 0.7, h * 0.35, pal, 45, 9);
-    setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 350);
+    setTimeout(() => { document.getElementById('notebook-panel').classList.remove('open'); document.getElementById('victory-overlay').style.display = 'flex'; }, 350);
   }
 
   function formatSubstitutedSide(xCoef, uTerm, solFrac) {
