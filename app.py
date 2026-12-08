@@ -1249,13 +1249,27 @@ html_code = """<!DOCTYPE html>
   }
   .solve-prompt-bar.isolated {
     background: linear-gradient(135deg, rgba(15, 23, 42, 0.97), rgba(6, 78, 59, 0.94));
-    border: 2px solid #34d399;
-    box-shadow: 0 12px 32px rgba(16, 185, 129, 0.38);
+    border: 2px solid #fbbf24;
+    box-shadow: 0 12px 32px rgba(251, 191, 36, 0.35);
   }
   .solve-prompt-input {
-    width: 118px; background: #060913; border: 1.5px solid #34d399; border-radius: 10px;
+    width: 118px; background: #060913; border: 1.5px solid #38bdf8; border-radius: 10px;
     padding: 6px 10px; color: #fff; font-family: 'JetBrains Mono', monospace;
     font-size: 1.05rem; font-weight: 800; text-align: center; outline: none;
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+  }
+  @keyframes inputAttentionPulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45), 0 0 16px rgba(251, 191, 36, 0.4); }
+    50% { box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.8), 0 0 24px rgba(251, 191, 36, 0.75); }
+  }
+  .solve-prompt-bar.isolated .solve-prompt-input {
+    background: linear-gradient(180deg, #422006 0%, #271504 100%);
+    border: 2px solid #fbbf24;
+    color: #fef08a;
+    animation: inputAttentionPulse 1.4s ease-in-out infinite;
+  }
+  .solve-prompt-bar.isolated .solve-prompt-input::placeholder {
+    color: rgba(253, 224, 71, 0.72);
   }
 
 
@@ -1690,38 +1704,34 @@ html_code = """<!DOCTYPE html>
       padding: 12px 14px 28px 14px;
     }
 
-    /* Vista_movil_1.png: barra inferior "¿Cuánto vale x?" compacta para que no corte el placeholder ni se salga */
+    /* Vista_movil_1.png: ocultar "¿Cuánto vale x?" en móvil para dejar espacio limpio a "x = [caja] Comprobar" */
     .solve-prompt-bar {
       bottom: 8px;
-      padding: 6px 8px;
-      gap: 5px;
-      width: calc(100% - 14px);
-      max-width: calc(100% - 14px);
-      justify-content: space-between;
+      padding: 6px 10px;
+      gap: 8px;
+      width: auto;
+      max-width: calc(100% - 16px);
+      justify-content: center;
       border-radius: 13px;
     }
     .solve-prompt-bar #solve-prompt-label {
-      font-size: 0.72rem !important;
-      line-height: 1.15;
-      white-space: normal;
-      max-width: 78px;
-      text-align: left;
+      display: none !important;
     }
     .solve-prompt-bar #solve-prompt-prefix {
-      font-size: 0.92rem !important;
+      font-size: 1.02rem !important;
       white-space: nowrap;
     }
     .solve-prompt-bar .solve-prompt-input {
-      width: 86px !important;
-      min-width: 74px;
-      flex: 1 1 auto;
-      max-width: 112px;
-      font-size: 0.88rem;
-      padding: 5px 6px;
+      width: 110px !important;
+      min-width: 96px;
+      flex: 0 1 auto;
+      max-width: 130px;
+      font-size: 0.95rem;
+      padding: 6px 8px;
     }
     .solve-prompt-bar #btn-submit-x {
-      padding: 6px 9px !important;
-      font-size: 0.76rem !important;
+      padding: 7px 12px !important;
+      font-size: 0.8rem !important;
       flex-shrink: 0;
     }
 
@@ -4503,77 +4513,72 @@ html_code = """<!DOCTYPE html>
       const mcm = dens.length > 0 ? dens.reduce((a, b) => lcm(a, b), 1) : null;
       if (mcm && mcm > 1) presetList = [...new Set([mcm, -1, 2, 3, 4])];
     }
-    presetList.forEach(num => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'op-preset-btn';
-      b.textContent = (mode === 'div' ? '÷ ' : '× ') + num;
-      b.addEventListener('click', () => {
-        ui.inputEl.value = String(num);
+    presetList.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'op-preset-btn';
+      btn.textContent = (mode === 'div' ? "÷ " : "× ") + p;
+      btn.addEventListener('click', () => {
+        ui.inputEl.value = String(p);
         ui.fbEl.textContent = '';
         updateUnifiedOpLivePreview();
-        ui.inputEl.focus();
       });
-      ui.presetsEl.appendChild(b);
+      ui.presetsEl.appendChild(btn);
     });
 
     ui.show(ui.container);
     setTimeout(() => ui.inputEl.focus(), 60);
   }
-  const openOperationDialog = openUnifiedOperationDialog;
-  const openSymbolicInlineOp = openUnifiedOperationDialog;
 
-  document.getElementById('op-dialog-input').addEventListener('input', updateUnifiedOpLivePreview);
-
-  function confirmUnifiedOperation() {
+  function applyUnifiedOperation() {
     const isSym = currentMode === 'symbolic';
     const ui = getOpDialogElements(isSym);
     const scalar = parseUserScalar(ui.inputEl.value);
     if (!scalar || scalar.num === 0) {
-      ui.fbEl.textContent = "⚠️ Introduce un número válido distinto de cero (ej: 2, 3, -1).";
+      ui.fbEl.textContent = "⚠️ Introduce un número distinto de 0 (ej: 2, 3, -1 o 1/2).";
       return;
     }
 
+    const opSym = currentOpMode === 'div' ? "÷" : "×";
     if (isSym) {
-      const checkOverflow = terms => terms.some(t => {
+      const transformSide = terms => terms.map(t => {
         const cur = makeFrac(t.num, t.den);
         const res = currentOpMode === 'div' ? divFrac(cur, scalar) : mulFrac(cur, scalar);
-        return res.den > 24 || Math.abs(fracToFloat(res)) > 80;
+        return { id: t.id, kind: t.kind, num: res.num, den: res.den };
       });
-      if (checkOverflow(symState.left) || checkOverflow(symState.right)) {
-        const L = getSymbolicSideTotals('left'), R = getSymbolicSideTotals('right');
-        ui.fbEl.textContent = "⚠️ Genera números demasiado grandes. " + getSmartOpSuggestion(L, R, currentOpMode);
+      const nextL = transformSide(symState.left);
+      const nextR = transformSide(symState.right);
+      const allTerms = [...nextL, ...nextR];
+      if (allTerms.some(t => t.den > 24 || Math.abs(fracToFloat(makeFrac(t.num, t.den))) > 48)) {
+        const totals = getSymbolicSideTotals('left');
+        const totalsR = getSymbolicSideTotals('right');
+        ui.fbEl.textContent = "⚠️ Genera números demasiado grandes. " + getSmartOpSuggestion(totals, totalsR, currentOpMode);
         return;
       }
-
       saveSymbolicUndo();
       movesMade++;
-      ['left', 'right'].forEach(side => {
-        symState[side] = symState[side].map(t => {
-          const cur = makeFrac(t.num, t.den);
-          const res = currentOpMode === 'div' ? divFrac(cur, scalar) : mulFrac(cur, scalar);
-          return { id: symNextId++, kind: t.kind, num: res.num, den: res.den };
-        });
-      });
-
-      const opSymbol = currentOpMode === 'div' ? "÷" : "×";
-      const eqNow = getSymbolicEquationString();
+      symState.left = nextL;
+      symState.right = nextR;
       ui.hide(ui.container);
       sfx.flip();
-      showToast((currentOpMode === 'div' ? "➗ Divididos" : "✖️ Multiplicados") + " ambos lados (" + opSymbol + " " + formatFrac(scalar) + ")", true, 2400);
+      const desc = (currentOpMode === 'div' ? "Dividimos" : "Multiplicamos") + " ambos lados " + opSym + " " + formatFrac(scalar);
+      const eqNow = getSymbolicEquationString();
+      showToast("⚖️ " + desc, true, 2200);
       renderSymbolicBoard();
-      recordStep((currentOpMode === 'div' ? "Dividimos ambos lados entre " : "Multiplicamos ambos lados por ") + formatFrac(scalar), eqNow);
+      recordStep(desc, eqNow);
       return;
     }
 
     const L = getSideStats('left'), R = getSideStats('right');
-    const nxL = currentOpMode === 'div' ? divFrac(L.xTotal, scalar) : mulFrac(L.xTotal, scalar);
-    const nuL = currentOpMode === 'div' ? divFrac(L.uTotal, scalar) : mulFrac(L.uTotal, scalar);
-    const nxR = currentOpMode === 'div' ? divFrac(R.xTotal, scalar) : mulFrac(R.xTotal, scalar);
-    const nuR = currentOpMode === 'div' ? divFrac(R.uTotal, scalar) : mulFrac(R.uTotal, scalar);
+    const previewTerms = [
+      currentOpMode === 'div' ? divFrac(L.xTotal, scalar) : mulFrac(L.xTotal, scalar),
+      currentOpMode === 'div' ? divFrac(L.uTotal, scalar) : mulFrac(L.uTotal, scalar),
+      currentOpMode === 'div' ? divFrac(R.xTotal, scalar) : mulFrac(R.xTotal, scalar),
+      currentOpMode === 'div' ? divFrac(R.uTotal, scalar) : mulFrac(R.uTotal, scalar)
+    ];
 
-    if ([nxL, nuL, nxR, nuR].some(f => f.den > 12 || Math.abs(fracToFloat(f)) > 18)) {
-      ui.fbEl.textContent = "⚠️ Crea fichas demasiado grandes o complejas. " + getSmartOpSuggestion(L, R, currentOpMode);
+    if (previewTerms.some(t => t.den > 12 || Math.abs(fracToFloat(t)) > 16)) {
+      ui.fbEl.textContent = "⚠️ Genera fichas demasiado pequeñas o grandes. " + getSmartOpSuggestion(L, R, currentOpMode);
       return;
     }
 
@@ -4581,740 +4586,393 @@ html_code = """<!DOCTYPE html>
     movesMade++;
     applyScalarToSideVisually('left', currentOpMode, scalar);
     applyScalarToSideVisually('right', currentOpMode, scalar);
-
     ui.hide(ui.container);
-    sfx.flip();
     animateScalePulse(currentOpMode === 'div' ? '#10b981' : '#a855f7');
-
-    const opWord = currentOpMode === 'div' ? "Divididos" : "Multiplicados";
-    const opSymbol = currentOpMode === 'div' ? "÷" : "×";
-    const msg = opWord + " ambos lados (" + opSymbol + " " + formatFrac(scalar) + ")";
-    showToast((currentOpMode === 'div' ? "➗ " : "✖️ ") + msg, true, 2500);
+    sfx.flip();
+    const desc = (currentOpMode === 'div' ? "Dividimos" : "Multiplicamos") + " ambos lados " + opSym + " " + formatFrac(scalar);
+    showToast("⚖️ " + desc, true, 2300);
+    recordStep(desc);
     renderAll();
-    recordStep(msg);
   }
-  const confirmOperationDialog = confirmUnifiedOperation;
-  const applySymbolicInlineOp = confirmUnifiedOperation;
+
+  document.getElementById('op-dialog-input').addEventListener('input', updateUnifiedOpLivePreview);
+  document.getElementById('sym-inline-op-input').addEventListener('input', updateUnifiedOpLivePreview);
 
   function flipAllEquationSigns() {
     if (currentMode === 'symbolic') {
       saveSymbolicUndo();
       movesMade++;
       ['left', 'right'].forEach(side => {
-        symState[side] = symState[side].map(t => ({
-          id: symNextId++,
-          kind: t.kind,
-          num: -t.num,
-          den: t.den
-        }));
+        symState[side] = symState[side].map(t => ({ ...t, num: -t.num }));
       });
-      const eqNow = getSymbolicEquationString();
       sfx.flip();
-      showToast("🔄 Invertidos todos los signos (× -1)", true, 2200);
+      const eqNow = getSymbolicEquationString();
+      showToast("🔄 Signos invertidos (× -1 en ambos lados)", true, 2200);
       renderSymbolicBoard();
-      recordStep("Multiplicamos toda la ecuación por -1 (cambio de signo)", eqNow);
+      recordStep("Multiplicamos ambos lados × (-1)", eqNow);
       return;
     }
 
     const L = getSideStats('left'), R = getSideStats('right');
     const isBalanced = Math.abs(fracToFloat(subFrac(R.totalMass, L.totalMass))) < 0.0001;
     if (!isBalanced) {
-      showToast("⚠️ Equilibra primero ambos platillos antes de invertir los signos", false, 2300);
+      showToast("⚠️ Equilibra primero ambos platillos antes de invertir los signos");
       return;
     }
+    if (state.left.length === 0 && state.right.length === 0) return;
 
     saveUndoSnapshot();
     movesMade++;
 
     const stageEl = document.getElementById('stage');
-    if (stageEl) {
-      stageEl.classList.remove('flipping-scale');
-      void stageEl.offsetWidth;
-      stageEl.classList.add('flipping-scale');
-      setTimeout(() => stageEl.classList.remove('flipping-scale'), 650);
-    }
+    stageEl.classList.remove('flipping-scale');
+    void stageEl.offsetWidth;
+    stageEl.classList.add('flipping-scale');
 
-    const negOne = makeFrac(-1, 1);
-    applyScalarToSideVisually('left', 'mul', negOne);
-    applyScalarToSideVisually('right', 'mul', negOne);
+    state.left = state.left.map(it => ({ ...it, num: -it.num }));
+    state.right = state.right.map(it => ({ ...it, num: -it.num }));
 
-    sfx.flip();
     animateScalePulse('#f43f5e');
-    const msg = "Invertidos todos los signos de la ecuación (× -1)";
-    showToast("🔄 " + msg, true, 2400);
-    renderAll();
-    recordStep(msg);
-  }
-
-  document.getElementById('btn-mirror').addEventListener('click', simplifyCurrentEquation);
-  document.getElementById('btn-flip-all').addEventListener('click', flipAllEquationSigns);
-  document.getElementById('btn-divide').addEventListener('click', () => openUnifiedOperationDialog('div'));
-  document.getElementById('btn-mult').addEventListener('click', () => openUnifiedOperationDialog('mul'));
-  document.getElementById('btn-close-op-dialog').addEventListener('click', () => {
-    document.getElementById('op-dialog-overlay').style.display = 'none';
-  });
-  document.getElementById('btn-confirm-op').addEventListener('click', confirmUnifiedOperation);
-  document.getElementById('op-dialog-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') confirmUnifiedOperation();
-  });
-
-  // (2) Mostrar solución completa cuando se pide o se rinde
-  function revealCompleteSolution() {
-    if (currentMode === 'symbolic') {
-      revealSymbolicSolution();
-      return;
-    }
-    if (alreadyScored) return;
-
-    const L0 = getSideStats('left');
-    const R0 = getSideStats('right');
-    const isBalanced = Math.abs(fracToFloat(subFrac(R0.totalMass, L0.totalMass))) < 0.0001;
-    if (!isBalanced && currentEquation) {
-      applyEquationToBoard(currentEquation);
-    }
-
-    saveUndoSnapshot();
-    alreadyScored = true;
-    clearInterval(timerIntervalId); clearTimeout(autoAdvanceTimeoutId);
-    stopSurpriseRushMusic();
-    profile.streak = 0;
-    saveProfileToStorage();
-    updateProfileHUD();
-
-    const solStr = formatFrac(state.xValue);
-    recordStep("🏳️ Rendición — Solución paso a paso:");
-
-    let simLx = getSideStats('left').xTotal;
-    let simLu = getSideStats('left').uTotal;
-    let simRx = getSideStats('right').xTotal;
-    let simRu = getSideStats('right').uTotal;
-
-    const allDens = [simLx.den, simLu.den, simRx.den, simRu.den].filter(d => d > 1);
-    if (allDens.length > 0) {
-      const mcm = allDens.reduce((acc, d) => lcm(acc, d), 1);
-      const mcmFrac = makeFrac(mcm, 1);
-      simLx = mulFrac(simLx, mcmFrac);
-      simLu = mulFrac(simLu, mcmFrac);
-      simRx = mulFrac(simRx, mcmFrac);
-      simRu = mulFrac(simRu, mcmFrac);
-      recordStep(
-        "Paso: Multiplicamos × " + mcm + " (quitamos fracciones)",
-        formatExpression(simLx, simLu) + " = " + formatExpression(simRx, simRu)
-      );
-    }
-
-    const keepXLeft = fracToFloat(simLx) >= fracToFloat(simRx);
-    if (keepXLeft) {
-      if (simRx.num !== 0) {
-        simLx = subFrac(simLx, simRx);
-        simRx = makeFrac(0, 1);
-        recordStep(
-          "Paso: Agrupamos las x a la izquierda",
-          formatExpression(simLx, simLu) + " = " + formatExpression(simRx, simRu)
-        );
-      }
-      if (simLu.num !== 0) {
-        simRu = subFrac(simRu, simLu);
-        simLu = makeFrac(0, 1);
-        recordStep(
-          "Paso: Pasamos los números a la derecha",
-          formatExpression(simLx, simLu) + " = " + formatExpression(simRx, simRu)
-        );
-      }
-      if (!eqFrac(simLx, makeFrac(1, 1))) {
-        const coefTxt = formatFrac(simLx);
-        simRu = divFrac(simRu, simLx);
-        simLx = makeFrac(1, 1);
-        recordStep(
-          "Paso: Dividimos ambos lados entre " + coefTxt,
-          "x = " + formatFrac(simRu)
-        );
-      }
-    } else {
-      if (simLx.num !== 0) {
-        simRx = subFrac(simRx, simLx);
-        simLx = makeFrac(0, 1);
-        recordStep(
-          "Paso: Agrupamos las x a la derecha",
-          formatExpression(simLx, simLu) + " = " + formatExpression(simRx, simRu)
-        );
-      }
-      if (simRu.num !== 0) {
-        simLu = subFrac(simLu, simRu);
-        simRu = makeFrac(0, 1);
-        recordStep(
-          "Paso: Pasamos los números a la izquierda",
-          formatExpression(simLx, simLu) + " = " + formatExpression(simRx, simRu)
-        );
-      }
-      if (!eqFrac(simRx, makeFrac(1, 1))) {
-        const coefTxt = formatFrac(simRx);
-        simLu = divFrac(simLu, simRx);
-        simRx = makeFrac(1, 1);
-        recordStep(
-          "Paso: Dividimos ambos lados entre " + coefTxt,
-          formatFrac(simLu) + " = x"
-        );
-      }
-    }
-
-    state.left = [];
-    state.right = [];
-    pushFracBoxes(state.left, makeFrac(1, 1), 'x');
-    pushFracBoxes(state.right, state.xValue, 'u');
-    renderAll();
-
-    recordVerificationSteps(state.xValue);
-
-    if (window.innerWidth <= 900) {
-      document.getElementById('notebook-panel').classList.add('open');
-      const bd = document.getElementById('notebook-backdrop');
-      if (bd) bd.classList.add('open');
-    }
-
     sfx.flip();
-    showToast("🏳️ Solución completa: x = " + solStr + " (0 pts)", true, 3600);
-
-    document.getElementById('solve-prompt-bar').style.display = 'none';
-    document.getElementById('victory-stars').textContent = '📖';
-    document.getElementById('victory-kicker').textContent = 'Solución Revelada';
-    document.getElementById('victory-sol').textContent = 'x = ' + solStr;
-    const decEl = document.getElementById('victory-dec');
-    if (state.xValue.den > 1) {
-      decEl.style.display = 'block';
-      decEl.textContent = "En decimal: x ≈ " + fracToFloat(state.xValue).toFixed(2);
-    } else {
-      decEl.style.display = 'none';
-    }
-    document.getElementById('vic-stat1-lbl').textContent = "Tiempo:";
-    document.getElementById('vic-time').textContent = isUntimedLearningMode() ? 'Sin límite' : (getElapsedSeconds() + 's');
-    document.getElementById('vic-stat2-lbl').textContent = "Movimientos:";
-    document.getElementById('vic-moves').textContent = String(movesMade);
-    document.getElementById('vic-stat3-lbl').textContent = "Puntuación:";
-    document.getElementById('vic-xp').textContent = '0 pts';
-    const continueBtn = document.getElementById('btn-continue');
-    if (continueBtn) continueBtn.textContent = "Siguiente Reto ➔";
-    document.getElementById('victory-overlay').style.display = 'flex';
+    const desc = "Invertimos los signos de toda la ecuación (× -1)";
+    showToast("🔄 ¡Signos invertidos! Pesas ↔ Globos en ambos platillos", true, 2400);
+    recordStep(desc);
+    renderAll();
   }
 
-  document.getElementById('btn-solution').addEventListener('click', revealCompleteSolution);
-
-  document.getElementById('btn-hint').addEventListener('click', () => {
-    if (currentMode === 'symbolic') { showSymbolicHint(); return; }
-    document.querySelectorAll('.hint-glow').forEach(el => el.classList.remove('hint-glow'));
-    const L = getSideStats('left'), R = getSideStats('right');
-
-    const isBalanced = Math.abs(fracToFloat(subFrac(R.totalMass, L.totalMass))) < 0.0001;
-    if (!isBalanced) {
-      showToast("💡 Primero equilibra ambos platillos o pulsa Deshacer (↩️)");
-      return;
-    }
-
-    if (hasMirrorPairs()) {
-      showToast("💡 Tienes piezas idénticas en ambos lados: pulsa '⚡ Simplificar'");
-      return;
-    }
-
-    if ((L.xTotal.num !== 0 && L.xTotal.den > 1 && L.xTotal.num % L.xTotal.den !== 0) ||
-        (R.xTotal.num !== 0 && R.xTotal.den > 1 && R.xTotal.num % R.xTotal.den !== 0)) {
-      const den = L.xTotal.den > 1 ? L.xTotal.den : R.xTotal.den;
-      showToast("💡 Tienes una fracción de x: pulsa '✖️ Multiplicar' por " + den + " para completarla");
-      return;
-    }
-
-    if (L.xTotal.num > 0 && R.xTotal.num > 0) {
-      const item = state.right.find(i => i.kind === 'x');
-      if (item) {
-        const el = document.querySelector('.box[data-id="' + item.id + '"]');
-        if (el) el.classList.add('hint-glow');
-        showToast("💡 Arrastra la x de la derecha al platillo izquierdo");
-        return;
-      }
-    }
-    if (L.xTotal.num > 0 && L.uTotal.num !== 0) {
-      const item = state.left.find(i => i.kind === 'u');
-      if (item) {
-        const el = document.querySelector('.box[data-id="' + item.id + '"]');
-        if (el) el.classList.add('hint-glow');
-        showToast("💡 Arrastra el número de la izquierda al otro platillo");
-        return;
-      }
-    }
-    if (R.xTotal.num > 0 && R.uTotal.num !== 0) {
-      const item = state.right.find(i => i.kind === 'u');
-      if (item) {
-        const el = document.querySelector('.box[data-id="' + item.id + '"]');
-        if (el) el.classList.add('hint-glow');
-        showToast("💡 Arrastra el número de la derecha al platillo izquierdo");
-        return;
-      }
-    }
-    if ((L.xTotal.den === 1 && L.xTotal.num > 1 && L.uTotal.num === 0 && R.xTotal.num === 0) ||
-        (R.xTotal.den === 1 && R.xTotal.num > 1 && R.uTotal.num === 0 && L.xTotal.num === 0)) {
-      const divBy = L.xTotal.num > 1 ? L.xTotal.num : R.xTotal.num;
-      showToast("💡 Pulsa '➗ Dividir' y divide ambos lados entre " + divBy);
-      return;
-    }
-    if ((L.xTotal.num < 0 && L.uTotal.num === 0 && R.xTotal.num === 0) ||
-        (R.xTotal.num < 0 && R.uTotal.num === 0 && L.xTotal.num === 0)) {
-      showToast("💡 Tienes -x: pulsa '🔄 ± Signos' (o divide entre -1) para volver positiva la x");
-      return;
-    }
-    showToast("💡 Escribe el valor de x abajo (admite fracciones como 3/2) o sigue despejando");
-  });
-
-  function getSideStats(side) {
-    let xTotal = makeFrac(0, 1);
-    let uTotal = makeFrac(0, 1);
-    let totalMass = makeFrac(0, 1);
-    state[side].forEach(it => {
-      const f = makeFrac(it.num, it.den);
-      if (it.kind === 'x') {
-        xTotal = addFrac(xTotal, f);
-        totalMass = addFrac(totalMass, mulFrac(f, state.xValue));
-      } else {
-        uTotal = addFrac(uTotal, f);
-        totalMass = addFrac(totalMass, f);
-      }
-    });
-    return { xTotal, uTotal, totalMass };
-  }
-
-  function formatXTerm(xFrac, withSign = false) {
-    const f = makeFrac(xFrac.num, xFrac.den);
-    if (f.num === 0) return "";
-    const sign = f.num < 0 ? "-" : (withSign ? "+" : "");
-    const absN = Math.abs(f.num);
-    if (f.den === 1) {
-      return sign + (absN === 1 ? "x" : absN + "x");
-    }
-    return sign + (absN === 1 ? "x/" + f.den : "(" + absN + "/" + f.den + ")x");
-  }
-
-  function formatExpression(xFrac, uFrac) {
-    const xf = makeFrac(xFrac.num, xFrac.den);
-    const uf = makeFrac(uFrac.num, uFrac.den);
-    let parts = [];
-    if (xf.num !== 0) {
-      parts.push(formatXTerm(xf, false));
-    }
-    if (uf.num !== 0) {
-      if (parts.length > 0) {
-        parts.push((uf.num > 0 ? "+ " : "- ") + formatFrac(makeFrac(Math.abs(uf.num), uf.den)));
-      } else {
-        parts.push(formatFrac(uf, false));
-      }
-    }
-    return parts.length === 0 ? "0" : parts.join(" ");
-  }
-
-  function formatSubstitutedExpression(xFrac, uFrac, xValFrac) {
-    const xf = makeFrac(xFrac.num, xFrac.den);
-    const uf = makeFrac(uFrac.num, uFrac.den);
-    const xStr = fracToFloat(xValFrac) < 0 ? "(" + formatFrac(xValFrac) + ")" : formatFrac(xValFrac);
-    let parts = [];
-    if (xf.num !== 0) {
-      const sign = xf.num < 0 ? "-" : "";
-      const absN = Math.abs(xf.num);
-      if (xf.den === 1) {
-        parts.push(absN === 1 ? sign + xStr : sign + absN + "·" + xStr);
-      } else {
-        const coefStr = absN === 1 ? "(1/" + xf.den + ")" : "(" + absN + "/" + xf.den + ")";
-        parts.push(sign + coefStr + "·" + xStr);
-      }
-    }
-    if (uf.num !== 0) {
-      if (parts.length > 0) {
-        parts.push((uf.num > 0 ? "+ " : "- ") + formatFrac(makeFrac(Math.abs(uf.num), uf.den)));
-      } else {
-        parts.push(formatFrac(uf, false));
-      }
-    }
-    return parts.length === 0 ? "0" : parts.join(" ");
-  }
-
-  function recordVerificationSteps(xValFrac) {
+  function recordVerificationSteps(xVal) {
     if (!currentEquation) return;
-    const eq = currentEquation;
-    const origEqStr = formatExpression(eq.lx, eq.lu) + " = " + formatExpression(eq.rx, eq.ru);
-    const subLeft = formatSubstitutedExpression(eq.lx, eq.lu, xValFrac);
-    const subRight = formatSubstitutedExpression(eq.rx, eq.ru, xValFrac);
-    const leftVal = addFrac(mulFrac(eq.lx, xValFrac), eq.lu);
-    const rightVal = addFrac(mulFrac(eq.rx, xValFrac), eq.ru);
-    const resStr = formatFrac(leftVal) + " = " + formatFrac(rightVal) + " ✔";
+    const eqIniStr = formatExpression(currentEquation.lx, currentEquation.lu) + " = " + formatExpression(currentEquation.rx, currentEquation.ru);
+
+    const formatSubstSide = (coefX, constU, xF) => {
+      const hasX = coefX.num !== 0;
+      const hasU = constU.num !== 0;
+      if (!hasX && !hasU) return "0";
+      let res = "";
+      if (hasX) {
+        const xStr = xF.num < 0 ? "(" + formatFrac(xF) + ")" : formatFrac(xF);
+        if (eqFrac(coefX, makeFrac(1, 1))) res = xStr;
+        else if (eqFrac(coefX, makeFrac(-1, 1))) res = "-" + xStr;
+        else res = formatFrac(coefX) + "·" + xStr;
+      }
+      if (hasU) {
+        res += hasX ? (constU.num > 0 ? " + " + formatFrac(constU) : " - " + formatFrac(negFrac(constU))) : formatFrac(constU);
+      }
+      return res;
+    };
+
+    const subL = formatSubstSide(currentEquation.lx, currentEquation.lu, xVal);
+    const subR = formatSubstSide(currentEquation.rx, currentEquation.ru, xVal);
+    const valL = addFrac(mulFrac(currentEquation.lx, xVal), currentEquation.lu);
+    const valR = addFrac(mulFrac(currentEquation.rx, xVal), currentEquation.ru);
+    const finalResultStr = formatFrac(valL) + " = " + formatFrac(valR) + " ✅";
 
     recordStep(
-      "Comprobación (x = " + formatFrac(xValFrac) + ")",
-      resStr,
+      "Comprobación sustituyendo x = " + formatFrac(xVal),
+      finalResultStr,
       [
-        { label: "Ecuación inicial:", expr: origEqStr },
-        { label: "Sustituimos x:", expr: subLeft + " = " + subRight }
+        { label: "Ecuación inicial:", expr: eqIniStr },
+        { label: "Sustituimos:", expr: subL + " = " + subR }
       ],
       true
     );
   }
 
-  function syncSolvePromptBar(isIsolated, isBalanced) {
-    const bar = document.getElementById('solve-prompt-bar');
-    const lbl = document.getElementById('solve-prompt-label');
-    if (!bar || !lbl) return;
-    bar.style.display = 'flex';
-    if (isIsolated && isBalanced) {
-      bar.classList.add('isolated');
-      lbl.textContent = "🎉 ¡x aislada! Escribe su valor:";
-    } else {
-      bar.classList.remove('isolated');
-      lbl.textContent = "🎯 ¿Cuánto vale x?";
-    }
-  }
-
-  function handleSolvedVictory(modeLabel) {
+  function handleSolvedVictory(customKicker) {
     if (alreadyScored) return;
     alreadyScored = true;
-    clearInterval(timerIntervalId); clearTimeout(autoAdvanceTimeoutId);
+    clearInterval(timerIntervalId);
     stopSurpriseRushMusic();
     hideFinalCountdown();
-    document.getElementById('solve-prompt-bar').style.display = 'none';
 
     const elapsedSec = getElapsedSeconds();
     const solStr = formatFrac(state.xValue);
     recordVerificationSteps(state.xValue);
 
-    const isUntimed = isUntimedLearningMode();
-    let stars = 3;
-    let basePts = 50;
+    document.getElementById('solve-prompt-bar').style.display = 'none';
+    document.getElementById('op-dialog-overlay').style.display = 'none';
+    closeNotebookPanel();
 
-    if (isSurpriseChallenge) {
-      stars = 3;
-      basePts = 100;
-    } else if (!isUntimed) {
-      if (elapsedSec <= 25) {
-        stars = 3;
-        basePts = 50;
-      } else if (elapsedSec <= 45) {
-        stars = 2;
-        basePts = 35;
-      } else {
-        stars = 1;
-        basePts = 20;
-      }
-    }
-
-    const streakBonus = (isUntimed || isSurpriseChallenge) ? 0 : Math.min(25, profile.streak * 3);
-    const totalPts = basePts + streakBonus;
+    const w = fxCanvas.width, h = fxCanvas.height;
+    const pal = isSurpriseChallenge
+      ? ['#fbbf24', '#f43f5e', '#34d399', '#38bdf8', '#ffffff']
+      : ['#34d399', '#fbbf24', '#38bdf8', '#a855f7'];
+    spawnParticles(w * 0.3, h * 0.45, pal, 45, 9);
+    spawnParticles(w * 0.7, h * 0.45, pal, 45, 9);
+    sfx.win();
 
     profile.solved++;
     profile.streak++;
-    saveProfileToStorage();
-    addXP(totalPts);
 
-    document.getElementById('victory-stars').textContent = isSurpriseChallenge ? '⚡🏆⚡' : ('⭐'.repeat(stars) + '☆'.repeat(3 - stars));
-    document.getElementById('victory-kicker').textContent = isSurpriseChallenge
-      ? '⚡ ¡PARTIDA SORPRESA SUPERADA! (+100 PTS)'
-      : modeLabel;
+    let earnedPts = 0;
+    let stars = '⭐⭐⭐';
+    let kickerText = customKicker || '¡Ecuación Equilibrada!';
+
+    if (isSurpriseChallenge) {
+      if (elapsedSec <= 10) {
+        earnedPts = 100;
+        stars = '⚡🏆⚡';
+        kickerText = '¡PARTIDA SORPRESA SUPERADA!';
+      } else {
+        earnedPts = 10;
+        stars = '⭐';
+        kickerText = '¡Sorpresa completada fuera de tiempo!';
+      }
+    } else {
+      const basePts = 10;
+      const moveBonus = Math.max(0, 12 - movesMade);
+      const speedBonus = elapsedSec <= 15 ? 8 : (elapsedSec <= 30 ? 4 : 0);
+      const streakBonus = Math.min(8, profile.streak * 2);
+      earnedPts = Math.min(35, basePts + moveBonus + speedBonus + streakBonus);
+      stars = earnedPts >= 28 ? '⭐⭐⭐' : (earnedPts >= 18 ? '⭐⭐' : '⭐');
+    }
+
+    document.getElementById('victory-stars').textContent = stars;
+    document.getElementById('victory-kicker').textContent = kickerText;
     document.getElementById('victory-sol').textContent = "x = " + solStr;
     const decEl = document.getElementById('victory-dec');
     if (state.xValue.den > 1) {
       decEl.style.display = 'block';
-      decEl.textContent = "En decimal: x ≈ " + fracToFloat(state.xValue).toFixed(2);
+      decEl.textContent = "≈ " + fracToFloat(state.xValue).toFixed(3).replace(/\.?0+$/, '');
     } else {
       decEl.style.display = 'none';
     }
-    document.getElementById('vic-stat1-lbl').textContent = isUntimed ? "Modo:" : "Tiempo:";
-    document.getElementById('vic-time').textContent = isUntimed ? "Sin límite" : (elapsedSec + "s");
+    document.getElementById('vic-stat1-lbl').textContent = "Tiempo:";
+    document.getElementById('vic-time').textContent = elapsedSec + "s";
     document.getElementById('vic-stat2-lbl').textContent = "Movimientos:";
     document.getElementById('vic-moves').textContent = String(movesMade);
     document.getElementById('vic-stat3-lbl').textContent = "Puntuación:";
-    document.getElementById('vic-xp').textContent = "+" + totalPts + " pts";
-    const continueBtn = document.getElementById('btn-continue');
-    if (continueBtn) continueBtn.textContent = "Siguiente Reto ➔";
-    document.getElementById('victory-overlay').style.display = 'flex';
-    sfx.win();
+    document.getElementById('vic-xp').textContent = "+" + earnedPts + " pts";
 
-    const w = fxCanvas.width, h = fxCanvas.height;
-    const pal = isSurpriseChallenge
-      ? ['#fbbf24', '#f43f5e', '#fde047', '#ffffff']
-      : ['#34d399', '#38bdf8', '#fbbf24', '#a855f7'];
-    spawnParticles(w * 0.3, h * 0.4, pal, 45, 9);
-    spawnParticles(w * 0.7, h * 0.4, pal, 45, 9);
+    const continueBtn = document.getElementById('btn-continue');
+    if (continueBtn) {
+      continueBtn.textContent = "Siguiente Reto ➔";
+    }
+
+    document.getElementById('victory-overlay').style.display = 'flex';
+    addXP(earnedPts);
   }
 
-  function submitTypedXSolution() {
-    if (currentMode === 'symbolic') {
-      submitSymbolicXSolution();
-      return;
-    }
+  function submitUserSolutionX() {
     if (alreadyScored) return;
-    const raw = document.getElementById('solve-x-input').value.trim().replace(',', '.');
-    if (!raw) {
-      showToast("⚠️ Escribe el valor de x (ej. 4, -2 o 3/2)");
+    const raw = document.getElementById('solve-x-input').value;
+    const userVal = parseUserScalar(raw);
+    if (!userVal) {
+      showToast("⚠️ Escribe un valor válido para x (ej: 4, -2 o 3/2)");
       return;
     }
-
-    let userFrac = null;
-    if (raw.includes('/')) {
-      userFrac = parseFracToken(raw);
-    } else if (/^[+\-]?\d+(\.\d+)?$/.test(raw)) {
-      const val = parseFloat(raw);
-      if (!isNaN(val)) {
-        const isCorrectFloat = Math.abs(val - fracToFloat(state.xValue)) < 0.005;
-        if (isCorrectFloat) userFrac = state.xValue;
-        else userFrac = makeFrac(Math.round(val * 100), 100);
+    if (eqFrac(userVal, state.xValue)) {
+      if (currentMode === 'symbolic') {
+        symState.left = [{ id: symNextId++, kind: 'x', num: 1, den: 1 }];
+        symState.right = [{ id: symNextId++, kind: 'u', num: state.xValue.num, den: state.xValue.den }];
+        renderSymbolicBoard();
+        handleSolvedVictory('¡Solución Simbólica Correcta!');
+        return;
       }
+      state.left = [];
+      state.right = [];
+      pushFracBoxes(state.left, makeFrac(1, 1), 'x');
+      pushFracBoxes(state.right, state.xValue, 'u');
+      renderAll();
+      handleSolvedVictory('¡Solución Exacta!');
+    } else {
+      profile.streak = 0;
+      saveProfileToStorage();
+      updateProfileHUD();
+      sfx.boom();
+      showToast("❌ Con x = " + formatFrac(userVal) + " la ecuación no se cumple. ¡Revisa los signos o divide bien!");
     }
+  }
 
-    if (!userFrac) {
-      showToast("⚠️ Formato inválido. Usa un número o fracción (ej. 3/2 o -4)");
-      return;
+  function checkEquationSolved() {
+    if (alreadyScored) return;
+    const L = getSideStats('left'), R = getSideStats('right');
+    const isBalanced = Math.abs(fracToFloat(subFrac(R.totalMass, L.totalMass))) < 0.0001;
+    const isIsolated = (eqFrac(L.xTotal, makeFrac(1, 1)) && L.uTotal.num === 0 && R.xTotal.num === 0) ||
+                       (eqFrac(R.xTotal, makeFrac(1, 1)) && R.uTotal.num === 0 && L.xTotal.num === 0);
+    if (isBalanced && isIsolated) {
+      handleSolvedVictory('¡Ecuación Equilibrada!');
     }
+  }
 
-    if (eqFrac(userFrac, state.xValue)) {
-      const L = getSideStats('left'), R = getSideStats('right');
-      const isBalanced = Math.abs(fracToFloat(subFrac(R.totalMass, L.totalMass))) < 0.0001;
-      const isLeftIsolated = eqFrac(L.xTotal, makeFrac(1, 1)) && L.uTotal.num === 0 && R.xTotal.num === 0;
-      const isRightIsolated = eqFrac(R.xTotal, makeFrac(1, 1)) && R.uTotal.num === 0 && L.xTotal.num === 0;
-      if (isBalanced && (isLeftIsolated || isRightIsolated)) {
-        handleSolvedVictory('¡Ecuación Equilibrada!');
-      } else {
-        handleSolvedVictory('¡Cálculo Mental Exacto!');
+  document.getElementById('btn-divide').addEventListener('click', () => openUnifiedOperationDialog('div'));
+  document.getElementById('btn-mult').addEventListener('click', () => openUnifiedOperationDialog('mul'));
+  document.getElementById('btn-flip-all').addEventListener('click', flipAllEquationSigns);
+  document.getElementById('btn-mirror').addEventListener('click', cancelMirrorPairs);
+  document.getElementById('btn-close-op-dialog').addEventListener('click', () => {
+    document.getElementById('op-dialog-overlay').style.display = 'none';
+  });
+  document.getElementById('btn-confirm-op').addEventListener('click', applyUnifiedOperation);
+  document.getElementById('op-dialog-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') applyUnifiedOperation();
+  });
+  document.getElementById('btn-submit-x').addEventListener('click', submitUserSolutionX);
+  document.getElementById('solve-x-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitUserSolutionX();
+  });
+
+  function formatXTerm(coef, showPlus = false) {
+    const f = makeFrac(coef.num, coef.den);
+    if (f.num === 0) return "";
+    if (f.den === 1) {
+      if (f.num === 1) return showPlus ? "+x" : "x";
+      if (f.num === -1) return "-x";
+      return (showPlus && f.num > 0 ? "+" : "") + f.num + "x";
+    }
+    const sign = f.num < 0 ? "-" : (showPlus ? "+" : "");
+    const absN = Math.abs(f.num);
+    if (absN === 1) return sign + "x/" + f.den;
+    return sign + "(" + absN + "/" + f.den + ")x";
+  }
+
+  function formatExpression(xTotal, uTotal) {
+    let parts = [];
+    if (xTotal.num !== 0) {
+      parts.push(formatXTerm(xTotal, false));
+    }
+    if (uTotal.num !== 0) {
+      if (parts.length === 0) parts.push(formatFrac(uTotal, false));
+      else parts.push(uTotal.num > 0 ? "+ " + formatFrac(uTotal, false) : "- " + formatFrac(negFrac(uTotal), false));
+    }
+    return parts.length === 0 ? "0" : parts.join(" ");
+  }
+
+  function getSideStats(side) {
+    let xTotal = makeFrac(0, 1);
+    let uTotal = makeFrac(0, 1);
+    state[side].forEach(i => {
+      const f = makeFrac(i.num, i.den);
+      if (i.kind === 'x') xTotal = addFrac(xTotal, f);
+      else uTotal = addFrac(uTotal, f);
+    });
+    const totalMass = addFrac(mulFrac(xTotal, state.xValue), uTotal);
+    return { xTotal, uTotal, totalMass };
+  }
+
+  function syncSolvePromptBar(isIsolated, isBalanced) {
+    const bar = document.getElementById('solve-prompt-bar');
+    const lbl = document.getElementById('solve-prompt-label');
+    const inp = document.getElementById('solve-x-input');
+    if (!bar || !lbl) return;
+    const wasIsolated = bar.classList.contains('isolated');
+    bar.style.display = 'flex';
+    if (isIsolated && isBalanced) {
+      bar.classList.add('isolated');
+      lbl.textContent = "🎉 ¡x aislada! Escribe su valor:";
+      if (inp) {
+        inp.placeholder = "pon el valor";
+        if (!wasIsolated && document.activeElement !== inp) {
+          setTimeout(() => { try { inp.focus(); } catch (_) {} }, 80);
+        }
       }
     } else {
-      sfx.boom();
-      showToast("❌ x = " + raw + " no equilibra la ecuación. ¡Revisa los signos o despeja un poco más!", true, 2800);
-      document.getElementById('solve-x-input').select();
+      bar.classList.remove('isolated');
+      lbl.textContent = "🎯 ¿Cuánto vale x?";
+      if (inp) inp.placeholder = "ej: 4 o 3/2";
     }
   }
-
-  document.getElementById('btn-submit-x').addEventListener('click', submitTypedXSolution);
-  document.getElementById('solve-x-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') submitTypedXSolution();
-  });
 
   function applyProportionalDimensions(el, item) {
     const isMob = window.innerWidth <= 900;
-    const isB = isBalloon(item);
+    const mag = Math.abs(item.num / item.den);
+    if (mag === 1 && item.den === 1) return;
 
-    if (item.den === 1) {
-      const absN = Math.abs(item.num);
-      if (absN > 1) {
-        if (isB) {
-          // (3) Mantener siempre la forma redonda/ovalada de globo con width ≈ height
-          const base = item.kind === 'x' ? (isMob ? 48 : 66) : (isMob ? 36 : 46);
-          const extra = Math.min(26, (absN - 1) * (isMob ? 3.5 : 5));
-          const sz = Math.round(base + extra);
-          el.style.width = sz + "px";
-          el.style.height = Math.round(sz * 1.04) + "px";
-          el.style.borderRadius = "50% 50% 46% 46%";
-          el.style.fontSize = (isMob ? 0.92 : 1.18) + "rem";
-        } else {
-          const baseW = item.kind === 'x' ? (isMob ? 56 : 76) : (isMob ? 34 : 44);
-          const stepW = item.kind === 'x' ? (isMob ? 9 : 13) : (isMob ? 6 : 9);
-          const w = Math.min(isMob ? 128 : 185, baseW + (absN - 1) * stepW);
-          el.style.width = w + "px";
-          if (item.kind === 'u') {
-            el.style.height = (isMob ? 36 : 46) + "px";
-            el.style.fontSize = (isMob ? 0.92 : 1.12) + "rem";
-          }
-        }
-      }
-      return;
-    }
-
-    const ratio = Math.min(2.6, Math.max(0.28, Math.abs(item.num) / item.den));
     if (item.kind === 'x') {
-      if (isB) {
-        const base = isMob ? 48 : 66;
-        const sz = Math.max(isMob ? 32 : 42, Math.round(base * Math.sqrt(ratio)));
-        el.style.width = sz + "px";
-        el.style.height = Math.round(sz * 1.04) + "px";
-        el.style.borderRadius = "50% 50% 46% 46%";
-        el.style.fontSize = (ratio < 0.6 ? (isMob ? 0.58 : 0.74) : (isMob ? 0.72 : 0.92)) + "rem";
-      } else {
+      if (item.num > 0) {
         const baseW = isMob ? 56 : 76;
-        const w = Math.max(isMob ? 24 : 32, Math.round(baseW * ratio));
-        el.style.width = w + "px";
-        el.style.fontSize = (ratio <= 0.4 ? (isMob ? 0.6 : 0.74) : (isMob ? 0.7 : 0.88)) + "rem";
+        const baseH = isMob ? 38 : 48;
+        const scaleW = Math.min(1.85, Math.max(0.52, Math.sqrt(mag)));
+        const scaleH = Math.min(1.32, Math.max(0.84, Math.pow(mag, 0.25)));
+        el.style.width = Math.round(baseW * scaleW) + "px";
+        el.style.height = Math.round(baseH * scaleH) + "px";
+        if (mag > 1) el.style.fontSize = isMob ? "1.22rem" : "1.52rem";
+      } else {
+        const baseW = isMob ? 48 : 66;
+        const baseH = isMob ? 50 : 68;
+        const scale = Math.min(1.52, Math.max(0.68, Math.pow(mag, 0.35)));
+        el.style.width = Math.round(baseW * scale) + "px";
+        el.style.height = Math.round(baseH * scale) + "px";
       }
     } else {
-      if (isB) {
-        const base = isMob ? 34 : 44;
-        const sz = Math.max(isMob ? 24 : 30, Math.round(base * Math.sqrt(ratio)));
-        el.style.width = sz + "px";
-        el.style.height = Math.round(sz * 1.06) + "px";
-        el.style.borderRadius = "50% 50% 46% 46%";
-        el.style.fontSize = (ratio <= 0.4 ? (isMob ? 0.52 : 0.62) : (isMob ? 0.62 : 0.74)) + "rem";
-      } else {
+      if (item.num > 0) {
+        const baseW = isMob ? 34 : 44;
         const baseH = isMob ? 34 : 44;
-        const h = Math.max(isMob ? 14 : 18, Math.round(baseH * ratio));
-        el.style.height = h + "px";
-        el.style.width = (isMob ? 36 : 46) + "px";
-        el.style.fontSize = (ratio <= 0.35 ? (isMob ? 0.55 : 0.65) : (isMob ? 0.64 : 0.76)) + "rem";
+        const scaleW = Math.min(1.75, Math.max(0.75, Math.pow(mag, 0.38)));
+        const scaleH = Math.min(1.42, Math.max(0.48, Math.pow(mag, 0.32)));
+        el.style.width = Math.round(baseW * scaleW) + "px";
+        el.style.height = Math.round(baseH * scaleH) + "px";
+        if (mag > 1) el.style.fontSize = isMob ? "0.96rem" : "1.14rem";
+      } else {
+        const baseW = isMob ? 34 : 44;
+        const baseH = isMob ? 37 : 48;
+        const scale = Math.min(1.52, Math.max(0.68, Math.pow(mag, 0.35)));
+        el.style.width = Math.round(baseW * scale) + "px";
+        el.style.height = Math.round(baseH * scale) + "px";
       }
     }
   }
 
   function renderAll() {
-    const L = getSideStats('left'), R = getSideStats('right');
-    const diff = fracToFloat(subFrac(R.totalMass, L.totalMass));
-    const isBalanced = Math.abs(diff) < 0.0001;
-
-    targetAngle = isBalanced ? 0 : Math.max(-20, Math.min(20, diff * 2.5));
-    wakePhysicsLoop();
-
-    if (!explicitEqTimer) {
-      document.getElementById('eq-left').textContent = formatExpression(L.xTotal, L.uTotal);
-      document.getElementById('eq-right').textContent = formatExpression(R.xTotal, R.uTotal);
-    }
-
-    const eqSign = document.getElementById('eq-sign'), pivotCore = document.getElementById('pivot-core'), beamNeedle = document.getElementById('beam-needle');
-    if (isBalanced) {
-      eqSign.textContent = '=';
-      eqSign.className = 'eq-operator op-eq';
-      pivotCore.setAttribute('fill', '#38bdf8');
-      beamNeedle.setAttribute('fill', '#38bdf8');
-    } else {
-      eqSign.textContent = diff > 0 ? '<' : '>';
-      eqSign.className = 'eq-operator op-neq';
-      pivotCore.setAttribute('fill', '#fb7185');
-      beamNeedle.setAttribute('fill', '#fb7185');
-    }
-
-    document.getElementById('btn-mirror').disabled = !hasMirrorPairs();
-    document.getElementById('btn-flip-all').disabled = !isBalanced;
-    document.getElementById('btn-divide').disabled = !isBalanced;
-    document.getElementById('btn-mult').disabled = !isBalanced;
-
     ['left', 'right'].forEach(side => {
-      const balloonsCont = document.getElementById("pan-" + side + "-balloons");
-      const weightsCont = document.getElementById("pan-" + side + "-weights");
-      balloonsCont.innerHTML = '';
-      weightsCont.innerHTML = '';
+      const balloonsZone = document.getElementById("pan-" + side + "-balloons");
+      const weightsZone = document.getElementById("pan-" + side + "-weights");
+      balloonsZone.innerHTML = '';
+      weightsZone.innerHTML = '';
 
-      const sorted = [...state[side]].sort((a, b) => {
+      const sortedItems = [...state[side]].sort((a, b) => {
         if (a.kind !== b.kind) return a.kind === 'x' ? -1 : 1;
         return Math.abs(b.num / b.den) - Math.abs(a.num / a.den);
       });
 
-      sorted.forEach(item => {
+      sortedItems.forEach(item => {
         const el = document.createElement('div');
         el.className = "box " + getItemClass(item);
-        el.dataset.id = item.id;
-        el.textContent = getItemText(item);
-        const canSplit = (item.den === 1 && Math.abs(item.num) > 1) || (item.den > 1 && Math.abs(item.num) > item.den);
-        if (canSplit) {
-          el.title = "Clic derecho para separar en unidades";
-        }
         applyProportionalDimensions(el, item);
+        el.textContent = getItemText(item);
+        el.dataset.id = item.id;
         el.addEventListener('pointerdown', e => startPointerDrag(e, item, side));
         el.addEventListener('contextmenu', e => {
           e.preventDefault();
           e.stopPropagation();
           splitCompositeItemIntoUnits(item, side);
         });
-        if (isBalloon(item)) balloonsCont.appendChild(el);
-        else weightsCont.appendChild(el);
+        if (isBalloon(item)) balloonsZone.appendChild(el);
+        else weightsZone.appendChild(el);
       });
     });
 
-    const isLeftIsolated = eqFrac(L.xTotal, makeFrac(1, 1)) && L.uTotal.num === 0 && R.xTotal.num === 0;
-    const isRightIsolated = eqFrac(R.xTotal, makeFrac(1, 1)) && R.uTotal.num === 0 && L.xTotal.num === 0;
-    const isIsolated = isLeftIsolated || isRightIsolated;
+    const L = getSideStats('left'), R = getSideStats('right');
+    if (!explicitEqTimer) {
+      document.getElementById('eq-left').textContent = formatExpression(L.xTotal, L.uTotal);
+      document.getElementById('eq-right').textContent = formatExpression(R.xTotal, R.uTotal);
+    }
+
+    const diff = fracToFloat(subFrac(R.totalMass, L.totalMass));
+    const isBalanced = Math.abs(diff) < 0.0001;
+    const eqSign = document.getElementById('eq-sign'), pivotCore = document.getElementById('pivot-core'), beamNeedle = document.getElementById('beam-needle');
+    targetAngle = isBalanced ? 0 : Math.max(-20, Math.min(20, diff * 2.5));
+    wakePhysicsLoop();
+
+    if (isBalanced) {
+      eqSign.textContent = '='; eqSign.className = 'eq-operator op-eq';
+      pivotCore.setAttribute('fill', '#38bdf8'); beamNeedle.setAttribute('fill', '#38bdf8');
+    } else {
+      eqSign.textContent = diff > 0 ? '<' : '>'; eqSign.className = 'eq-operator op-neq';
+      pivotCore.setAttribute('fill', '#fb7185'); beamNeedle.setAttribute('fill', '#fb7185');
+    }
+
+    document.getElementById('btn-mirror').disabled = false;
+
+    const isIsolated = (eqFrac(L.xTotal, makeFrac(1, 1)) && L.uTotal.num === 0 && R.xTotal.num === 0) ||
+                       (eqFrac(R.xTotal, makeFrac(1, 1)) && R.uTotal.num === 0 && L.xTotal.num === 0);
 
     if (!alreadyScored) {
+      const wasIsolated = document.getElementById('solve-prompt-bar').classList.contains('isolated');
       syncSolvePromptBar(isIsolated, isBalanced);
-      if (isBalanced && isIsolated) {
-        handleSolvedVictory('¡Ecuación Equilibrada!');
+      if (isBalanced && isIsolated && !wasIsolated) {
+        sfx.flip();
+        showToast("✨ ¡Has aislado la x! Escribe ahora su valor en la cajita dorada", true, 2800);
       }
-    }
-  }
-
-  let physicsLoopActive = false;
-  let lastStageW = 0, lastStageH = 0;
-
-  function wakePhysicsLoop() {
-    if (!physicsLoopActive) {
-      physicsLoopActive = true;
-      requestAnimationFrame(physicsLoop);
-    }
-  }
-
-  function physicsLoop() {
-    const stage = document.getElementById('stage');
-    if (!stage || currentMode === 'symbolic') {
-      physicsLoopActive = false;
-      return;
-    }
-
-    const w = stage.clientWidth, h = stage.clientHeight;
-    if (w !== lastStageW || h !== lastStageH) {
-      lastStageW = w;
-      lastStageH = h;
-      if (fxCanvas.width !== w || fxCanvas.height !== h) {
-        fxCanvas.width = w;
-        fxCanvas.height = h;
-      }
-    }
-
-    const force = (targetAngle - currentAngle) * 0.14;
-    angularVelocity = (angularVelocity + force) * 0.72;
-    currentAngle += angularVelocity;
-
-    const isResting =
-      Math.abs(targetAngle - currentAngle) < 0.015 &&
-      Math.abs(angularVelocity) < 0.015 &&
-      particles.length === 0;
-
-    if (isResting) {
-      currentAngle = targetAngle;
-      angularVelocity = 0;
-    }
-
-    const cx = w / 2, isMob = w <= 900;
-    const pivotY = Math.max(115, h * (isMob ? 0.36 : 0.34));
-    const baseY = h - (isMob ? 56 : 70);
-    const armLen = isMob ? Math.min(115, w * 0.27) : Math.min(230, w * 0.27);
-    const panWidth = isMob ? Math.max(134, Math.min(182, w * 0.44)) : 310;
-    const stemLen = Math.max(30, Math.min(isMob ? 46 : 72, (baseY - pivotY) * 0.35));
-
-    const rod = document.getElementById('pillar-rod');
-    rod.setAttribute('x', cx - 9); rod.setAttribute('y', pivotY); rod.setAttribute('height', Math.max(20, baseY - pivotY));
-    document.getElementById('pillar-neck').setAttribute('d', "M " + (cx-18) + " " + (baseY-16) + " L " + (cx+18) + " " + (baseY-16) + " L " + (cx+26) + " " + (baseY-6) + " L " + (cx-26) + " " + (baseY-6) + " Z");
-    document.getElementById('pillar-base-top').setAttribute('d', "M " + (cx-56) + " " + (baseY-6) + " L " + (cx+56) + " " + (baseY-6) + " L " + (cx+70) + " " + (baseY+6) + " L " + (cx-70) + " " + (baseY+6) + " Z");
-    const bb = document.getElementById('pillar-base-bottom');
-    bb.setAttribute('x', cx - 76); bb.setAttribute('y', baseY + 6); bb.setAttribute('width', 152);
-    const cp = document.getElementById('center-plumb');
-    cp.setAttribute('x1', cx); cp.setAttribute('y1', pivotY - 28); cp.setAttribute('x2', cx); cp.setAttribute('y2', baseY);
-
-    const arcR = armLen * 0.55, a1 = (-20 * Math.PI) / 180, a2 = (20 * Math.PI) / 180;
-    document.getElementById('angle-arc').setAttribute('d', "M " + (cx - arcR * Math.cos(a1)) + " " + (pivotY - arcR * Math.sin(a1)) + " A " + arcR + " " + arcR + " 0 0 1 " + (cx - arcR * Math.cos(a2)) + " " + (pivotY - arcR * Math.sin(a2)));
-
-    const beamBar = document.getElementById('beam-bar');
-    beamBar.setAttribute('x', -armLen - 12); beamBar.setAttribute('y', -7); beamBar.setAttribute('width', (armLen + 12) * 2);
-    document.getElementById('beam-needle').setAttribute('points', "0,-24 -5,-12 5,-12");
-    document.getElementById('left-rivet').setAttribute('cx', -armLen); document.getElementById('right-rivet').setAttribute('cx', armLen);
-    document.getElementById('beam-group').setAttribute('transform', "translate(" + cx + ", " + pivotY + ") rotate(" + currentAngle + ")");
-    document.getElementById('pivot-ring').setAttribute('cx', cx); document.getElementById('pivot-ring').setAttribute('cy', pivotY);
-    document.getElementById('pivot-core').setAttribute('cx', cx); document.getElementById('pivot-core').setAttribute('cy', pivotY);
-
-    const rad = (currentAngle * Math.PI) / 180;
-    const lx = cx - armLen * Math.cos(rad), ly = pivotY - armLen * Math.sin(rad);
-    const rx = cx + armLen * Math.cos(rad), ry = pivotY + armLen * Math.sin(rad);
-    const lPanTop = ly + stemLen, rPanTop = ry + stemLen;
-
-    ['left', 'right'].forEach(s => {
-      const px = s === 'left' ? lx : rx, py = s === 'left' ? ly : ry, pTop = s === 'left' ? lPanTop : rPanTop;
-      const so = document.getElementById(s + "-stem-outer"), si = document.getElementById(s + "-stem-inner");
-      so.setAttribute('x1', px); so.setAttribute('y1', py); so.setAttribute('x2', px); so.setAttribute('y2', pTop);
-      si.setAttribute('x1', px); si.setAttribute('y1', py); si.setAttribute('x2', px); si.setAttribute('y2', pTop);
-      const pz = document.getElementById("pan-" + s);
-      pz.style.width = panWidth + "px"; pz.style.left = px + "px"; pz.style.top = pTop + "px";
-    });
-
-    updateParticles();
-    if (!isResting) {
-      requestAnimationFrame(physicsLoop);
-    } else {
-      physicsLoopActive = false;
     }
   }
 
@@ -5323,114 +4981,6 @@ html_code = """<!DOCTYPE html>
   let symUndoStack = [];
   let symNextId = 1;
   let symActiveDrag = null;
-  let symPendingClickTimer = null;
-  const symGhostPill = document.getElementById('sym-ghost-pill');
-
-  function setSymbolicLevelActiveBtn(lvl) {
-    symbolicDifficulty = lvl;
-    document.querySelectorAll('.sym-lvl-btn').forEach(b => {
-      b.classList.toggle('active', parseInt(b.dataset.symlvl, 10) === lvl);
-    });
-  }
-
-  document.querySelectorAll('.sym-lvl-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setSymbolicLevelActiveBtn(parseInt(btn.dataset.symlvl, 10));
-      loadNextSymbolicEquation();
-    });
-  });
-
-  function generateSymbolicEquation(diff) {
-    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-    const bucketKey = 'symbolic_diff_' + diff;
-    const maxStepsByDiff = { 1: 2, 2: 3, 3: 4, 4: 4 };
-    const maxAllowedSteps = maxStepsByDiff[diff] || 3;
-
-    const buildCandidate = () => {
-      if (diff === 1) {
-        const xVal = randInt(-8, 9) || 3;
-        const a = randInt(2, 5);
-        const b = randInt(-9, 9) || 4;
-        const c = a * xVal + b;
-        return { x_val: makeFrac(xVal), lx: makeFrac(a), lu: makeFrac(b), rx: makeFrac(0), ru: makeFrac(c), title: "✍️ Taller Simbólico · Ecuación básica" };
-      } else if (diff === 2) {
-        const xVal = randInt(-7, 8) || 2;
-        const a = randInt(2, 6);
-        let c = randInt(1, 5);
-        if (a === c) c++;
-        const b = randInt(-8, 8) || 3;
-        const d = (a - c) * xVal + b;
-        return { x_val: makeFrac(xVal), lx: makeFrac(a), lu: makeFrac(b), rx: makeFrac(c), ru: makeFrac(d), title: "✍️ Taller Simbólico · Incógnitas a ambos lados" };
-      } else if (diff === 3) {
-        const den = [2, 3, 4][randInt(0, 2)];
-        const xNum = randInt(-7, 8) || 3;
-        const xVal = makeFrac(xNum, den);
-        const cDen = [2, 3][randInt(0, 1)];
-        const lx = makeFrac(randInt(1, 4), cDen);
-        const rx = Math.random() < 0.5 ? makeFrac(0) : makeFrac(-1, cDen);
-        if (eqFrac(lx, rx)) return null;
-        const lu = makeFrac(randInt(-5, 5), 2);
-        const ru = addFrac(mulFrac(subFrac(lx, rx), xVal), lu);
-        return { x_val: xVal, lx, lu, rx, ru, title: "✍️ Taller Simbólico · Coeficientes fraccionarios" };
-      } else {
-        const t = TRAP_EQUATIONS[randInt(0, TRAP_EQUATIONS.length - 1)];
-        return { ...t, title: "✍️ Taller Simbólico · " + t.title };
-      }
-    };
-
-    for (const strictSol of [true, false]) {
-      if (!strictSol) getBucketSets(bucketKey).solSet.clear();
-      let tries = 0;
-      while (tries < 650) {
-        tries++;
-        const cand = buildCandidate();
-        if (!cand || !isValidUniqueSolvableEquation(cand)) continue;
-        const steps = estimateMinimumAlgebraSteps(cand);
-        if (steps < 1 || steps > maxAllowedSteps) continue;
-        if (!isEquationOrSolutionRepeated(cand, strictSol, bucketKey)) {
-          return cand;
-        }
-      }
-    }
-    return { x_val: makeFrac(4), lx: makeFrac(3), lu: makeFrac(-2), rx: makeFrac(1), ru: makeFrac(6), title: "✍️ Taller Simbólico · Despeje" };
-  }
-
-  function applySymbolicEquation(eq) {
-    if (!isValidUniqueSolvableEquation(eq)) {
-      eq = { x_val: makeFrac(4), lx: makeFrac(3), lu: makeFrac(-2), rx: makeFrac(1), ru: makeFrac(6), title: "✍️ Taller Simbólico · Despeje" };
-    }
-    currentEquation = eq;
-    markEquationUsed(eq);
-    alreadyScored = false;
-    symState.xValue = makeFrac(eq.x_val.num, eq.x_val.den);
-    symState.left = [];
-    symState.right = [];
-    symUndoStack = [];
-    stepHistory = [];
-    movesMade = 0;
-    symNextId = 1;
-
-    if (eq.lx.num !== 0) symState.left.push({ id: symNextId++, kind: 'x', num: eq.lx.num, den: eq.lx.den });
-    if (eq.lu.num !== 0) symState.left.push({ id: symNextId++, kind: 'u', num: eq.lu.num, den: eq.lu.den });
-    if (eq.rx.num !== 0) symState.right.push({ id: symNextId++, kind: 'x', num: eq.rx.num, den: eq.rx.den });
-    if (eq.ru.num !== 0) symState.right.push({ id: symNextId++, kind: 'u', num: eq.ru.num, den: eq.ru.den });
-
-    document.getElementById('btn-undo').disabled = true;
-    document.getElementById('victory-overlay').style.display = 'none';
-    document.getElementById('solve-x-input').value = '';
-    document.getElementById('sym-inline-op-box').classList.remove('open');
-    syncSolvePromptBar(false, false);
-
-    startEquationTimer();
-    updateProfileHUD();
-    const eqStr = getSymbolicEquationString();
-    recordStep("Ecuación inicial (sin balanza)", eqStr);
-    renderSymbolicBoard();
-  }
-
-  function loadNextSymbolicEquation() {
-    applySymbolicEquation(generateSymbolicEquation(symbolicDifficulty));
-  }
 
   function saveSymbolicUndo() {
     symUndoStack.push({
@@ -5455,26 +5005,9 @@ html_code = """<!DOCTYPE html>
     sfx.pop();
   }
 
-  function formatSymbolicChipText(term, isFirstOnSide) {
-    const f = makeFrac(term.num, term.den);
-    if (term.kind === 'x') {
-      return formatXTerm(f, !isFirstOnSide);
-    }
-    return formatFrac(f, !isFirstOnSide);
-  }
-
-  function formatSymbolicFlippedPreview(term) {
-    const flipped = { kind: term.kind, num: -term.num, den: term.den };
-    return formatSymbolicChipText(flipped, false);
-  }
-
-  function formatSymbolicSideString(terms) {
-    if (!terms || terms.length === 0) return "0";
-    return terms.map((t, idx) => formatSymbolicChipText(t, idx === 0)).join(" ").replace(/^\+\s*/, "");
-  }
-
-  function getSymbolicEquationString() {
-    return formatSymbolicSideString(symState.left) + " = " + formatSymbolicSideString(symState.right);
+  function formatSymChipText(term) {
+    if (term.kind === 'x') return formatXTerm(makeFrac(term.num, term.den), false);
+    return formatFrac(makeFrac(term.num, term.den), true);
   }
 
   function getSymbolicSideTotals(side) {
@@ -5488,475 +5021,640 @@ html_code = """<!DOCTYPE html>
     return { xTotal, uTotal };
   }
 
-  function transposeSymbolicTerm(termId, fromSide) {
-    const toSide = fromSide === 'left' ? 'right' : 'left';
-    const term = symState[fromSide].find(t => t.id === termId);
-    if (!term) return;
-    saveSymbolicUndo();
-    movesMade++;
-
-    const beforeStr = formatSymbolicChipText(term, false);
-    const flipped = { id: symNextId++, kind: term.kind, num: -term.num, den: term.den };
-    const afterStr = formatSymbolicChipText(flipped, false);
-
-    symState[fromSide] = symState[fromSide].filter(t => t.id !== termId);
-    symState[toSide].push(flipped);
-
-    const eqNow = getSymbolicEquationString();
-    sfx.flip();
-    showToast("⚡ Cruza '=': " + beforeStr + " pasa como " + afterStr, true, 2200);
-    renderSymbolicBoard();
-    recordStep("Cruza '=': " + beforeStr + " → " + afterStr, eqNow);
+  function formatSymbolicSideString(terms) {
+    if (!terms || terms.length === 0) return "0";
+    return terms.map((t, idx) => {
+      const f = makeFrac(t.num, t.den);
+      if (t.kind === 'x') return formatXTerm(f, idx > 0);
+      if (idx === 0) return formatFrac(f, false);
+      return f.num > 0 ? "+ " + formatFrac(f, false) : "- " + formatFrac(negFrac(f), false);
+    }).join(" ");
   }
 
-  function mergeSymbolicLikeTermsOnSide(side, sourceId, targetId) {
-    const src = symState[side].find(t => t.id === sourceId);
-    const tgt = symState[side].find(t => t.id === targetId);
-    if (!src || !tgt || src.kind !== tgt.kind || src.id === tgt.id) return false;
+  function getSymbolicEquationString() {
+    return formatSymbolicSideString(symState.left) + " = " + formatSymbolicSideString(symState.right);
+  }
 
-    saveSymbolicUndo();
-    movesMade++;
+  function generateSymbolicEquation(diff) {
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const bucketKey = 'symbolic_diff_' + diff;
 
-    const srcStr = formatSymbolicChipText(src, false);
-    const tgtStr = formatSymbolicChipText(tgt, false);
-    const sumF = addFrac(makeFrac(src.num, src.den), makeFrac(tgt.num, tgt.den));
-
-    const newTerms = [];
-    symState[side].forEach(t => {
-      if (t.id === sourceId) return;
-      if (t.id === targetId) {
-        if (sumF.num !== 0) {
-          newTerms.push({ id: symNextId++, kind: tgt.kind, num: sumF.num, den: sumF.den });
+    for (const strictSol of [true, false]) {
+      if (!strictSol) getBucketSets(bucketKey).solSet.clear();
+      let attempts = 0;
+      while (attempts < 700) {
+        attempts++;
+        let candidate = null;
+        if (diff === 1) {
+          const xVal = randInt(-7, 9) || 4;
+          const a = randInt(2, 5);
+          const b = randInt(-9, 9) || 3;
+          const c = a * xVal + b;
+          candidate = { x_val: makeFrac(xVal), lx: makeFrac(a), lu: makeFrac(b), rx: makeFrac(0), ru: makeFrac(c) };
+        } else if (diff === 2) {
+          const xVal = randInt(-6, 8) || 3;
+          const a = randInt(3, 6);
+          const c = randInt(1, 4);
+          if (a === c) continue;
+          const b = randInt(-8, 8) || -2;
+          const d = (a - c) * xVal + b;
+          candidate = { x_val: makeFrac(xVal), lx: makeFrac(a), lu: makeFrac(b), rx: makeFrac(c), ru: makeFrac(d) };
+        } else if (diff === 3) {
+          const den = [2, 3, 4][randInt(0, 2)];
+          const xNum = randInt(-7, 9) || 3;
+          const sol = makeFrac(xNum, den);
+          const lx = makeFrac(randInt(1, 3), den === 4 ? 2 : den);
+          const rx = makeFrac(0, 1);
+          const lu = makeFrac(randInt(-4, 4) || 1, den);
+          const ru = addFrac(mulFrac(lx, sol), lu);
+          if (ru.den > 6 || Math.abs(ru.num) > 15) continue;
+          candidate = { x_val: sol, lx, lu, rx, ru };
+        } else {
+          const xVal = randInt(-6, 6) || -3;
+          const net = -randInt(2, 4);
+          const rx = randInt(3, 6);
+          const lx = rx + net;
+          const lu = randInt(-7, 7) || 4;
+          const ru = net * xVal + lu;
+          candidate = { x_val: makeFrac(xVal), lx: makeFrac(lx), lu: makeFrac(lu), rx: makeFrac(rx), ru: makeFrac(ru) };
         }
-      } else {
-        newTerms.push(t);
-      }
-    });
-    symState[side] = newTerms;
 
-    const resStr = sumF.num === 0
-      ? "0 (se cancelan)"
-      : (tgt.kind === 'x' ? formatXTerm(sumF, true) : formatFrac(sumF, true));
-    const eqNow = getSymbolicEquationString();
-    sfx.boom();
-    showToast("✨ Agrupados en mismo lado: " + srcStr + " y " + tgtStr + " → " + resStr, true, 2300);
-    renderSymbolicBoard();
-    recordStep("Agrupamos " + srcStr + " y " + tgtStr + " → " + resStr, eqNow);
-    return true;
-  }
-
-  function findHoveredSymbolicMergeChip(cx, cy, side, draggedTerm) {
-    const zone = document.getElementById(side === 'left' ? 'sym-left-zone' : 'sym-right-zone');
-    if (!zone) return null;
-    const chips = zone.querySelectorAll('.sym-term-chip[data-term-id]');
-    for (const chip of chips) {
-      const tid = parseInt(chip.dataset.termId, 10);
-      if (tid === draggedTerm.id) continue;
-      const targetTerm = symState[side].find(t => t.id === tid);
-      if (!targetTerm || targetTerm.kind !== draggedTerm.kind) continue;
-      const r = chip.getBoundingClientRect();
-      if (cx >= r.left - 8 && cx <= r.right + 8 && cy >= r.top - 8 && cy <= r.bottom + 8) {
-        return { chip, targetTerm };
+        if (candidate && isValidUniqueSolvableEquation(candidate) && !isEquationOrSolutionRepeated(candidate, strictSol, bucketKey)) {
+          return candidate;
+        }
       }
     }
-    return null;
+
+    return { x_val: makeFrac(3), lx: makeFrac(3), lu: makeFrac(-2), rx: makeFrac(1), ru: makeFrac(4) };
   }
+
+  function applySymbolicEquation(eq) {
+    if (!isValidUniqueSolvableEquation(eq)) {
+      eq = { x_val: makeFrac(3), lx: makeFrac(3), lu: makeFrac(-2), rx: makeFrac(1), ru: makeFrac(4) };
+    }
+    currentEquation = eq;
+    markEquationUsed(eq);
+    alreadyScored = false;
+    state.xValue = makeFrac(eq.x_val.num, eq.x_val.den);
+    symState.xValue = makeFrac(eq.x_val.num, eq.x_val.den);
+    symState.left = [];
+    symState.right = [];
+    symUndoStack = [];
+    stepHistory = [];
+    movesMade = 0;
+    symNextId = 1;
+
+    if (eq.lx.num !== 0) symState.left.push({ id: symNextId++, kind: 'x', num: eq.lx.num, den: eq.lx.den });
+    if (eq.lu.num !== 0) symState.left.push({ id: symNextId++, kind: 'u', num: eq.lu.num, den: eq.lu.den });
+    if (eq.rx.num !== 0) symState.right.push({ id: symNextId++, kind: 'x', num: eq.rx.num, den: eq.rx.den });
+    if (eq.ru.num !== 0) symState.right.push({ id: symNextId++, kind: 'u', num: eq.ru.num, den: eq.ru.den });
+
+    document.getElementById('btn-undo').disabled = true;
+    document.getElementById('victory-overlay').style.display = 'none';
+    document.getElementById('solve-x-input').value = '';
+    syncSolvePromptBar(false, true);
+    document.getElementById('sym-inline-op-box').classList.remove('open');
+
+    const diffNames = { 1: "Nivel 1 · Básicas", 2: "Nivel 2 · X en ambos lados", 3: "Nivel 3 · Fracciones", 4: "Nivel 4 · Trampas de signo" };
+    document.getElementById('sym-topic-badge').textContent = "✍️ Taller Simbólico · " + (diffNames[symbolicDifficulty] || "Práctica");
+
+    startEquationTimer();
+    updateProfileHUD();
+    renderSymbolicBoard();
+    recordStep('Ecuación inicial (taller simbólico)', getSymbolicEquationString());
+  }
+
+  function loadNextSymbolicEquation() {
+    applySymbolicEquation(generateSymbolicEquation(symbolicDifficulty));
+  }
+
+  function transposeSymbolicTerm(termId, fromSide) {
+    const idx = symState[fromSide].findIndex(t => t.id === termId);
+    if (idx === -1) return;
+    saveSymbolicUndo();
+    movesMade++;
+    const toSide = fromSide === 'left' ? 'right' : 'left';
+    const [term] = symState[fromSide].splice(idx, 1);
+    const oldStr = formatSymChipText(term);
+    term.num = -term.num;
+    const newStr = formatSymChipText(term);
+    symState[toSide].push(term);
+    sfx.flip();
+    const eqNow = getSymbolicEquationString();
+    showToast("⚡ Cruza '=': " + oldStr + " → " + newStr, false, 2000);
+    renderSymbolicBoard();
+    recordStep("Pasa " + oldStr + " al otro lado → " + newStr, eqNow);
+  }
+
+  const symGhostPill = document.getElementById('sym-ghost-pill');
 
   function startSymbolicTermDrag(e, term, fromSide) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
-    symActiveDrag = {
-      term,
-      fromSide,
-      startX: e.clientX,
-      startY: e.clientY,
-      moved: false,
-      el: e.currentTarget
-    };
-  }
+    const startX = e.clientX, startY = e.clientY;
+    let moved = false;
 
-  window.addEventListener('pointermove', e => {
-    if (!symActiveDrag) return;
-    const dx = e.clientX - symActiveDrag.startX;
-    const dy = e.clientY - symActiveDrag.startY;
-    if (!symActiveDrag.moved && Math.hypot(dx, dy) > 8) {
-      symActiveDrag.moved = true;
-      symActiveDrag.el.style.opacity = '0.3';
-      symGhostPill.style.display = 'block';
-    }
-    if (symActiveDrag.moved) {
-      symGhostPill.style.left = e.clientX + "px";
-      symGhostPill.style.top = (e.clientY - 24) + "px";
-      const targetZoneId = symActiveDrag.fromSide === 'left' ? 'sym-right-zone' : 'sym-left-zone';
-      const sameZoneId = symActiveDrag.fromSide === 'left' ? 'sym-left-zone' : 'sym-right-zone';
-      const targetZone = document.getElementById(targetZoneId);
-      const sameZone = document.getElementById(sameZoneId);
-      const overOpposite = isInside(e.clientX, e.clientY, targetZone);
-      targetZone.classList.toggle('drop-target', overOpposite);
-
-      document.querySelectorAll('.sym-term-chip.merging-glow').forEach(c => c.classList.remove('merging-glow'));
-      const hoverSameMerge = !overOpposite && isInside(e.clientX, e.clientY, sameZone)
-        ? findHoveredSymbolicMergeChip(e.clientX, e.clientY, symActiveDrag.fromSide, symActiveDrag.term)
-        : null;
-
-      if (overOpposite) {
-        symGhostPill.classList.add('flipped');
-        symGhostPill.textContent = "Cruza '=' → " + formatSymbolicFlippedPreview(symActiveDrag.term);
-      } else if (hoverSameMerge) {
-        hoverSameMerge.chip.classList.add('merging-glow');
-        symGhostPill.classList.add('flipped');
-        const combined = addFrac(makeFrac(symActiveDrag.term.num, symActiveDrag.term.den), makeFrac(hoverSameMerge.targetTerm.num, hoverSameMerge.targetTerm.den));
-        const resTxt = combined.num === 0
-          ? "0 (se anulan)"
-          : (symActiveDrag.term.kind === 'x' ? formatXTerm(combined, true) : formatFrac(combined, true));
-        symGhostPill.textContent = "✨ Sumar aquí → " + resTxt;
-      } else {
-        symGhostPill.classList.remove('flipped');
-        symGhostPill.textContent = formatSymbolicChipText(symActiveDrag.term, false);
+    const onMove = ev => {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) > 8) {
+        moved = true;
+        symActiveDrag = { term, fromSide };
+        symGhostPill.style.display = 'block';
       }
-    }
-  }, { passive: false });
+      if (!moved) return;
+      symGhostPill.style.left = ev.clientX + "px";
+      symGhostPill.style.top = (ev.clientY - 24) + "px";
+      const eqStage = document.getElementById('sym-equation-stage').getBoundingClientRect();
+      const midX = eqStage.left + eqStage.width / 2;
+      const crossed = (fromSide === 'left' && ev.clientX > midX) || (fromSide === 'right' && ev.clientX < midX);
+      const previewTerm = { ...term, num: crossed ? -term.num : term.num };
+      symGhostPill.textContent = crossed ? (formatSymChipText(term) + " → " + formatSymChipText(previewTerm)) : formatSymChipText(term);
+      symGhostPill.classList.toggle('flipped', crossed);
 
-  window.addEventListener('pointerup', e => {
-    if (!symActiveDrag) return;
-    const drag = symActiveDrag;
-    symActiveDrag = null;
-    drag.el.style.opacity = '1';
-    symGhostPill.style.display = 'none';
-    document.getElementById('sym-left-zone').classList.remove('drop-target');
-    document.getElementById('sym-right-zone').classList.remove('drop-target');
-    document.querySelectorAll('.sym-term-chip.merging-glow').forEach(c => c.classList.remove('merging-glow'));
+      const leftZone = document.getElementById('sym-left-zone');
+      const rightZone = document.getElementById('sym-right-zone');
+      leftZone.classList.toggle('drop-target', fromSide === 'right' && crossed);
+      rightZone.classList.toggle('drop-target', fromSide === 'left' && crossed);
+    };
 
-    if (!drag.moved) {
-      const sameLike = symState[drag.fromSide].find(t => t.id !== drag.term.id && t.kind === drag.term.kind);
-      if (sameLike) {
-        if (symPendingClickTimer) {
-          clearTimeout(symPendingClickTimer);
-          symPendingClickTimer = null;
-          transposeSymbolicTerm(drag.term.id, drag.fromSide);
-        } else {
-          symPendingClickTimer = setTimeout(() => {
-            symPendingClickTimer = null;
-            mergeSymbolicLikeTermsOnSide(drag.fromSide, drag.term.id, sameLike.id);
-          }, 230);
+    const onUp = ev => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      symGhostPill.style.display = 'none';
+      document.getElementById('sym-left-zone').classList.remove('drop-target');
+      document.getElementById('sym-right-zone').classList.remove('drop-target');
+
+      if (!moved) {
+        transposeSymbolicTerm(term.id, fromSide);
+      } else if (symActiveDrag) {
+        const eqStage = document.getElementById('sym-equation-stage').getBoundingClientRect();
+        const midX = eqStage.left + eqStage.width / 2;
+        const crossed = (fromSide === 'left' && ev.clientX > midX) || (fromSide === 'right' && ev.clientX < midX);
+        if (crossed) {
+          transposeSymbolicTerm(term.id, fromSide);
         }
-      } else {
-        transposeSymbolicTerm(drag.term.id, drag.fromSide);
       }
-      return;
-    }
-
-    const targetZoneId = drag.fromSide === 'left' ? 'sym-right-zone' : 'sym-left-zone';
-    const sameZoneId = drag.fromSide === 'left' ? 'sym-left-zone' : 'sym-right-zone';
-    const targetZone = document.getElementById(targetZoneId);
-    const sameZone = document.getElementById(sameZoneId);
-
-    if (isInside(e.clientX, e.clientY, targetZone)) {
-      transposeSymbolicTerm(drag.term.id, drag.fromSide);
-    } else if (isInside(e.clientX, e.clientY, sameZone)) {
-      const hoverSameMerge = findHoveredSymbolicMergeChip(e.clientX, e.clientY, drag.fromSide, drag.term);
-      if (hoverSameMerge) {
-        mergeSymbolicLikeTermsOnSide(drag.fromSide, drag.term.id, hoverSameMerge.targetTerm.id);
-      }
-    }
-  });
-
-  function updateSymbolicFractionHelper() {
-    const bar = document.getElementById('sym-frac-breakdown');
-    const detail = document.getElementById('sym-frac-detail');
-    const btnMcm = document.getElementById('sym-btn-apply-mcm');
-    if (!bar || !detail || !btnMcm) return;
-
-    const allTerms = [...symState.left, ...symState.right];
-    const dens = [...new Set(allTerms.map(t => t.den).filter(d => d > 1))];
-    if (dens.length === 0) {
-      bar.classList.remove('visible');
-      return;
-    }
-
-    const mcm = dens.reduce((a, b) => lcm(a, b), 1);
-    bar.classList.add('visible');
-    detail.textContent = "🧩 Denominadores: " + dens.join(", ") + " · Mínimo Común Múltiplo (MCM) = " + mcm;
-    btnMcm.textContent = "✖️ Multiplicar todo × " + mcm;
-    btnMcm.onclick = () => {
-      saveSymbolicUndo();
-      movesMade++;
-      const factor = makeFrac(mcm, 1);
-      ['left', 'right'].forEach(side => {
-        symState[side] = symState[side].map(t => {
-          const res = mulFrac(makeFrac(t.num, t.den), factor);
-          return { id: symNextId++, kind: t.kind, num: res.num, den: res.den };
-        });
-      });
-      const eqNow = getSymbolicEquationString();
-      sfx.flip();
-      showToast("🧩 Denominadores eliminados multiplicando × " + mcm, true, 2400);
-      renderSymbolicBoard();
-      recordStep("Multiplicamos ambos lados × " + mcm + " (MCM)", eqNow);
+      symActiveDrag = null;
     };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
   }
 
   function renderSymbolicBoard() {
-    updateSymbolicFractionHelper();
     ['left', 'right'].forEach(side => {
-      const zone = document.getElementById(side === 'left' ? 'sym-left-zone' : 'sym-right-zone');
+      const zone = document.getElementById('sym-' + side + '-zone');
       zone.innerHTML = '';
       if (symState[side].length === 0) {
         const zeroChip = document.createElement('div');
         zeroChip.className = 'sym-term-chip term-zero';
         zeroChip.textContent = '0';
         zone.appendChild(zeroChip);
-        return;
+      } else {
+        symState[side].forEach(term => {
+          const chip = document.createElement('div');
+          chip.className = 'sym-term-chip ' + (term.kind === 'x' ? 'term-x' : 'term-u');
+          const arrow = side === 'left' ? '→' : '←';
+          chip.innerHTML = '<span>' + formatSymChipText(term) + '</span><span class="sym-move-arrow">' + arrow + '</span>';
+          chip.title = 'Toca o arrastra al otro lado del = (cambia de signo)';
+          chip.addEventListener('pointerdown', e => startSymbolicTermDrag(e, term, side));
+          zone.appendChild(chip);
+        });
       }
-
-      symState[side].forEach((term, idx) => {
-        const chip = document.createElement('div');
-        chip.className = 'sym-term-chip ' + (term.kind === 'x' ? 'term-x' : 'term-u');
-        chip.dataset.termId = String(term.id);
-        const label = formatSymbolicChipText(term, idx === 0);
-        const arrow = side === 'left' ? '➔' : '⬅';
-        const hasSiblingSameKind = symState[side].some(t => t.id !== term.id && t.kind === term.kind);
-        chip.title = hasSiblingSameKind
-          ? "1 clic: sumar con término semejante · Doble clic o arrastrar: cruzar '='"
-          : "Toca o arrastra al otro lado del '=' (pasa como " + formatSymbolicFlippedPreview(term) + ")";
-        chip.innerHTML = '<span>' + label + '</span><span class="sym-move-arrow">' + arrow + '</span>';
-        chip.addEventListener('pointerdown', e => startSymbolicTermDrag(e, term, side));
-        zone.appendChild(chip);
-      });
     });
 
     const L = getSymbolicSideTotals('left');
     const R = getSymbolicSideTotals('right');
-    const isLeftIsolated = symState.left.length === 1 && eqFrac(L.xTotal, makeFrac(1, 1)) && L.uTotal.num === 0 && symState.right.length <= 1 && R.xTotal.num === 0;
-    const isRightIsolated = symState.right.length === 1 && eqFrac(R.xTotal, makeFrac(1, 1)) && R.uTotal.num === 0 && symState.left.length <= 1 && L.xTotal.num === 0;
-    const isIsolated = isLeftIsolated || isRightIsolated;
+
+    const fracBox = document.getElementById('sym-frac-breakdown');
+    const fracDetail = document.getElementById('sym-frac-detail');
+    const fracBtn = document.getElementById('sym-btn-apply-mcm');
+    if (fracBox && fracDetail && fracBtn) {
+      const allTerms = [...symState.left, ...symState.right];
+      const denoms = [...new Set(allTerms.map(t => t.den).filter(d => d > 1))];
+      if (denoms.length > 0) {
+        const mcmVal = denoms.reduce((acc, d) => lcm(acc, d), 1);
+        fracBox.classList.add('visible');
+        fracDetail.innerHTML = '🧩 Denominadores: <strong>' + denoms.join(', ') + '</strong> · MCM = <strong>' + mcmVal + '</strong>';
+        fracBtn.textContent = '✖️ Multiplicar × ' + mcmVal;
+        fracBtn.dataset.mcm = String(mcmVal);
+      } else {
+        fracBox.classList.remove('visible');
+      }
+    }
+
+    const isIsolated = (eqFrac(L.xTotal, makeFrac(1, 1)) && L.uTotal.num === 0 && R.xTotal.num === 0 && symState.left.length === 1 && symState.right.length <= 1) ||
+                       (eqFrac(R.xTotal, makeFrac(1, 1)) && R.uTotal.num === 0 && L.xTotal.num === 0 && symState.right.length === 1 && symState.left.length <= 1);
 
     if (!alreadyScored) {
+      const wasIsolated = document.getElementById('solve-prompt-bar').classList.contains('isolated');
       syncSolvePromptBar(isIsolated, true);
-      if (isIsolated) {
-        state.xValue = makeFrac(symState.xValue.num, symState.xValue.den);
-        handleSolvedVictory('¡Despeje Simbólico Completado!');
+      if (isIsolated && !wasIsolated) {
+        sfx.flip();
+        showToast("✨ ¡Has despejado la x! Escribe ahora su valor en la cajita dorada", true, 2800);
       }
     }
   }
 
-  document.getElementById('sym-btn-simplify').addEventListener('click', simplifyCurrentEquation);
+  document.querySelectorAll('.sym-lvl-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sym-lvl-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      symbolicDifficulty = parseInt(btn.dataset.symlvl, 10) || 1;
+      resetSectionStreak();
+      loadNextSymbolicEquation();
+    });
+  });
+
+  document.getElementById('sym-btn-simplify').addEventListener('click', simplifySymbolicBothSides);
   document.getElementById('sym-btn-sign').addEventListener('click', flipAllEquationSigns);
   document.getElementById('sym-btn-div').addEventListener('click', () => openUnifiedOperationDialog('div'));
   document.getElementById('sym-btn-mul').addEventListener('click', () => openUnifiedOperationDialog('mul'));
-  document.getElementById('sym-inline-op-input').addEventListener('input', updateUnifiedOpLivePreview);
-  document.getElementById('sym-inline-op-apply').addEventListener('click', confirmUnifiedOperation);
+  document.getElementById('sym-inline-op-apply').addEventListener('click', applyUnifiedOperation);
   document.getElementById('sym-inline-op-cancel').addEventListener('click', () => {
     document.getElementById('sym-inline-op-box').classList.remove('open');
   });
   document.getElementById('sym-inline-op-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') confirmUnifiedOperation();
+    if (e.key === 'Enter') applyUnifiedOperation();
+  });
+  document.getElementById('sym-btn-apply-mcm').addEventListener('click', e => {
+    const mcmVal = parseInt(e.currentTarget.dataset.mcm || '1', 10);
+    if (mcmVal <= 1) return;
+    currentOpMode = 'mul';
+    document.getElementById('sym-inline-op-input').value = String(mcmVal);
+    applyUnifiedOperation();
   });
 
-  function showSymbolicHint() {
-    const L = getSymbolicSideTotals('left');
-    const R = getSymbolicSideTotals('right');
-
-    const allDens = [...symState.left, ...symState.right].map(t => t.den).filter(d => d > 1);
-    if (allDens.length > 0) {
-      const mcm = allDens.reduce((a, b) => lcm(a, b), 1);
-      showToast("💡 Quita fracciones primero: multiplica ambos lados por el MCM = " + mcm, true, 3000);
+  function showSmartHint() {
+    document.querySelectorAll('.hint-glow').forEach(el => el.classList.remove('hint-glow'));
+    if (currentMode === 'symbolic') {
+      const L = getSymbolicSideTotals('left');
+      const R = getSymbolicSideTotals('right');
+      const hasFracs = [...symState.left, ...symState.right].some(t => t.den > 1);
+      if (hasFracs) {
+        const dens = [...symState.left, ...symState.right].map(t => t.den).filter(d => d > 1);
+        const mcm = dens.reduce((a, b) => lcm(a, b), 1);
+        showToast("💡 Pista: multiplica ambos lados × " + mcm + " para quitar denominadores.", true);
+        return;
+      }
+      if (symState.right.some(t => t.kind === 'x')) {
+        showToast("💡 Pista: toca o arrastra el término con x de la derecha al lado izquierdo.", true);
+        return;
+      }
+      if (symState.left.some(t => t.kind === 'u')) {
+        showToast("💡 Pista: pasa el número de la izquierda al lado derecho (cambiará de signo).", true);
+        return;
+      }
+      if (symState.left.length > 1 || symState.right.length > 1) {
+        showToast("💡 Pista: pulsa '➕ Agrupar términos semejantes' para sumar o restar.", true);
+        return;
+      }
+      if (L.xTotal.num < 0 && L.xTotal.den === 1 && Math.abs(L.xTotal.num) === 1) {
+        showToast("💡 Pista: pulsa '🔄 Cambiar signo (× -1)' para dejar la x positiva.", true);
+        return;
+      }
+      if (!eqFrac(L.xTotal, makeFrac(1, 1)) && L.xTotal.num !== 0) {
+        showToast("💡 Pista: divide ambos lados entre " + formatFrac(L.xTotal) + " para despejar x.", true);
+        return;
+      }
+      showToast("💡 Pista: escribe el valor de x abajo y pulsa Comprobar ✓", true);
       return;
     }
 
-    if (symState.left.length > 1) {
-      const kinds = symState.left.map(t => t.kind);
-      if (new Set(kinds).size < kinds.length) {
-        showToast("💡 En la izquierda tienes términos semejantes: pulsa '➕ Agrupar términos semejantes'", true, 3000);
-        return;
+    const L = getSideStats('left'), R = getSideStats('right');
+
+    const highlightTarget = (side, itemId, text) => {
+      showToast(text, true);
+      if (itemId) {
+        const el = document.querySelector('.box[data-id="' + itemId + '"]');
+        if (el) el.classList.add('hint-glow');
       }
-    }
-    if (symState.right.length > 1) {
-      const kinds = symState.right.map(t => t.kind);
-      if (new Set(kinds).size < kinds.length) {
-        showToast("💡 En la derecha tienes términos semejantes: pulsa '➕ Agrupar términos semejantes'", true, 3000);
-        return;
+    };
+
+    if (hasMirrorPairs()) {
+      for (const l of state.left) {
+        const r = state.right.find(x => sameItemSignature(l, x));
+        if (r) {
+          highlightTarget('left', l.id, "💡 Pista: tienes " + formatSimplifyLabel(l) + " en ambos lados. ¡Pulsa ⚡ Simplificar!");
+          const elR = document.querySelector('.box[data-id="' + r.id + '"]');
+          if (elR) elR.classList.add('hint-glow');
+          return;
+        }
       }
     }
 
-    if (L.xTotal.num !== 0 && R.xTotal.num !== 0) {
-      const rxTerm = symState.right.find(t => t.kind === 'x');
-      if (rxTerm) {
-        showToast("💡 Toca o arrastra '" + formatSymbolicChipText(rxTerm, false) + "' hacia la izquierda para juntar las x", true, 3000);
-        return;
-      }
-    }
-
-    if (L.xTotal.num !== 0 && L.uTotal.num !== 0) {
-      const luTerm = symState.left.find(t => t.kind === 'u');
-      if (luTerm) {
-        showToast("💡 Toca o arrastra '" + formatSymbolicChipText(luTerm, false) + "' hacia la derecha para dejar las x solas", true, 3000);
-        return;
-      }
-    }
-
-    if (R.xTotal.num !== 0 && R.uTotal.num !== 0) {
-      const ruTerm = symState.right.find(t => t.kind === 'u');
-      if (ruTerm) {
-        showToast("💡 Toca o arrastra '" + formatSymbolicChipText(ruTerm, false) + "' hacia la izquierda", true, 3000);
-        return;
-      }
-    }
-
-    const activeX = L.xTotal.num !== 0 ? L.xTotal : R.xTotal;
-    if (activeX.num < 0 && activeX.den === 1 && Math.abs(activeX.num) === 1) {
-      showToast("💡 Queda -x: pulsa '🔄 Cambiar signo (× -1)' para dejar x positiva", true, 3000);
+    const fracX = [...state.left, ...state.right].find(i => i.kind === 'x' && i.den > 1);
+    if (fracX && state.left.filter(i => i.kind === 'x').length === 1 && state.right.filter(i => i.kind === 'x').length === 0 && L.uTotal.num === 0) {
+      showToast("💡 Pista: tienes " + getItemText(fracX) + ". ¡Pulsa ✖️ Multiplicar por " + fracX.den + "!", true);
       return;
     }
-    if (activeX.den === 1 && Math.abs(activeX.num) > 1) {
-      showToast("💡 Pulsa '➗ Dividir ambos lados' entre " + activeX.num + " para despejar x", true, 3000);
+
+    const lxNeg = state.left.find(i => i.kind === 'x' && i.num < 0);
+    if (lxNeg) {
+      highlightTarget('left', lxNeg.id, "💡 Pista: cruza este globo " + getItemText(lxNeg) + " a la derecha para volverlo positivo.");
       return;
     }
-    showToast("💡 Escribe el valor de x abajo y pulsa Comprobar ✓", true, 2600);
+
+    const keepXOnRight = fracToFloat(R.xTotal) > fracToFloat(L.xTotal) && L.xTotal.num === 0;
+    if (keepXOnRight) {
+      const ru = state.right.find(i => i.kind === 'u');
+      if (ru) {
+        highlightTarget('right', ru.id, "💡 Pista: cruza " + getItemLabel(ru) + " a la izquierda para dejar la x sola.");
+        return;
+      }
+      if (!eqFrac(R.xTotal, makeFrac(1, 1)) && R.xTotal.num !== 0) {
+        showToast("💡 Pista: pulsa ➗ Dividir entre " + formatFrac(R.xTotal) + " para despejar la x.", true);
+        return;
+      }
+    }
+
+    const rx = state.right.find(i => i.kind === 'x');
+    if (rx) {
+      highlightTarget('right', rx.id, "💡 Pista: agrupa las x cruzando " + getItemLabel(rx) + " al platillo izquierdo.");
+      return;
+    }
+    const lu = state.left.find(i => i.kind === 'u');
+    if (lu) {
+      highlightTarget('left', lu.id, "💡 Pista: deja las x solas cruzando " + getItemLabel(lu) + " al platillo derecho.");
+      return;
+    }
+    if (!eqFrac(L.xTotal, makeFrac(1, 1)) && L.xTotal.num !== 0) {
+      showToast("💡 Pista: pulsa ➗ Dividir (o ✖️ Multiplicar si hay fracción) para despejar una sola x.", true);
+      return;
+    }
+    showToast("💡 Pista: equilibra ambos platillos para encontrar x = " + formatFrac(state.xValue), true);
   }
+  document.getElementById('btn-hint').addEventListener('click', showSmartHint);
 
-  function revealSymbolicSolution() {
+  function revealFullSolution() {
     if (alreadyScored) return;
-    saveSymbolicUndo();
     alreadyScored = true;
-    clearInterval(timerIntervalId); clearTimeout(autoAdvanceTimeoutId);
+    clearInterval(timerIntervalId);
     stopSurpriseRushMusic();
+    hideFinalCountdown();
     profile.streak = 0;
     saveProfileToStorage();
     updateProfileHUD();
 
-    const solStr = formatFrac(symState.xValue);
-    recordStep("🏳️ Solución simbólica paso a paso:", getSymbolicEquationString());
+    const solStr = formatFrac(state.xValue);
 
-    let L = getSymbolicSideTotals('left');
-    let R = getSymbolicSideTotals('right');
+    if (currentMode === 'symbolic') {
+      const L0 = getSymbolicSideTotals('left');
+      const R0 = getSymbolicSideTotals('right');
+      let lx = L0.xTotal, lu = L0.uTotal, rx = R0.xTotal, ru = R0.uTotal;
+      recordStep("🏳️ Rendición: viendo resolución paso a paso", getSymbolicEquationString());
 
-    const allDens = [L.xTotal.den, L.uTotal.den, R.xTotal.den, R.uTotal.den].filter(d => d > 1);
+      if (rx.num !== 0) {
+        lx = subFrac(lx, rx);
+        rx = makeFrac(0, 1);
+        recordStep("1. Pasamos las x al lado izquierdo", formatExpression(lx, lu) + " = " + formatExpression(rx, ru));
+      }
+      if (lu.num !== 0) {
+        ru = subFrac(ru, lu);
+        lu = makeFrac(0, 1);
+        recordStep("2. Pasamos los números al lado derecho", formatExpression(lx, lu) + " = " + formatExpression(rx, ru));
+      }
+      if (!eqFrac(lx, makeFrac(1, 1)) && lx.num !== 0) {
+        ru = divFrac(ru, lx);
+        lx = makeFrac(1, 1);
+        recordStep("3. Despejamos x", "x = " + formatFrac(ru));
+      }
+
+      symState.left = [{ id: symNextId++, kind: 'x', num: 1, den: 1 }];
+      symState.right = [{ id: symNextId++, kind: 'u', num: state.xValue.num, den: state.xValue.den }];
+      renderSymbolicBoard();
+      recordVerificationSteps(state.xValue);
+
+      document.getElementById('solve-prompt-bar').style.display = 'none';
+      document.getElementById('sym-inline-op-box').classList.remove('open');
+      closeNotebookPanel();
+      sfx.boom();
+
+      document.getElementById('victory-stars').textContent = '📖';
+      document.getElementById('victory-kicker').textContent = 'Solución Revelada (0 pts)';
+      document.getElementById('victory-sol').textContent = "x = " + solStr;
+      const decEl = document.getElementById('victory-dec');
+      if (state.xValue.den > 1) {
+        decEl.style.display = 'block';
+        decEl.textContent = "≈ " + fracToFloat(state.xValue).toFixed(3).replace(/\.?0+$/, '');
+      } else {
+        decEl.style.display = 'none';
+      }
+      document.getElementById('vic-stat1-lbl').textContent = "Estado:";
+      document.getElementById('vic-time').textContent = "Rendición";
+      document.getElementById('vic-stat2-lbl').textContent = "Pasos:";
+      document.getElementById('vic-moves').textContent = "Guiados";
+      document.getElementById('vic-stat3-lbl').textContent = "Puntuación:";
+      document.getElementById('vic-xp').textContent = "0 pts";
+      document.getElementById('victory-overlay').style.display = 'flex';
+      return;
+    }
+
+    const L0 = getSideStats('left'), R0 = getSideStats('right');
+    let lx = L0.xTotal, lu = L0.uTotal, rx = R0.xTotal, ru = R0.uTotal;
+    let stepNum = 1;
+
+    recordStep("🏳️ Rendición: viendo resolución paso a paso");
+
+    const allDens = [lx.den, lu.den, rx.den, ru.den].filter(d => d > 1);
     if (allDens.length > 0) {
-      const mcm = allDens.reduce((a, b) => lcm(a, b), 1);
-      const mf = makeFrac(mcm, 1);
-      L = { xTotal: mulFrac(L.xTotal, mf), uTotal: mulFrac(L.uTotal, mf) };
-      R = { xTotal: mulFrac(R.xTotal, mf), uTotal: mulFrac(R.uTotal, mf) };
-      recordStep("Paso: Multiplicamos × " + mcm, formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal));
+      const mcm = allDens.reduce((acc, d) => lcm(acc, d), 1);
+      const mcmFrac = makeFrac(mcm, 1);
+      lx = mulFrac(lx, mcmFrac);
+      lu = mulFrac(lu, mcmFrac);
+      rx = mulFrac(rx, mcmFrac);
+      ru = mulFrac(ru, mcmFrac);
+      recordStep(
+        stepNum++ + ". Multiplicamos ambos lados × " + mcm + " (MCM)",
+        formatExpression(lx, lu) + " = " + formatExpression(rx, ru)
+      );
     }
 
-    if (R.xTotal.num !== 0) {
-      L.xTotal = subFrac(L.xTotal, R.xTotal);
-      R.xTotal = makeFrac(0, 1);
-      recordStep("Paso: Pasamos las x a la izquierda", formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal));
-    }
-    if (L.uTotal.num !== 0) {
-      R.uTotal = subFrac(R.uTotal, L.uTotal);
-      L.uTotal = makeFrac(0, 1);
-      recordStep("Paso: Pasamos los números a la derecha", formatExpression(L.xTotal, L.uTotal) + " = " + formatExpression(R.xTotal, R.uTotal));
-    }
-    if (!eqFrac(L.xTotal, makeFrac(1, 1))) {
-      const cStr = formatFrac(L.xTotal);
-      R.uTotal = divFrac(R.uTotal, L.xTotal);
-      L.xTotal = makeFrac(1, 1);
-      recordStep("Paso: Dividimos entre " + cStr, "x = " + formatFrac(R.uTotal));
+    if (rx.num !== 0) {
+      const movedX = formatXTerm(negFrac(rx), true);
+      lx = subFrac(lx, rx);
+      rx = makeFrac(0, 1);
+      recordStep(
+        stepNum++ + ". Agrupamos las x en la izquierda (" + movedX + ")",
+        formatExpression(lx, lu) + " = " + formatExpression(rx, ru)
+      );
     }
 
-    symState.left = [{ id: symNextId++, kind: 'x', num: 1, den: 1 }];
-    symState.right = [{ id: symNextId++, kind: 'u', num: symState.xValue.num, den: symState.xValue.den }];
-    renderSymbolicBoard();
-    state.xValue = symState.xValue;
-    recordVerificationSteps(symState.xValue);
-
-    if (window.innerWidth <= 900) {
-      document.getElementById('notebook-panel').classList.add('open');
-      const bd = document.getElementById('notebook-backdrop');
-      if (bd) bd.classList.add('open');
+    if (lu.num !== 0) {
+      const movedU = formatFrac(negFrac(lu), true);
+      ru = subFrac(ru, lu);
+      lu = makeFrac(0, 1);
+      recordStep(
+        stepNum++ + ". Pasamos las unidades a la derecha (" + movedU + ")",
+        formatExpression(lx, lu) + " = " + formatExpression(rx, ru)
+      );
     }
 
-    sfx.flip();
-    showToast("🏳️ Solución completa: x = " + solStr + " (0 pts)", true, 3400);
+    if (!eqFrac(lx, makeFrac(1, 1)) && lx.num !== 0) {
+      const divStr = formatFrac(lx);
+      ru = divFrac(ru, lx);
+      lx = makeFrac(1, 1);
+      recordStep(
+        stepNum++ + ". Dividimos ambos lados ÷ (" + divStr + ")",
+        "x = " + formatFrac(ru)
+      );
+    }
+
+    state.left = [];
+    state.right = [];
+    pushFracBoxes(state.left, makeFrac(1, 1), 'x');
+    pushFracBoxes(state.right, state.xValue, 'u');
+    renderAll();
+
+    recordVerificationSteps(state.xValue);
+
     document.getElementById('solve-prompt-bar').style.display = 'none';
+    document.getElementById('op-dialog-overlay').style.display = 'none';
+    closeNotebookPanel();
+    sfx.boom();
+
     document.getElementById('victory-stars').textContent = '📖';
-    document.getElementById('victory-kicker').textContent = 'Solución Revelada';
-    document.getElementById('victory-sol').textContent = 'x = ' + solStr;
+    document.getElementById('victory-kicker').textContent = 'Solución Revelada (0 pts)';
+    document.getElementById('victory-sol').textContent = "x = " + solStr;
     const decEl = document.getElementById('victory-dec');
-    decEl.style.display = symState.xValue.den > 1 ? 'block' : 'none';
-    if (symState.xValue.den > 1) decEl.textContent = "En decimal: x ≈ " + fracToFloat(symState.xValue).toFixed(2);
-    document.getElementById('vic-stat1-lbl').textContent = "Modo:";
-    document.getElementById('vic-time').textContent = "Sin límite";
-    document.getElementById('vic-stat2-lbl').textContent = "Movimientos:";
-    document.getElementById('vic-moves').textContent = String(movesMade);
+    if (state.xValue.den > 1) {
+      decEl.style.display = 'block';
+      decEl.textContent = "≈ " + fracToFloat(state.xValue).toFixed(3).replace(/\.?0+$/, '');
+    } else {
+      decEl.style.display = 'none';
+    }
+    document.getElementById('vic-stat1-lbl').textContent = "Estado:";
+    document.getElementById('vic-time').textContent = "Rendición";
+    document.getElementById('vic-stat2-lbl').textContent = "Pasos:";
+    document.getElementById('vic-moves').textContent = "Guiados";
     document.getElementById('vic-stat3-lbl').textContent = "Puntuación:";
-    document.getElementById('vic-xp').textContent = '0 pts';
-    const continueBtn = document.getElementById('btn-continue');
-    if (continueBtn) continueBtn.textContent = "Siguiente Reto ➔";
+    document.getElementById('vic-xp').textContent = "0 pts";
     document.getElementById('victory-overlay').style.display = 'flex';
   }
+  document.getElementById('btn-solution').addEventListener('click', revealFullSolution);
 
-  function submitSymbolicXSolution() {
-    if (alreadyScored) return;
-    const raw = document.getElementById('solve-x-input').value.trim().replace(',', '.');
-    if (!raw) {
-      showToast("⚠️ Escribe el valor de x (ej. 4, -2 o 3/2)");
-      return;
+  const stageEl = document.getElementById('stage'), svgEl = document.getElementById('scale-svg');
+  const beamGroup = document.getElementById('beam-group'), panLeftEl = document.getElementById('pan-left'), panRightEl = document.getElementById('pan-right');
+
+  let lastStageW = 0, lastStageH = 0, lastRenderedAngle = 9999, physicsActive = true;
+  const setAttr = (id, attrs) => { const el = document.getElementById(id); if (el) for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); };
+
+  function wakePhysicsLoop() {
+    if (!physicsActive) {
+      physicsActive = true;
+      requestAnimationFrame(physicsTick);
     }
-    let userFrac = null;
-    if (raw.includes('/')) {
-      userFrac = parseFracToken(raw);
-    } else if (/^[+\-]?\d+(\.\d+)?$/.test(raw)) {
-      const val = parseFloat(raw);
-      if (!isNaN(val)) {
-        if (Math.abs(val - fracToFloat(symState.xValue)) < 0.005) userFrac = symState.xValue;
-        else userFrac = makeFrac(Math.round(val * 100), 100);
+  }
+
+  function physicsTick() {
+    const rect = stageEl.getBoundingClientRect();
+    const w = rect.width, h = rect.height;
+    if (w > 0 && h > 0) {
+      const sizeChanged = (w !== lastStageW || h !== lastStageH);
+      if (sizeChanged) {
+        lastStageW = w; lastStageH = h;
+        fxCanvas.width = w; fxCanvas.height = h;
+        svgEl.setAttribute('viewBox', "0 0 " + w + " " + h);
+      }
+
+      const force = (targetAngle - currentAngle) * 0.085;
+      angularVelocity = (angularVelocity + force) * 0.80;
+      currentAngle += angularVelocity;
+
+      const angleChanged = Math.abs(currentAngle - lastRenderedAngle) > 0.008;
+      if (sizeChanged || angleChanged) {
+        lastRenderedAngle = currentAngle;
+        const cx = w / 2, isMob = w <= 900;
+        const baseY = h - (isMob ? 58 : 34);
+        const pivotY = Math.max(isMob ? 235 : 275, Math.min(h * (isMob ? 0.56 : 0.60), baseY - (isMob ? 95 : 135)));
+        const beamHalf = isMob ? Math.min(185, w * 0.34) : Math.min(285, w * 0.30);
+        const stemLen = isMob ? Math.max(46, Math.min(72, pivotY - 178)) : Math.max(78, Math.min(115, pivotY - 195));
+        const panW = isMob ? Math.min(168, w * 0.45) : Math.min(315, w * 0.36);
+
+        if (sizeChanged) {
+          setAttr('center-plumb', { x1: cx, y1: pivotY + 22, x2: cx, y2: baseY - 22 });
+          setAttr('pillar-rod', { x: cx - 9, y: pivotY, height: Math.max(20, baseY - pivotY - 16) });
+          setAttr('pillar-neck', { d: "M" + (cx - 24) + "," + (baseY - 24) + " L" + (cx + 24) + "," + (baseY - 24) + " L" + (cx + 15) + "," + (baseY - 40) + " L" + (cx - 15) + "," + (baseY - 40) + " Z" });
+          setAttr('pillar-base-top', { d: "M" + (cx - 95) + "," + (baseY - 10) + " L" + (cx + 95) + "," + (baseY - 10) + " L" + (cx + 76) + "," + (baseY - 24) + " L" + (cx - 76) + "," + (baseY - 24) + " Z" });
+          setAttr('pillar-base-bottom', { x: cx - 105, y: baseY - 10, width: 210 });
+          setAttr('beam-bar', { x: -beamHalf - 16, y: -7, width: (beamHalf + 16) * 2 });
+          setAttr('beam-needle', { points: "0,8 -6,28 6,28" });
+          setAttr('left-rivet', { cx: -beamHalf, cy: 0 });
+          setAttr('right-rivet', { cx: beamHalf, cy: 0 });
+          setAttr('pivot-ring', { cx, cy: pivotY });
+          setAttr('pivot-core', { cx, cy: pivotY });
+          const arcR = Math.min(105, beamHalf * 0.55);
+          setAttr('angle-arc', { d: "M " + (cx - arcR * 0.42) + " " + (pivotY + arcR * 0.9) + " A " + arcR + " " + arcR + " 0 0 0 " + (cx + arcR * 0.42) + " " + (pivotY + arcR * 0.9) });
+          panLeftEl.style.width = panW + "px";
+          panRightEl.style.width = panW + "px";
+        }
+
+        const rad = (currentAngle * Math.PI) / 180;
+        const lx = cx - beamHalf * Math.cos(rad), ly = pivotY - beamHalf * Math.sin(rad);
+        const rx = cx + beamHalf * Math.cos(rad), ry = pivotY + beamHalf * Math.sin(rad);
+
+        beamGroup.setAttribute('transform', "translate(" + cx + ", " + pivotY + ") rotate(" + currentAngle + ")");
+        setAttr('left-stem-outer', { x1: lx, y1: ly, x2: lx, y2: ly - stemLen });
+        setAttr('left-stem-inner', { x1: lx, y1: ly, x2: lx, y2: ly - stemLen });
+        setAttr('right-stem-outer', { x1: rx, y1: ry, x2: rx, y2: ry - stemLen });
+        setAttr('right-stem-inner', { x1: rx, y1: ry, x2: rx, y2: ry - stemLen });
+
+        panLeftEl.style.left = lx + "px"; panLeftEl.style.top = (ly - stemLen) + "px";
+        panRightEl.style.left = rx + "px"; panRightEl.style.top = (ry - stemLen) + "px";
+      }
+
+      if (particles.length > 0) updateParticles();
+
+      const settled = Math.abs(targetAngle - currentAngle) < 0.01 && Math.abs(angularVelocity) < 0.01 && particles.length === 0;
+      if (settled) {
+        physicsActive = false;
+        return;
       }
     }
-    if (!userFrac) {
-      showToast("⚠️ Formato inválido. Usa un número o fracción (ej. 3/2 o -4)");
-      return;
-    }
-    state.xValue = makeFrac(symState.xValue.num, symState.xValue.den);
-    if (eqFrac(userFrac, symState.xValue)) {
-      handleSolvedVictory('¡Despeje Simbólico Exacto!');
-    } else {
-      sfx.boom();
-      showToast("❌ x = " + raw + " no es correcto. Revisa los signos al cruzar '='", true, 2600);
-      document.getElementById('solve-x-input').select();
-    }
+    requestAnimationFrame(physicsTick);
+  }
+  requestAnimationFrame(physicsTick);
+
+  const lvlBadgeEl = document.getElementById('level-badge');
+  if (lvlBadgeEl) {
+    let badgePopupTimer = null;
+    lvlBadgeEl.addEventListener('click', e => {
+      e.stopPropagation();
+      lvlBadgeEl.classList.toggle('show-popup');
+      clearTimeout(badgePopupTimer);
+      if (lvlBadgeEl.classList.contains('show-popup')) {
+        badgePopupTimer = setTimeout(() => lvlBadgeEl.classList.remove('show-popup'), 3200);
+      }
+    });
+    document.addEventListener('click', () => lvlBadgeEl.classList.remove('show-popup'));
   }
 
   window.addEventListener('keydown', e => {
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-
-    const k = e.key.toLowerCase();
-    if ((e.ctrlKey || e.metaKey) && k === 'z') {
-      e.preventDefault();
-      undoLastAction();
-      return;
-    }
-    if (k === 's') { e.preventDefault(); simplifyCurrentEquation(); }
-    else if (k === 'i') { e.preventDefault(); flipAllEquationSigns(); }
-    else if (k === 'd') { e.preventDefault(); openUnifiedOperationDialog('div'); }
-    else if (k === 'm') { e.preventDefault(); openUnifiedOperationDialog('mul'); }
-    else if (k === 'h') { e.preventDefault(); document.getElementById('btn-hint').click(); }
-    else if (k === 'r') { e.preventDefault(); resetCurrentEquation(); }
-    else if (currentMode === 'symbolic' && k === 'x') {
-      e.preventDefault();
-      const rx = symState.right.find(t => t.kind === 'x');
-      if (rx) transposeSymbolicTerm(rx.id, 'right');
-      else {
+    if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLastAction(); }
+    if (e.key.toLowerCase() === 'h') showSmartHint();
+    if (e.key.toLowerCase() === 's') cancelMirrorPairs();
+    if (e.key.toLowerCase() === 'i') flipAllEquationSigns();
+    if (e.key.toLowerCase() === 'd') openUnifiedOperationDialog('div');
+    if (e.key.toLowerCase() === 'm') openUnifiedOperationDialog('mul');
+    if (e.key.toLowerCase() === 'r') resetCurrentEquation();
+    if (currentMode === 'symbolic') {
+      if (e.key.toLowerCase() === 'x') {
+        const rx = symState.right.find(t => t.kind === 'x');
         const lx = symState.left.find(t => t.kind === 'x');
-        if (lx) transposeSymbolicTerm(lx.id, 'left');
-      }
-    } else if (currentMode === 'symbolic' && k === 'u') {
-      e.preventDefault();
-      const lu = symState.left.find(t => t.kind === 'u');
-      if (lu) transposeSymbolicTerm(lu.id, 'left');
-      else {
+        if (rx) transposeSymbolicTerm(rx.id, 'right');
+        else if (lx) transposeSymbolicTerm(lx.id, 'left');
+      } else if (e.key.toLowerCase() === 'u') {
+        const lu = symState.left.find(t => t.kind === 'u');
         const ru = symState.right.find(t => t.kind === 'u');
-        if (ru) transposeSymbolicTerm(ru.id, 'right');
+        if (lu) transposeSymbolicTerm(lu.id, 'left');
+        else if (ru) transposeSymbolicTerm(ru.id, 'right');
       }
     }
   });
 
   updateProfileHUD();
-  wakePhysicsLoop();
 })();
 </script>
 </body>
