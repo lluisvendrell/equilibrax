@@ -788,7 +788,7 @@ html_code = """<!DOCTYPE html>
   .pan-zone {
     position: absolute;
     width: 320px;
-    min-height: 175px;
+    min-height: 132px;
     height: auto;
     border-radius: 16px 16px 6px 6px;
     border: 2px dashed rgba(148, 163, 184, 0.24);
@@ -797,8 +797,8 @@ html_code = """<!DOCTYPE html>
     flex-direction: column;
     justify-content: flex-end;
     align-items: center;
-    gap: 8px;
-    padding: 10px 10px 12px 10px;
+    gap: 4px;
+    padding: 8px 8px 10px 8px;
     transform: translate(-50%, -100%);
     z-index: 15;
   }
@@ -810,9 +810,9 @@ html_code = """<!DOCTYPE html>
     flex-wrap: wrap;
     justify-content: center;
     align-items: flex-start;
-    gap: 10px;
-    min-height: 52px;
-    padding-bottom: 6px;
+    gap: 6px;
+    min-height: 36px;
+    padding-bottom: 2px;
   }
 
   .pan-weights {
@@ -2730,6 +2730,7 @@ html_code = """<!DOCTYPE html>
     if (!overlay) return;
 
     document.getElementById('victory-overlay').style.display = 'none';
+    document.getElementById('solve-x-input').blur();
     document.getElementById('solve-prompt-bar').style.display = 'none';
 
     if (mode === 'academy') {
@@ -3264,6 +3265,7 @@ html_code = """<!DOCTYPE html>
     sfx.boom();
 
     const solStr = formatFrac(state.xValue);
+    document.getElementById('solve-x-input').blur();
     document.getElementById('solve-prompt-bar').style.display = 'none';
     document.getElementById('op-dialog-overlay').style.display = 'none';
     closeNotebookPanel();
@@ -4708,7 +4710,15 @@ html_code = """<!DOCTYPE html>
 
   document.getElementById('btn-submit-x').addEventListener('click', checkFinalXAnswer);
   document.getElementById('solve-x-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); checkFinalXAnswer(); }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const victoryOv = document.getElementById('victory-overlay');
+      if (victoryOv && victoryOv.style.display === 'flex') {
+        loadNextEquation();
+      } else {
+        checkFinalXAnswer();
+      }
+    }
   });
 
   function showSmartHint() {
@@ -4823,6 +4833,7 @@ html_code = """<!DOCTYPE html>
     updateProfileHUD();
     sfx.boom();
 
+    document.getElementById('solve-x-input').blur();
     document.getElementById('solve-prompt-bar').style.display = 'none';
     document.getElementById('op-dialog-overlay').style.display = 'none';
     document.getElementById('sym-inline-op-box').classList.remove('open');
@@ -4984,6 +4995,7 @@ html_code = """<!DOCTYPE html>
     recordVerificationSteps(state.xValue);
 
     const solStr = formatFrac(state.xValue);
+    document.getElementById('solve-x-input').blur();
     document.getElementById('solve-prompt-bar').style.display = 'none';
     document.getElementById('victory-stars').textContent = stars;
     document.getElementById('victory-kicker').textContent = kickerText;
@@ -5135,10 +5147,12 @@ html_code = """<!DOCTYPE html>
     }
 
     const isMob = w <= 900;
-    const cx = w / 2, baseBottomY = h - (isMob ? 56 : 16);
-    const pivotY = Math.min(Math.max(h * (isMob ? 0.56 : 0.54), isMob ? 235 : 225), baseBottomY - (isMob ? 85 : 110));
+    const cx = w / 2, baseBottomY = h - (isMob ? 58 : 16);
+    const pivotY = Math.min(Math.max(h * (isMob ? 0.72 : 0.75), isMob ? 305 : 340), baseBottomY - (isMob ? 58 : 74));
     const maxArm = isMob ? (w * 0.25) : Math.min(250, w * 0.24);
-    const armLength = Math.max(85, maxArm), stemHeight = Math.max(30, pivotY - (isMob ? 195 : 190));
+    const armLength = Math.max(85, maxArm);
+    const safeTopY = isMob ? 245 : 295;
+    const stemHeight = Math.max(22, Math.min(isMob ? 48 : 62, pivotY - safeTopY));
 
     const panW = isMob ? Math.min(168, Math.max(122, w * 0.43)) : Math.min(320, Math.max(210, w * 0.28));
     document.getElementById('pan-left').style.width = panW + "px";
@@ -5652,6 +5666,7 @@ html_code = """<!DOCTYPE html>
     recordVerificationSteps(symState.xValue);
 
     const solStr = formatFrac(symState.xValue);
+    document.getElementById('solve-x-input').blur();
     document.getElementById('solve-prompt-bar').style.display = 'none';
     document.getElementById('victory-stars').textContent = movesMade <= 4 ? "⭐⭐⭐" : "⭐⭐";
     document.getElementById('victory-kicker').textContent = "✍️ ¡Ecuación Despejada Simbólicamente!";
@@ -5708,6 +5723,26 @@ html_code = """<!DOCTYPE html>
   });
 
   window.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const levelUpOv = document.getElementById('levelup-overlay');
+      if (levelUpOv && levelUpOv.classList.contains('show')) {
+        e.preventDefault();
+        levelUpOv.classList.remove('show');
+        return;
+      }
+      const modeDoneOv = document.getElementById('mode-completed-overlay');
+      if (modeDoneOv && modeDoneOv.classList.contains('show')) {
+        e.preventDefault();
+        restartCompletedMode(currentMode === 'traps' ? 'traps' : 'academy');
+        return;
+      }
+      const victoryOv = document.getElementById('victory-overlay');
+      if (victoryOv && victoryOv.style.display === 'flex') {
+        e.preventDefault();
+        loadNextEquation();
+        return;
+      }
+    }
     if (e.target.tagName === 'INPUT') return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoLastAction(); }
     else if (e.key.toLowerCase() === 'r') resetCurrentEquation();
