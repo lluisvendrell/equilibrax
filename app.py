@@ -11,15 +11,13 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-        html, body, [data-testid="stAppViewContainer"], [data-testid="stApp"], .main, section.main {
-            background-color: #060913 !important;
+        html, body, [data-testid="stAppViewContainer"], [data-testid="stApp"],
+        .main, section.main {
             background: #060913 !important;
             margin: 0 !important;
             padding: 0 !important;
             overflow: hidden !important;
             overscroll-behavior: none !important;
-            position: fixed !important;
-            inset: 0 !important;
             height: 100dvh !important;
             max-height: 100dvh !important;
             width: 100% !important;
@@ -35,35 +33,33 @@ st.markdown(
             overflow: hidden !important;
             background-color: #060913 !important;
         }
-        [data-testid="stVerticalBlock"], [data-testid="stElementContainer"], .element-container,
-        [data-testid="stCustomComponentV1"], [data-testid="stIFrame"] {
+        /* No fijar los contenedores internos: hacerlo los apilaba y bloqueaba clics. */
+        [data-testid="stVerticalBlock"], [data-testid="stElementContainer"],
+        .element-container, [data-testid="stCustomComponentV1"],
+        [data-testid="stIFrame"] {
             padding: 0 !important;
             margin: 0 !important;
             gap: 0 !important;
-            position: fixed !important;
-            inset: 0 !important;
-            height: 100dvh !important;
-            max-height: 100dvh !important;
             width: 100% !important;
             max-width: 100% !important;
-            overflow: hidden !important;
             background-color: #060913 !important;
         }
-        header[data-testid="stHeader"],
-        footer,
-        #MainMenu,
-        [data-testid="stToolbar"],
-        [data-testid="stDecoration"],
-        [data-testid="stStatusWidget"],
-        [data-testid="stSidebar"],
+        [data-testid="stIFrame"] {
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+            overflow: hidden !important;
+        }
+        header[data-testid="stHeader"], footer, #MainMenu,
+        [data-testid="stToolbar"], [data-testid="stDecoration"],
+        [data-testid="stStatusWidget"], [data-testid="stSidebar"],
         [data-testid="collapsedControl"] {
             display: none !important;
             visibility: hidden !important;
             height: 0 !important;
         }
         [data-testid="stIFrame"] iframe, iframe {
-            position: fixed !important;
-            inset: 0 !important;
+            position: relative !important;
+            inset: auto !important;
             width: 100% !important;
             max-width: 100% !important;
             height: 100dvh !important;
@@ -75,7 +71,7 @@ st.markdown(
             background-color: #060913 !important;
         }
     </style>
-""",
+    """,
     unsafe_allow_html=True,
 )
 
