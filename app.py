@@ -44,10 +44,18 @@ st.markdown(
             max-width: 100% !important;
             background-color: #060913 !important;
         }
+        /* Fijar únicamente el iframe permite que ocupe la ventana y reciba clics. */
         [data-testid="stIFrame"] {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 99999 !important;
+            width: 100vw !important;
             height: 100dvh !important;
             max-height: 100dvh !important;
+            margin: 0 !important;
+            padding: 0 !important;
             overflow: hidden !important;
+            pointer-events: auto !important;
         }
         header[data-testid="stHeader"], footer, #MainMenu,
         [data-testid="stToolbar"], [data-testid="stDecoration"],
@@ -58,17 +66,18 @@ st.markdown(
             height: 0 !important;
         }
         [data-testid="stIFrame"] iframe, iframe {
-            position: relative !important;
-            inset: auto !important;
+            position: absolute !important;
+            inset: 0 !important;
             width: 100% !important;
             max-width: 100% !important;
-            height: 100dvh !important;
-            min-height: 100dvh !important;
-            max-height: 100dvh !important;
+            height: 100% !important;
+            min-height: 100% !important;
+            max-height: 100% !important;
             border: none !important;
             display: block !important;
             overflow: hidden !important;
             background-color: #060913 !important;
+            pointer-events: auto !important;
         }
     </style>
     """,
