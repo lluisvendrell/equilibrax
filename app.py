@@ -44,18 +44,10 @@ st.markdown(
             max-width: 100% !important;
             background-color: #060913 !important;
         }
-        /* Fijar únicamente el iframe permite que ocupe la ventana y reciba clics. */
         [data-testid="stIFrame"] {
-            position: fixed !important;
-            inset: 0 !important;
-            z-index: 99999 !important;
-            width: 100vw !important;
             height: 100dvh !important;
             max-height: 100dvh !important;
-            margin: 0 !important;
-            padding: 0 !important;
             overflow: hidden !important;
-            pointer-events: auto !important;
         }
         header[data-testid="stHeader"], footer, #MainMenu,
         [data-testid="stToolbar"], [data-testid="stDecoration"],
@@ -66,25 +58,24 @@ st.markdown(
             height: 0 !important;
         }
         [data-testid="stIFrame"] iframe, iframe {
-            position: absolute !important;
-            inset: 0 !important;
+            position: relative !important;
+            inset: auto !important;
             width: 100% !important;
             max-width: 100% !important;
-            height: 100% !important;
-            min-height: 100% !important;
-            max-height: 100% !important;
+            height: 100dvh !important;
+            min-height: 100dvh !important;
+            max-height: 100dvh !important;
             border: none !important;
             display: block !important;
             overflow: hidden !important;
             background-color: #060913 !important;
-            pointer-events: auto !important;
         }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-html_code = """<!DOCTYPE html>
+html_code = r"""<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -2344,8 +2335,6 @@ html_code = """<!DOCTYPE html>
       new ResizeObserver(() => checkResponsiveUI()).observe(stageEl);
     }
   }
-  checkResponsiveUI();
-
   function toggleNotebook() {
     const panel = document.getElementById('notebook-panel');
     const bd = document.getElementById('notebook-backdrop');
@@ -5025,6 +5014,10 @@ html_code = """<!DOCTYPE html>
     const prefix = document.getElementById('solve-prompt-prefix');
     if (!bar) return;
 
+    // La barra se oculta al mostrar la victoria; hay que volver a mostrarla
+    // al cargar cada nueva ecuación para permitir introducir el valor de x.
+    bar.style.display = 'flex';
+
     if (currentMode === 'symbolic') {
       const L = getSymbolicSideTotals('left');
       const R = getSymbolicSideTotals('right');
@@ -5907,6 +5900,8 @@ html_code = """<!DOCTYPE html>
   updateProfileHUD();
   applyEquationToBoard(generateUniqueCampaignEquation());
   wakePhysicsLoop();
+  // Ejecutar la comprobación responsive cuando todas las variables let/const ya están inicializadas.
+  checkResponsiveUI();
 })();
 </script>
 </body>
